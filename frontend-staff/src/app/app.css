@@ -1235,4 +1235,45 @@ button:focus-visible, input:focus-visible, select:focus-visible { outline: 3px s
 
 @media (max-width: 720px) {
   .room-type-amenity-options { grid-template-columns: 1fr; }
+  .amenity-picker-options { grid-template-columns: 1fr; }
+  .amenity-picker-toolbar { align-items: stretch; flex-direction: column; }
+  .amenity-picker-search { width: 100%; }
 }
+
+/* Room type amenity picker */
+.amenity-picker { display: grid; gap: 10px; }
+.amenity-picker-toolbar { display: flex; align-items: center; flex-wrap: wrap; gap: 12px; }
+.amenity-picker-search { display: flex; flex: 1; align-items: center; gap: 8px; min-width: 220px; height: 38px; padding: 0 10px; border: 1px solid var(--line); color: var(--muted); background: #fff; }
+.amenity-picker-search input { flex: 1; min-width: 0; border: 0; outline: 0; color: var(--ink); background: transparent; font-size: 12px; }
+.amenity-picker-actions { display: flex; align-items: center; gap: 10px; }
+.amenity-picker-actions .link-button { font-size: 11px; }
+.amenity-copy { display: grid; gap: 6px; color: #5d554e; font-size: 11px; font-weight: 600; }
+.amenity-copy select { height: 38px; padding: 0 10px; border: 1px solid var(--line); color: var(--ink); background: #fff; font-size: 12px; }
+.amenity-selected { display: grid; gap: 6px; padding: 10px; border: 1px dashed var(--line); background: #fbfaf8; }
+.amenity-selected-label { color: var(--muted); font-size: 10px; letter-spacing: .06em; text-transform: uppercase; }
+.amenity-selected-chips { display: flex; flex-wrap: wrap; gap: 6px; }
+.amenity-selected-chip { display: inline-flex; align-items: center; gap: 4px; padding: 4px 8px; border: 1px solid #e2d3bf; border-radius: 20px; color: var(--gold-dark); background: #f6ecdf; font-size: 11px; }
+.amenity-selected-chip:hover { background: #efdfc9; }
+.amenity-selected-chip span { font-size: 13px; line-height: 1; }
+.amenity-picker-list { display: grid; gap: 12px; max-height: 300px; overflow: auto; padding: 10px; border: 1px solid var(--line); background: var(--surface-soft); }
+.amenity-picker-group { display: grid; gap: 6px; }
+.amenity-picker-group-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+.amenity-picker-group-head strong { color: var(--ink); font-size: 11px; letter-spacing: .06em; text-transform: uppercase; }
+.amenity-picker-group-head small { margin-left: 6px; color: var(--muted); font-size: 10px; }
+.amenity-group-toggle { padding: 0; border: 0; color: var(--gold-dark); background: transparent; font-size: 11px; text-decoration: underline; }
+.amenity-picker-options { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 6px; }
+.amenity-picker-empty { margin: 0; padding: 16px 8px; color: var(--muted); font-size: 12px; text-align: center; }
+
+@media (max-width: 720px) {
+  .amenity-picker-options { grid-template-columns: 1fr; }
+  .amenity-picker-toolbar { align-items: stretch; flex-direction: column; }
+  .amenity-picker-search { width: 100%; }
+}
+
+/* Fix form label inheritance inside custom pickers */
+.account-form label.settings-toggle { display: flex; align-items: flex-start; gap: 10px; font-size: 12px; font-weight: 400; }
+.account-form .amenity-picker-search { display: flex; align-items: center; gap: 8px; font-weight: 400; }
+.account-form .amenity-picker-search input { height: 36px; padding: 0; border: 0; background: transparent; }
+.account-form label.amenity-check { display: flex; align-items: center; gap: 7px; padding: 6px 8px; font-size: 11px; font-weight: 500; }
+.account-form label.amenity-copy { font-size: 11px; }
+.account-form label.amenity-icon-custom { font-size: 11px; }

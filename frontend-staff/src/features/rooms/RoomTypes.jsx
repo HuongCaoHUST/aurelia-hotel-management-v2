@@ -155,20 +155,55 @@ function RoomTypeActions({ onEdit, onDelete }) {
   </div>;
 }
 
-function RoomTypeModal({ value, amenities = [], onChange, onClose, onSubmit }) {
-  const groupedAmenities = amenities.reduce((groups, amenity) => {
+function RoomTypeModal({ value, amenities = [], roomTypes = [], onChange, onClose, onSubmit }) {
+  const [amenitySearch, setAmenitySearch] = useState('');
+  const selectedIds = new Set(value.amenityIds || []);
+  const selectedAmenities = amenities.filter((amenity) => selectedIds.has(amenity.id));
+  const query = amenitySearch.trim().toLowerCase();
+  const filteredAmenities = amenities.filter((amenity) => !query
+    || amenity.name.toLowerCase().includes(query)
+    || (amenity.groupName || '').toLowerCase().includes(query));
+  const groupedAmenities = filteredAmenities.reduce((groups, amenity) => {
     const key = amenity.groupName || 'Other';
     if (!groups[key]) groups[key] = [];
     groups[key].push(amenity);
     return groups;
   }, {});
-  const selectedIds = new Set(value.amenityIds || []);
+  const allVisibleSelected = filteredAmenities.length > 0
+    && filteredAmenities.every((amenity) => selectedIds.has(amenity.id));
+  const copySources = roomTypes.filter((roomType) => roomType.id !== value.id
+    && (roomType.amenities?.length || 0) > 0);
+
+  function setAmenityIds(nextIds) {
+    onChange({ ...value, amenityIds: [...new Set(nextIds)] });
+  }
 
   function toggleAmenity(id, checked) {
-    const next = checked
+    setAmenityIds(checked
       ? [...(value.amenityIds || []), id]
-      : (value.amenityIds || []).filter((item) => item !== id);
-    onChange({ ...value, amenityIds: next });
+      : (value.amenityIds || []).filter((item) => item !== id));
+  }
+
+  function toggleAllVisible(checked) {
+    const visibleIds = filteredAmenities.map((amenity) => amenity.id);
+    setAmenityIds(checked
+      ? [...(value.amenityIds || []), ...visibleIds]
+      : (value.amenityIds || []).filter((id) => !visibleIds.includes(id)));
+  }
+
+  function toggleGroup(groupAmenities, checked) {
+    const groupIds = groupAmenities.map((amenity) => amenity.id);
+    setAmenityIds(checked
+      ? [...(value.amenityIds || []), ...groupIds]
+      : (value.amenityIds || []).filter((id) => !groupIds.includes(id)));
+  }
+
+  function copyFrom(event) {
+    const source = roomTypes.find((roomType) => roomType.id === Number(event.target.value));
+    if (source) {
+      setAmenityIds((source.amenities || []).map((amenity) => amenity.id));
+    }
+    event.target.value = '';
   }
 
   return <div className="modal-backdrop" role="presentation" onMouseDown={(event) => event.target === event.currentTarget && onClose()}>
@@ -180,29 +215,66 @@ function RoomTypeModal({ value, amenities = [], onChange, onClose, onSubmit }) {
         <div className="form-row"><label>Base price<input type="number" value={value.basePrice} onChange={(event) => onChange({ ...value, basePrice: event.target.value })} min="0" step="1000" placeholder="1200000" required /></label><label>Max occupancy<input type="number" value={value.maxOccupancy} onChange={(event) => onChange({ ...value, maxOccupancy: event.target.value })} min="1" step="1" required /></label></div>
         <div className="form-row"><label>Area (m²)<input type="number" value={value.sizeInSquareMeters} onChange={(event) => onChange({ ...value, sizeInSquareMeters: event.target.value })} min="1" step="1" placeholder="32" /></label><label>Bed type<input value={value.bedType} onChange={(event) => onChange({ ...value, bedType: event.target.value })} maxLength="80" placeholder="King bed" /></label></div>
 
-        <div className="room-type-amenities-field">
-          <span className="field-label">Amenities</span>
-          <p className="field-hint">Select the services included in this room type.</p>
-          {amenities.length ? <div className="room-type-amenity-groups">
-            {Object.entries(groupedAmenities).map(([groupName, groupAmenities]) => <div className="room-type-amenity-group" key={groupName}>
-              <strong>{groupName}</strong>
-              <div className="room-type-amenity-options">
-                {groupAmenities.map((amenity) => {
-                  const checked = selectedIds.has(amenity.id);
-                  const disabled = amenity.status !== 'ACTIVE' && !checked;
-                  return <label className={`amenity-check ${checked ? 'is-checked' : ''} ${disabled ? 'is-disabled' : ''}`} key={amenity.id}>
-                    <input
-                      type="checkbox"
-                      checked={checked}
-                      disabled={disabled}
-                      onChange={(event) => toggleAmenity(amenity.id, event.target.checked)}
-                    />
-                    <span>{amenity.name}{amenity.status !== 'ACTIVE' ? ` · ${amenity.status.toLowerCase()}` : ''}</span>
-                  </label>;
-                })}
-              </div>
-            </div>)}
-          </div> : <p className="field-hint">No amenities in the catalog yet. Add them in Amenities first.</p>}
+        <div className="amenity-picker">
+          <div className="amenity-picker-toolbar">
+            <label className="amenity-picker-search">
+              <Icon name="search" size={15} />
+              <input value={amenitySearch} onChange={(event) => setAmenitySearch(event.target.value)} placeholder="Search amenities or groups" />
+            </label>
+            <div className="amenity-picker-actions">
+              <button type="button" className="link-button" onClick={() => toggleAllVisible(!allVisibleSelected)} disabled={!filteredAmenities.length}>{allVisibleSelected ? 'Clear visible' : 'Select visible'}</button>
+              {selectedAmenities.length > 0 && <button type="button" className="link-button" onClick={() => setAmenityIds([])}>Clear all</button>}
+            </div>
+          </div>
+
+          {copySources.length > 0 && <label className="amenity-copy">Copy from another room type
+            <select defaultValue="" onChange={copyFrom}>
+              <option value="">Choose a room type…</option>
+              {copySources.map((roomType) => <option value={roomType.id} key={roomType.id}>{roomType.name} · {roomType.amenities.length} amenities</option>)}
+            </select>
+          </label>}
+
+          {selectedAmenities.length ? <div className="amenity-selected">
+            <span className="amenity-selected-label">{selectedAmenities.length} amenity(ies) selected</span>
+            <div className="amenity-selected-chips">
+              {selectedAmenities.map((amenity) => <button
+                className="amenity-selected-chip"
+                type="button"
+                key={amenity.id}
+                onClick={() => toggleAmenity(amenity.id, false)}
+                title={`Remove ${amenity.name}`}
+              >{amenity.name} <span>×</span></button>)}
+            </div>
+          </div> : <p className="field-hint">No amenities selected yet. Choose from the catalog below.</p>}
+
+          <div className="amenity-picker-list">
+            {Object.entries(groupedAmenities).map(([groupName, groupAmenities]) => {
+              const groupSelected = groupAmenities.filter((amenity) => selectedIds.has(amenity.id)).length;
+              const allGroupSelected = groupSelected === groupAmenities.length;
+              return <div className="amenity-picker-group" key={groupName}>
+                <div className="amenity-picker-group-head">
+                  <div><strong>{groupName}</strong><small>{groupSelected}/{groupAmenities.length} selected</small></div>
+                  <button className="amenity-group-toggle" type="button" onClick={() => toggleGroup(groupAmenities, !allGroupSelected)}>{allGroupSelected ? 'Clear group' : 'Select group'}</button>
+                </div>
+                <div className="amenity-picker-options">
+                  {groupAmenities.map((amenity) => {
+                    const checked = selectedIds.has(amenity.id);
+                    const disabled = amenity.status !== 'ACTIVE' && !checked;
+                    return <label className={`amenity-check ${checked ? 'is-checked' : ''} ${disabled ? 'is-disabled' : ''}`} key={amenity.id}>
+                      <input
+                        type="checkbox"
+                        checked={checked}
+                        disabled={disabled}
+                        onChange={(event) => toggleAmenity(amenity.id, event.target.checked)}
+                      />
+                      <span>{amenity.name}{amenity.status !== 'ACTIVE' ? ` · ${amenity.status.toLowerCase()}` : ''}</span>
+                    </label>;
+                  })}
+                </div>
+              </div>;
+            })}
+            {!filteredAmenities.length && <p className="amenity-picker-empty">{amenities.length ? 'No amenities match your search.' : 'No amenities in the catalog yet. Add them in Amenities first.'}</p>}
+          </div>
         </div>
 
         <div className="form-actions"><button className="secondary-button" type="button" onClick={onClose}>Cancel</button><button className="primary-button" type="submit">{value.id ? 'Update room type' : 'Save room type'}</button></div>
