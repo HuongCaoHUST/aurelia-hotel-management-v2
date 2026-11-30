@@ -50,6 +50,7 @@ export const amenityApi = {
   create: (data) => http.post('/amenities', data),
   update: (id, data) => http.put(`/amenities/${id}`, data),
   delete: (id) => http.delete(`/amenities/${id}`),
+  seedDefaults: () => http.post('/amenities/seed-defaults', {}),
 };
 export const accessApi = {
   roles: () => http.get('/roles'),

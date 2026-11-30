@@ -4,6 +4,7 @@ import com.aurelia.hotelmanager.model.RoomTypeStatus;
 
 import java.math.BigDecimal;
 import java.time.LocalDateTime;
+import java.util.List;
 
 public record RoomTypeResponse(
         Long id,
@@ -15,6 +16,7 @@ public record RoomTypeResponse(
         String bedType,
         RoomTypeStatus status,
         int roomCount,
+        List<AmenitySummaryResponse> amenities,
         LocalDateTime createdAt,
         LocalDateTime updatedAt) {
 }

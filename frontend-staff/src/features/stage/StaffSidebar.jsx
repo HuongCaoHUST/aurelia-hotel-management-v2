@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react';
-import { guestPermissions, paymentPermissions, reservationPermissions, settingsPermissions, staffPermissions } from '../../app/access.js';
+import { amenityPermissions, guestPermissions, paymentPermissions, reservationPermissions, settingsPermissions, staffPermissions } from '../../app/access.js';
 import sidebarLogo from '../../logo/main2.png';
 import { Icon } from './Icon.jsx';
 
@@ -17,7 +17,7 @@ export const navItems = [
     { id: 'rooms', label: 'Room type' },
     { id: 'room-list', label: 'Rooms' },
   ] },
-  { id: 'amenities', label: 'Amenities', icon: 'sparkle', permission: staffPermissions.manageAmenities },
+  { id: 'amenities', label: 'Amenities', icon: 'sparkle', permissions: amenityPermissions },
   { id: 'settings', label: 'Settings', icon: 'settings', permissions: settingsPermissions },
 ];
 

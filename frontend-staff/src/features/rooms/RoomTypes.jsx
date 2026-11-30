@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react';
-import { roomTypeApi } from '../../app/api.js';
+import { amenityApi, roomTypeApi } from '../../app/api.js';
+import { Icon } from '../stage/Icon.jsx';
 import { DeleteConfirmModal } from './DeleteConfirmModal.jsx';
 
 const emptyRoomType = {
@@ -9,10 +10,12 @@ const emptyRoomType = {
   maxOccupancy: 2,
   sizeInSquareMeters: '',
   bedType: '',
+  amenityIds: [],
 };
 
 export function RoomTypes({ onNotice }) {
   const [roomTypes, setRoomTypes] = useState([]);
+  const [amenities, setAmenities] = useState([]);
   const [loading, setLoading] = useState(true);
   const [form, setForm] = useState(null);
   const [deleteConfirmRoomType, setDeleteConfirmRoomType] = useState(null);
@@ -21,7 +24,9 @@ export function RoomTypes({ onNotice }) {
   async function loadRoomTypes() {
     setLoading(true);
     try {
-      setRoomTypes(await roomTypeApi.list());
+      const [roomTypeData, amenityData] = await Promise.all([roomTypeApi.list(), amenityApi.list()]);
+      setRoomTypes(roomTypeData || []);
+      setAmenities(amenityData || []);
     } catch (error) {
       onNotice(error.message || 'Could not load room types.', 'error');
     } finally {
@@ -54,6 +59,7 @@ export function RoomTypes({ onNotice }) {
         maxOccupancy: Number(form.maxOccupancy),
         sizeInSquareMeters: form.sizeInSquareMeters ? Number(form.sizeInSquareMeters) : null,
         bedType: form.bedType,
+        amenityIds: (form.amenityIds || []).map(Number),
       };
       const saved = form.id ? await roomTypeApi.update(form.id, payload) : await roomTypeApi.create(payload);
       setRoomTypes((current) => (form.id
@@ -75,6 +81,7 @@ export function RoomTypes({ onNotice }) {
       maxOccupancy: roomType.maxOccupancy,
       sizeInSquareMeters: roomType.sizeInSquareMeters || '',
       bedType: roomType.bedType || '',
+      amenityIds: (roomType.amenities || []).map((amenity) => amenity.id),
     });
   }
 
@@ -109,7 +116,15 @@ export function RoomTypes({ onNotice }) {
       {loading ? <p className="room-type-empty">Loading room types…</p> : roomTypes.length ? <div className="room-type-table">
         <div className="room-type-row room-type-head"><span>Room type</span><span>Base price</span><span>Occupancy</span><span>Area</span><span>Rooms</span><span /></div>
         {roomTypes.map((roomType) => <div className="room-type-row" key={roomType.id}>
-          <span><strong>{roomType.name}</strong><small>{roomType.bedType || 'Not updated'}{roomType.description ? ` · ${roomType.description}` : ''}</small></span>
+          <span>
+            <strong>{roomType.name}</strong>
+            <small>{roomType.bedType || 'Not updated'}{roomType.description ? ` · ${roomType.description}` : ''}</small>
+            <span className="room-type-amenities">
+              {(roomType.amenities || []).slice(0, 4).map((amenity) => <span className="amenity-chip" key={amenity.id}>{amenity.name}</span>)}
+              {(roomType.amenities?.length || 0) > 4 && <span className="amenity-chip">+{(roomType.amenities?.length || 0) - 4}</span>}
+              {!(roomType.amenities?.length) && <span className="amenity-chip is-muted">No amenities</span>}
+            </span>
+          </span>
           <span>{formatCurrency(roomType.basePrice)}</span>
           <span>{roomType.maxOccupancy} guests</span>
           <span>{roomType.sizeInSquareMeters ? `${roomType.sizeInSquareMeters} m²` : '—'}</span>
@@ -119,7 +134,7 @@ export function RoomTypes({ onNotice }) {
       </div> : <div className="room-type-empty"><span>⌂</span><h3>No room types yet</h3><p>Add your first room type to start managing inventory.</p></div>}
     </section>
 
-    {form && <RoomTypeModal value={form} onChange={setForm} onClose={() => setForm(null)} onSubmit={createRoomType} />}
+    {form && <RoomTypeModal value={form} amenities={amenities} roomTypes={roomTypes} onChange={setForm} onClose={() => setForm(null)} onSubmit={createRoomType} />}
     {deleteConfirmRoomType && <DeleteConfirmModal entityLabel="Room type" itemName={deleteConfirmRoomType.name} itemDetails={`${deleteConfirmRoomType.roomCount} rooms · ${deleteConfirmRoomType.bedType || 'Bed type not updated'}`} description="This action permanently removes this room type and cannot be undone." warning="Deletion is blocked while rooms or reservation history still use this room type." dialogId="delete-room-type" isDeleting={deletingRoomTypeId === deleteConfirmRoomType.id} onClose={() => setDeleteConfirmRoomType(null)} onConfirm={() => deleteRoomType(deleteConfirmRoomType)} />}
   </>;
 }
@@ -140,15 +155,56 @@ function RoomTypeActions({ onEdit, onDelete }) {
   </div>;
 }
 
-function RoomTypeModal({ value, onChange, onClose, onSubmit }) {
+function RoomTypeModal({ value, amenities = [], onChange, onClose, onSubmit }) {
+  const groupedAmenities = amenities.reduce((groups, amenity) => {
+    const key = amenity.groupName || 'Other';
+    if (!groups[key]) groups[key] = [];
+    groups[key].push(amenity);
+    return groups;
+  }, {});
+  const selectedIds = new Set(value.amenityIds || []);
+
+  function toggleAmenity(id, checked) {
+    const next = checked
+      ? [...(value.amenityIds || []), id]
+      : (value.amenityIds || []).filter((item) => item !== id);
+    onChange({ ...value, amenityIds: next });
+  }
+
   return <div className="modal-backdrop" role="presentation" onMouseDown={(event) => event.target === event.currentTarget && onClose()}>
-    <div className="account-modal" role="dialog" aria-modal="true" aria-labelledby="room-type-modal-title">
-      <div className="modal-heading"><div><p className="eyebrow">Room inventory</p><h2 id="room-type-modal-title">{value.id ? 'Edit room type' : 'Add room type'}</h2><p>Enter the basic information for this room type.</p></div><button className="close-button" type="button" onClick={onClose} aria-label="Close"><svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round"><path d="m6 6 12 12M18 6 6 18" /></svg></button></div>
+    <div className="account-modal wide-modal" role="dialog" aria-modal="true" aria-labelledby="room-type-modal-title">
+      <div className="modal-heading"><div><p className="eyebrow">Room inventory</p><h2 id="room-type-modal-title">{value.id ? 'Edit room type' : 'Add room type'}</h2><p>Enter the basic information and amenities for this room type.</p></div><button className="close-button" type="button" onClick={onClose} aria-label="Close"><svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round"><path d="m6 6 12 12M18 6 6 18" /></svg></button></div>
       <form className="account-form" onSubmit={onSubmit}>
         <label>Room type name<input value={value.name} onChange={(event) => onChange({ ...value, name: event.target.value })} placeholder="Deluxe room" maxLength="120" required /></label>
         <label>Description<textarea value={value.description} onChange={(event) => onChange({ ...value, description: event.target.value })} placeholder="Short room type description" maxLength="1500" /></label>
         <div className="form-row"><label>Base price<input type="number" value={value.basePrice} onChange={(event) => onChange({ ...value, basePrice: event.target.value })} min="0" step="1000" placeholder="1200000" required /></label><label>Max occupancy<input type="number" value={value.maxOccupancy} onChange={(event) => onChange({ ...value, maxOccupancy: event.target.value })} min="1" step="1" required /></label></div>
         <div className="form-row"><label>Area (m²)<input type="number" value={value.sizeInSquareMeters} onChange={(event) => onChange({ ...value, sizeInSquareMeters: event.target.value })} min="1" step="1" placeholder="32" /></label><label>Bed type<input value={value.bedType} onChange={(event) => onChange({ ...value, bedType: event.target.value })} maxLength="80" placeholder="King bed" /></label></div>
+
+        <div className="room-type-amenities-field">
+          <span className="field-label">Amenities</span>
+          <p className="field-hint">Select the services included in this room type.</p>
+          {amenities.length ? <div className="room-type-amenity-groups">
+            {Object.entries(groupedAmenities).map(([groupName, groupAmenities]) => <div className="room-type-amenity-group" key={groupName}>
+              <strong>{groupName}</strong>
+              <div className="room-type-amenity-options">
+                {groupAmenities.map((amenity) => {
+                  const checked = selectedIds.has(amenity.id);
+                  const disabled = amenity.status !== 'ACTIVE' && !checked;
+                  return <label className={`amenity-check ${checked ? 'is-checked' : ''} ${disabled ? 'is-disabled' : ''}`} key={amenity.id}>
+                    <input
+                      type="checkbox"
+                      checked={checked}
+                      disabled={disabled}
+                      onChange={(event) => toggleAmenity(amenity.id, event.target.checked)}
+                    />
+                    <span>{amenity.name}{amenity.status !== 'ACTIVE' ? ` · ${amenity.status.toLowerCase()}` : ''}</span>
+                  </label>;
+                })}
+              </div>
+            </div>)}
+          </div> : <p className="field-hint">No amenities in the catalog yet. Add them in Amenities first.</p>}
+        </div>
+
         <div className="form-actions"><button className="secondary-button" type="button" onClick={onClose}>Cancel</button><button className="primary-button" type="submit">{value.id ? 'Update room type' : 'Save room type'}</button></div>
       </form>
     </div>

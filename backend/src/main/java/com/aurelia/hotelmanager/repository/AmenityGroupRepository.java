@@ -12,6 +12,8 @@ public interface AmenityGroupRepository extends JpaRepository<AmenityGroup, Long
 
     Optional<AmenityGroup> findByName(String name);
 
+    Optional<AmenityGroup> findByNameIgnoreCase(String name);
+
     boolean existsByName(String name);
 
     boolean existsByNameIgnoreCase(String name);

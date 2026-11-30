@@ -7,6 +7,7 @@ import com.aurelia.hotelmanager.model.User;
 import com.aurelia.hotelmanager.repository.PermissionRepository;
 import com.aurelia.hotelmanager.repository.UserRepository;
 import com.aurelia.hotelmanager.repository.RoleRepository;
+import com.aurelia.hotelmanager.service.AmenitySeedService;
 import lombok.RequiredArgsConstructor;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.boot.CommandLineRunner;
@@ -37,7 +38,8 @@ public class InitUserConfig {
     @Bean
     public CommandLineRunner initializeUsers(UserRepository userRepository,
                                              RoleRepository roleRepository,
-                                             PermissionRepository permissionRepository) {
+                                             PermissionRepository permissionRepository,
+                                             AmenitySeedService amenitySeedService) {
         return args -> {
             Role adminRole = roleRepository.findByName("ADMIN")
                     .orElseGet(() -> roleRepository.save(Role.builder()
@@ -151,6 +153,18 @@ public class InitUserConfig {
                             .name("Manage settings")
                             .description("Update workspace and email settings")
                             .build()));
+            Permission viewAmenities = permissionRepository.findByCode("AMENITY_VIEW")
+                    .orElseGet(() -> permissionRepository.save(Permission.builder()
+                            .code("AMENITY_VIEW")
+                            .name("View amenities")
+                            .description("View hotel amenities and room type amenities")
+                            .build()));
+            Permission manageAmenities = permissionRepository.findByCode("AMENITY_MANAGE")
+                    .orElseGet(() -> permissionRepository.save(Permission.builder()
+                            .code("AMENITY_MANAGE")
+                            .name("Manage amenities")
+                            .description("Create, update and delete hotel amenities")
+                            .build()));
             Permission deleteStaffAccount = permissionRepository.findByCode("STAFF_DELETE")
                     .orElseGet(() -> permissionRepository.save(Permission.builder()
                             .code("STAFF_DELETE")
@@ -175,6 +189,8 @@ public class InitUserConfig {
             adminRole.getPermissions().add(managePayments);
             adminRole.getPermissions().add(viewSettings);
             adminRole.getPermissions().add(manageSettings);
+            adminRole.getPermissions().add(viewAmenities);
+            adminRole.getPermissions().add(manageAmenities);
             roleRepository.save(adminRole);
 
             userRepository.findByEmail(adminEmail).ifPresentOrElse(user -> {
@@ -199,7 +215,13 @@ public class InitUserConfig {
                 userRepository.save(user);
             }
             });
+
+            seedDefaultAmenities(amenitySeedService);
         };
+    }
+
+    private void seedDefaultAmenities(AmenitySeedService amenitySeedService) {
+        amenitySeedService.seedIfEmpty();
     }
 
     private boolean isBcryptHash(String password) {
