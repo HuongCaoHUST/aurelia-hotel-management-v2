@@ -1,5 +1,6 @@
 package com.aurelia.hotelmanager.dto.response;
 
+import com.aurelia.hotelmanager.model.ReservationPaymentStatus;
 import com.aurelia.hotelmanager.model.ReservationStatus;
 
 import java.math.BigDecimal;
@@ -20,6 +21,9 @@ public record ReservationResponse(
         Integer childCount,
         ReservationStatus status,
         BigDecimal totalAmount,
+        BigDecimal paidAmount,
+        BigDecimal balance,
+        ReservationPaymentStatus paymentStatus,
         String specialRequests,
         LocalDateTime bookedAt,
         List<ReservationRoomResponse> rooms,

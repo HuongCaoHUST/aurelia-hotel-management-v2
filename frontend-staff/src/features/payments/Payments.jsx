@@ -2,6 +2,7 @@ import { useEffect, useMemo, useState } from 'react';
 import { paymentApi, reservationApi } from '../../app/api.js';
 import { ConfirmDialog } from '../../components/ConfirmDialog.jsx';
 import { Icon } from '../stage/Icon.jsx';
+import { PaymentModal } from './PaymentModal.jsx';
 
 const methodLabels = {
   CASH: 'Cash',
@@ -204,67 +205,4 @@ export function Payments({ onNotice, canManage = false }) {
   </>;
 }
 
-function PaymentModal({ reservations, payments, saving, onClose, onSubmit }) {
-  const firstReservation = reservations[0];
-  const [reservationId, setReservationId] = useState(firstReservation?.id || '');
-  const [method, setMethod] = useState('CASH');
-  const [status, setStatus] = useState('PAID');
-  const [transactionReference, setTransactionReference] = useState('');
 
-  const selectedReservation = reservations.find((reservation) => Number(reservation.id) === Number(reservationId));
-  const paidAmount = payments
-    .filter((payment) => Number(payment.reservationId) === Number(reservationId) && payment.status === 'PAID')
-    .reduce((total, payment) => total + Number(payment.amount || 0), 0);
-  const remaining = Math.max(0, Number(selectedReservation?.totalAmount || 0) - paidAmount);
-  const [amount, setAmount] = useState(remaining > 0 ? remaining : '');
-
-  useEffect(() => {
-    setAmount(remaining > 0 ? remaining : '');
-  }, [reservationId]);
-
-  function submit(event) {
-    event.preventDefault();
-    onSubmit({
-      reservationId: Number(reservationId),
-      amount: Number(amount),
-      method,
-      status,
-      transactionReference,
-    });
-  }
-
-  return <div className="modal-backdrop" role="presentation" onMouseDown={(event) => event.target === event.currentTarget && onClose()}>
-    <div className="account-modal" role="dialog" aria-modal="true" aria-labelledby="payment-modal-title">
-      <div className="modal-heading">
-        <div><p className="eyebrow">Billing</p><h2 id="payment-modal-title">Record payment</h2><p>Payments cannot exceed the reservation balance.</p></div>
-        <button className="close-button" type="button" onClick={onClose} aria-label="Close"><Icon name="close" /></button>
-      </div>
-      <form className="account-form" onSubmit={submit}>
-        <label>Reservation<select value={reservationId} onChange={(event) => setReservationId(event.target.value)} required>
-          {reservations.map((reservation) => <option value={reservation.id} key={reservation.id}>{reservation.reservationCode} · {reservation.guestName} · {formatCurrency(reservation.totalAmount)}</option>)}
-        </select></label>
-        <div className="payment-balance">
-          <span>Reservation total <strong>{formatCurrency(selectedReservation?.totalAmount)}</strong></span>
-          <span>Remaining <strong>{formatCurrency(remaining)}</strong></span>
-        </div>
-        <div className="form-row">
-          <label>Amount<input type="number" min="0.01" step="1000" value={amount} onChange={(event) => setAmount(event.target.value)} required /></label>
-          <label>Method<select value={method} onChange={(event) => setMethod(event.target.value)}>
-            {Object.entries(methodLabels).map(([value, label]) => <option value={value} key={value}>{label}</option>)}
-          </select></label>
-        </div>
-        <div className="form-row">
-          <label>Status<select value={status} onChange={(event) => setStatus(event.target.value)}>
-            <option value="PAID">Paid</option>
-            <option value="PENDING">Pending</option>
-          </select></label>
-          <label>Transaction reference<input value={transactionReference} onChange={(event) => setTransactionReference(event.target.value)} maxLength="120" placeholder="Optional reference" /></label>
-        </div>
-        <div className="form-actions">
-          <button className="secondary-button" type="button" onClick={onClose} disabled={saving}>Cancel</button>
-          <button className="primary-button" type="submit" disabled={saving || !reservationId}>{saving ? 'Saving…' : 'Record payment'}</button>
-        </div>
-      </form>
-    </div>
-  </div>;
-}

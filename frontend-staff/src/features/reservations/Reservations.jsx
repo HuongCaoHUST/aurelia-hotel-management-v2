@@ -1,6 +1,8 @@
 import { useEffect, useMemo, useState } from 'react';
-import { guestApi, reservationApi, roomApi, roomTypeApi } from '../../app/api.js';
+import { guestApi, paymentApi, reservationApi, roomApi, roomTypeApi } from '../../app/api.js';
 import { ConfirmDialog } from '../../components/ConfirmDialog.jsx';
+import brandLogo from '../../logo/main2.png';
+import { PaymentModal } from '../payments/PaymentModal.jsx';
 import { Icon } from '../stage/Icon.jsx';
 
 const statusLabels = {
@@ -23,6 +25,67 @@ const roomStatusLabels = {
   OUT_OF_SERVICE: 'Out of service',
 };
 
+const paymentMethodLabels = {
+  CASH: 'Cash',
+  CARD: 'Card',
+  BANK_TRANSFER: 'Bank transfer',
+  ONLINE: 'Online',
+};
+
+const paymentStatusLabels = {
+  PENDING: 'Pending',
+  PAID: 'Paid',
+  REFUNDED: 'Refunded',
+  FAILED: 'Failed',
+};
+
+const HOTEL_INFO = {
+  name: 'Aurelia Hotel',
+  address: 'Ha Long Bay, Quang Ninh, Vietnam',
+  phone: '+84 203 000 0000',
+  email: 'reservations@aureliahotel.com',
+};
+
+const INVOICE_PRINT_STYLES = `
+  * { box-sizing: border-box; }
+  body { margin: 0; color: #252321; background: #fff; font-family: Arial, 'DM Sans', sans-serif; }
+  .invoice-sheet { padding: 0; background: #fff; }
+  .invoice-header { display: flex; justify-content: space-between; gap: 24px; padding-bottom: 20px; border-bottom: 2px solid #252321; }
+  .invoice-brand { display: flex; align-items: center; gap: 14px; }
+  .invoice-brand img { width: 150px; max-height: 60px; object-fit: contain; }
+  .invoice-brand strong { display: block; font-family: Georgia, serif; font-size: 22px; letter-spacing: .08em; }
+  .invoice-brand span, .invoice-brand small { display: block; margin-top: 3px; color: #666; font-size: 11px; }
+  .invoice-heading { text-align: right; }
+  .invoice-heading p { margin: 0 0 4px; color: #ab8965; font-size: 12px; font-weight: 600; letter-spacing: .18em; }
+  .invoice-heading strong { display: block; font-family: Georgia, serif; font-size: 24px; font-weight: 400; }
+  .invoice-heading span { display: block; margin-top: 4px; color: #777; font-size: 11px; }
+  .invoice-meta { display: grid; grid-template-columns: 1.1fr 1.2fr .9fr; gap: 18px; padding: 20px 0; }
+  .invoice-meta > div { display: grid; gap: 4px; }
+  .invoice-meta span { color: #8a8178; font-size: 10px; letter-spacing: .06em; text-transform: uppercase; }
+  .invoice-meta strong { color: #252321; font-size: 13px; }
+  .invoice-meta small { color: #6f675f; font-size: 11px; }
+  .invoice-table, .invoice-payments table { width: 100%; margin-bottom: 18px; border-collapse: collapse; }
+  .invoice-table th, .invoice-table td, .invoice-payments th, .invoice-payments td { padding: 9px 10px; border-bottom: 1px solid #eee8e1; font-size: 12px; text-align: left; }
+  .invoice-table th, .invoice-payments th { color: #8a8178; background: #faf8f4; font-size: 10px; letter-spacing: .06em; text-transform: uppercase; }
+  .invoice-table th:last-child, .invoice-table td:last-child, .invoice-payments th:last-child, .invoice-payments td:last-child { text-align: right; }
+  .invoice-payments h4 { margin: 0 0 8px; font-family: Georgia, serif; font-size: 17px; font-weight: 400; }
+  .invoice-empty { margin: 0 0 18px; color: #777; font-size: 12px; }
+  .invoice-totals { width: min(100%, 320px); margin-left: auto; border-top: 2px solid #252321; }
+  .invoice-totals > div { display: flex; justify-content: space-between; gap: 12px; padding: 7px 0; border-bottom: 1px solid #eee8e1; font-size: 12px; }
+  .invoice-totals span { color: #6f675f; }
+  .invoice-totals strong { color: #252321; }
+  .invoice-totals .is-due { padding-top: 10px; font-size: 14px; }
+  .invoice-totals .is-due strong { color: #ab8965; font-family: Georgia, serif; font-size: 20px; font-weight: 400; }
+  .invoice-note { margin: 20px 0 26px; color: #6f675f; font-size: 12px; line-height: 1.6; }
+  .invoice-signatures { display: grid; grid-template-columns: 1fr 1fr; gap: 40px; margin-top: 34px; }
+  .invoice-signatures > div { display: grid; gap: 30px; }
+  .invoice-signatures span { color: #6f675f; font-size: 11px; }
+  .invoice-signatures i { display: block; height: 1px; border-bottom: 1px dashed #aaa; }
+  .invoice-footer { margin-top: 30px; padding-top: 12px; border-top: 1px solid #eee8e1; color: #9a9188; font-size: 10px; text-align: center; }
+  @page { margin: 12mm; }
+  @media print { body { -webkit-print-color-adjust: exact; print-color-adjust: exact; } }
+`;
+
 function isTerminalStatus(status) {
   return status === 'CANCELLED' || status === 'NO_SHOW';
 }
@@ -36,6 +99,15 @@ function statusStepIndex(status) {
 
 function statusClass(status) {
   return String(status || '').toLowerCase().replace(/_/g, '-');
+}
+
+function PaymentBadge({ status, balance }) {
+  if (!status) return <small>Total</small>;
+  const labels = { PAID: 'Paid', PARTIAL: 'Partial', UNPAID: 'Unpaid' };
+  return <span className={`payment-badge is-${status.toLowerCase()}`}>
+    {labels[status] || status}
+    {status === 'PARTIAL' && Number(balance) > 0 ? ` · ${formatCurrency(balance)} left` : ''}
+  </span>;
 }
 
 function formatCurrency(value) {
@@ -72,6 +144,11 @@ function formatStayDateFull(value) {
   if (!value) return '—';
   const date = new Date(`${value}T00:00:00`);
   return date.toLocaleDateString('en-GB', { day: '2-digit', month: 'short', year: 'numeric' });
+}
+
+function formatPaymentDate(value) {
+  if (!value) return '—';
+  return formatStayDateFull(String(value).slice(0, 10));
 }
 
 function getPendingActionConfig(action) {
@@ -114,7 +191,7 @@ function getPendingActionConfig(action) {
   };
 }
 
-export function Reservations({ onNotice, canManage = false }) {
+export function Reservations({ onNotice, canManage = false, canViewPayments = false, canManagePayments = false }) {
   const [reservations, setReservations] = useState([]);
   const [guests, setGuests] = useState([]);
   const [roomTypes, setRoomTypes] = useState([]);
@@ -130,6 +207,13 @@ export function Reservations({ onNotice, canManage = false }) {
   const [checkInTarget, setCheckInTarget] = useState(null);
   const [checkInSaving, setCheckInSaving] = useState(false);
   const [pendingAction, setPendingAction] = useState(null);
+  const [detailPayments, setDetailPayments] = useState([]);
+  const [detailPaymentsLoading, setDetailPaymentsLoading] = useState(false);
+  const [paymentTarget, setPaymentTarget] = useState(null);
+  const [paymentSaving, setPaymentSaving] = useState(false);
+  const [paymentConfirm, setPaymentConfirm] = useState(null);
+  const [invoiceTarget, setInvoiceTarget] = useState(null);
+  const [invoiceGuest, setInvoiceGuest] = useState(null);
 
   async function loadAll() {
     setLoading(true);
@@ -158,13 +242,54 @@ export function Reservations({ onNotice, canManage = false }) {
   useEffect(() => {
     if (!form && !detail) return undefined;
     function handleKeyDown(event) {
-      if (event.key !== 'Escape' || saving || actionId || checkInTarget || pendingAction) return;
+      if (event.key !== 'Escape' || saving || actionId || checkInTarget || pendingAction
+        || paymentTarget || paymentConfirm || invoiceTarget) return;
       if (detail) setDetail(null);
       else setForm(null);
     }
     window.addEventListener('keydown', handleKeyDown);
     return () => window.removeEventListener('keydown', handleKeyDown);
-  }, [form, detail, saving, actionId, checkInTarget, pendingAction]);
+  }, [form, detail, saving, actionId, checkInTarget, pendingAction, paymentTarget, paymentConfirm, invoiceTarget]);
+
+  useEffect(() => {
+    if (!detail || !canViewPayments) {
+      setDetailPayments([]);
+      return undefined;
+    }
+    let active = true;
+    setDetailPaymentsLoading(true);
+    paymentApi.byReservation(detail.id)
+      .then((data) => {
+        if (active) setDetailPayments(data || []);
+      })
+      .catch((error) => {
+        if (active) onNotice?.(error.message || 'Could not load payments.', 'error');
+      })
+      .finally(() => {
+        if (active) setDetailPaymentsLoading(false);
+      });
+    return () => {
+      active = false;
+    };
+  }, [detail?.id, canViewPayments]);
+
+  useEffect(() => {
+    if (!invoiceTarget) {
+      setInvoiceGuest(null);
+      return undefined;
+    }
+    let active = true;
+    guestApi.get(invoiceTarget.guestId)
+      .then((guest) => {
+        if (active) setInvoiceGuest(guest);
+      })
+      .catch(() => {
+        if (active) setInvoiceGuest(null);
+      });
+    return () => {
+      active = false;
+    };
+  }, [invoiceTarget?.id]);
 
   const filteredReservations = useMemo(() => {
     const query = search.trim().toLowerCase();
@@ -218,6 +343,47 @@ export function Reservations({ onNotice, canManage = false }) {
     if (type === 'confirm') runAction(reservation, reservationApi.confirm, 'Reservation confirmed.');
     else if (type === 'checkout') runAction(reservation, reservationApi.checkOut, 'Guest checked out.');
     else runAction(reservation, reservationApi.cancel, 'Reservation cancelled.');
+  }
+
+  async function refreshReservationPayments(reservationId) {
+    const [updatedReservation, payments] = await Promise.all([
+      reservationApi.get(reservationId),
+      paymentApi.byReservation(reservationId),
+    ]);
+    replaceReservation(updatedReservation);
+    setDetailPayments(payments || []);
+  }
+
+  async function savePayment(payload) {
+    if (!paymentTarget) return;
+    setPaymentSaving(true);
+    try {
+      await paymentApi.create(payload);
+      await refreshReservationPayments(paymentTarget.id);
+      setPaymentTarget(null);
+      onNotice?.('Payment recorded.');
+    } catch (error) {
+      onNotice?.(error.message || 'Could not record payment.', 'error');
+    } finally {
+      setPaymentSaving(false);
+    }
+  }
+
+  async function runPaymentAction() {
+    if (!paymentConfirm || !detail) return;
+    const { type, payment } = paymentConfirm;
+    setPaymentConfirm(null);
+    try {
+      if (type === 'refund') {
+        await paymentApi.refund(payment.id);
+      } else {
+        await paymentApi.markPaid(payment.id);
+      }
+      await refreshReservationPayments(detail.id);
+      onNotice?.(type === 'refund' ? 'Payment refunded.' : 'Payment marked as paid.');
+    } catch (error) {
+      onNotice?.(error.message || 'Could not update payment.', 'error');
+    }
   }
 
   async function submitCheckIn(payload) {
@@ -316,7 +482,7 @@ export function Reservations({ onNotice, canManage = false }) {
             <span className={`pill ${statusClass(reservation.status)}`}>{statusLabels[reservation.status] || reservation.status}</span>
             <StatusProgress status={reservation.status} />
           </span>
-          <span className="data-stack"><strong>{formatCurrency(reservation.totalAmount)}</strong><small>Total</small></span>
+          <span className="data-stack"><strong>{formatCurrency(reservation.totalAmount)}</strong><PaymentBadge status={reservation.paymentStatus} balance={reservation.balance} /></span>
           <span className="row-actions reservation-actions" onClick={(event) => event.stopPropagation()} onKeyDown={(event) => event.stopPropagation()}>
             <button className="row-action-button is-details" type="button" onClick={() => setDetail(reservation)}>
               <Icon name="eye" size={14} /> Details
@@ -336,8 +502,41 @@ export function Reservations({ onNotice, canManage = false }) {
     </section>
 
     {form && <ReservationForm reservation={form.id ? form : null} guests={guests} roomTypes={roomTypes} saving={saving} onClose={() => !saving && setForm(null)} onSubmit={saveReservation} />}
-    {detail && <ReservationDetail reservation={detail} busy={actionId === detail.id} canManage={canManage} onClose={() => !actionId && setDetail(null)} onEdit={() => editReservation(detail)} onConfirm={() => requestConfirm(detail)} onCheckIn={() => setCheckInTarget(detail)} onCheckOut={() => requestCheckOut(detail)} onCancel={() => requestCancel(detail)} />}
+    {detail && <ReservationDetail
+      reservation={detail}
+      busy={actionId === detail.id}
+      canManage={canManage}
+      canViewPayments={canViewPayments}
+      canManagePayments={canManagePayments}
+      payments={detailPayments}
+      paymentsLoading={detailPaymentsLoading}
+      onClose={() => !actionId && setDetail(null)}
+      onEdit={() => editReservation(detail)}
+      onConfirm={() => requestConfirm(detail)}
+      onCheckIn={() => setCheckInTarget(detail)}
+      onCheckOut={() => requestCheckOut(detail)}
+      onCancel={() => requestCancel(detail)}
+      onRecordPayment={() => setPaymentTarget(detail)}
+      onViewInvoice={() => setInvoiceTarget(detail)}
+      onMarkPaid={(payment) => setPaymentConfirm({ type: 'markPaid', payment })}
+      onRefund={(payment) => setPaymentConfirm({ type: 'refund', payment })}
+    />}
     {checkInTarget && <CheckInModal reservation={checkInTarget} saving={checkInSaving} onClose={() => !checkInSaving && setCheckInTarget(null)} onSubmit={submitCheckIn} />}
+    {paymentTarget && <PaymentModal lockedReservation={paymentTarget} payments={detailPayments} saving={paymentSaving} onClose={() => !paymentSaving && setPaymentTarget(null)} onSubmit={savePayment} />}
+    {paymentConfirm && <ConfirmDialog
+      title={paymentConfirm.type === 'refund' ? 'Refund payment?' : 'Mark payment as paid?'}
+      description={paymentConfirm.type === 'refund'
+        ? 'This will mark the selected payment as refunded. The reservation balance will be recalculated.'
+        : 'This will mark the pending payment as paid and update the reservation balance.'}
+      details={<><strong>{paymentConfirm.payment.reservationCode}</strong><small>{formatCurrency(paymentConfirm.payment.amount)} · {paymentMethodLabels[paymentConfirm.payment.method] || paymentConfirm.payment.method}</small></>}
+      confirmLabel={paymentConfirm.type === 'refund' ? 'Refund payment' : 'Mark as paid'}
+      cancelLabel="Cancel"
+      tone={paymentConfirm.type === 'refund' ? 'danger' : 'primary'}
+      icon={paymentConfirm.type === 'refund' ? 'arrow' : 'check'}
+      onConfirm={runPaymentAction}
+      onClose={() => setPaymentConfirm(null)}
+    />}
+    {invoiceTarget && <InvoiceModal reservation={invoiceTarget} payments={detailPayments} guest={invoiceGuest} onClose={() => setInvoiceTarget(null)} />}
     {pendingConfig && <ConfirmDialog {...pendingConfig} onConfirm={runPendingAction} onClose={() => setPendingAction(null)} />}
   </>;
 }
@@ -822,6 +1021,169 @@ function DateRangePicker({ checkInDate, checkOutDate, onChange }) {
   </div>;
 }
 
+function InvoiceModal({ reservation, payments = [], guest, onClose }) {
+  useEffect(() => {
+    function handleKeyDown(event) {
+      if (event.key === 'Escape') onClose();
+    }
+    window.addEventListener('keydown', handleKeyDown);
+    return () => window.removeEventListener('keydown', handleKeyDown);
+  }, [onClose]);
+
+  const total = Number(reservation.totalAmount || 0);
+  const paid = payments
+    .filter((payment) => payment.status === 'PAID')
+    .reduce((sum, payment) => sum + Number(payment.amount || 0), 0);
+  const refunded = payments
+    .filter((payment) => payment.status === 'REFUNDED')
+    .reduce((sum, payment) => sum + Number(payment.amount || 0), 0);
+  const balance = Math.max(0, total - paid);
+  const nights = nightsBetween(reservation.checkInDate, reservation.checkOutDate);
+  const issued = new Date().toLocaleDateString('en-GB', { day: '2-digit', month: 'short', year: 'numeric' });
+
+  function printInvoice() {
+    const sheet = document.getElementById('invoice-sheet');
+    if (!sheet) return;
+
+    const html = `<!doctype html><html><head><meta charset="utf-8"><title>${reservation.reservationCode} · Invoice</title><style>${INVOICE_PRINT_STYLES}</style></head><body>${sheet.outerHTML}</body></html>`;
+    const iframe = document.createElement('iframe');
+    iframe.setAttribute('aria-hidden', 'true');
+    iframe.style.position = 'fixed';
+    iframe.style.left = '-10000px';
+    iframe.style.top = '0';
+    iframe.style.width = '900px';
+    iframe.style.height = '700px';
+    iframe.style.border = '0';
+    document.body.appendChild(iframe);
+
+    const cleanup = () => {
+      window.setTimeout(() => iframe.remove(), 500);
+    };
+
+    const doc = iframe.contentWindow.document;
+    doc.open();
+    doc.write(html);
+    doc.close();
+
+    const printWhenReady = () => {
+      try {
+        iframe.contentWindow.addEventListener('afterprint', cleanup, { once: true });
+        iframe.contentWindow.focus();
+        iframe.contentWindow.print();
+        window.setTimeout(cleanup, 60000);
+      } catch (error) {
+        iframe.remove();
+        window.print();
+      }
+    };
+
+    const images = Array.from(doc.images);
+    Promise.all(images.map((image) => (image.complete
+      ? Promise.resolve()
+      : new Promise((resolve) => {
+          image.onload = resolve;
+          image.onerror = resolve;
+        })))).then(() => window.setTimeout(printWhenReady, 120));
+  }
+
+  return <div className="modal-backdrop invoice-backdrop" role="presentation" onMouseDown={(event) => event.target === event.currentTarget && onClose()}>
+    <div className="invoice-modal invoice-print" role="dialog" aria-modal="true" aria-labelledby="invoice-title">
+      <div className="invoice-actions no-print">
+        <button className="secondary-button" type="button" onClick={onClose}>Close</button>
+        <button className="primary-button" type="button" onClick={printInvoice}><Icon name="receipt" size={15} /> Print / Save PDF</button>
+      </div>
+
+      <div className="invoice-sheet" id="invoice-sheet">
+        <header className="invoice-header">
+          <div className="invoice-brand">
+            <img src={brandLogo} alt="Aurelia Hotel" />
+            <div>
+              <strong>AURELIA HOTEL</strong>
+              <span>{HOTEL_INFO.address}</span>
+              <small>{HOTEL_INFO.phone} · {HOTEL_INFO.email}</small>
+            </div>
+          </div>
+          <div className="invoice-heading">
+            <p>INVOICE</p>
+            <strong id="invoice-title">{reservation.reservationCode}</strong>
+            <span>Issued {issued}</span>
+          </div>
+        </header>
+
+        <div className="invoice-meta">
+          <div>
+            <span>Billed to</span>
+            <strong>{reservation.guestName}</strong>
+            <small>{guest?.email || reservation.guestEmail || '—'}</small>
+            <small>{guest?.phone || reservation.guestPhone || '—'}</small>
+            {guest?.address && <small>{guest.address}</small>}
+          </div>
+          <div>
+            <span>Stay</span>
+            <strong>{formatStayDateFull(reservation.checkInDate)} → {formatStayDateFull(reservation.checkOutDate)}</strong>
+            <small>{nights} night(s) · {reservation.adultCount} adult(s) · {reservation.childCount} child(ren)</small>
+            <small>{reservation.rooms?.length || 0} room(s)</small>
+          </div>
+          <div>
+            <span>Reservation status</span>
+            <strong>{statusLabels[reservation.status] || reservation.status}</strong>
+            <small>Booked {formatPaymentDate(reservation.bookedAt)}</small>
+          </div>
+        </div>
+
+        <table className="invoice-table">
+          <thead>
+            <tr><th>Description</th><th>Room</th><th>Nights</th><th>Rate</th><th>Amount</th></tr>
+          </thead>
+          <tbody>
+            {(reservation.rooms || []).map((room) => <tr key={room.id}>
+              <td>{room.roomTypeName}</td>
+              <td>{room.roomNumber || 'Unassigned'}</td>
+              <td>{room.numberOfNights}</td>
+              <td>{formatCurrency(room.nightlyRate)}</td>
+              <td>{formatCurrency(room.subtotal)}</td>
+            </tr>)}
+          </tbody>
+        </table>
+
+        <div className="invoice-payments">
+          <h4>Payments</h4>
+          {payments.length ? <table>
+            <thead>
+              <tr><th>Date</th><th>Method</th><th>Reference</th><th>Status</th><th>Amount</th></tr>
+            </thead>
+            <tbody>
+              {payments.map((payment) => <tr key={payment.id}>
+                <td>{formatPaymentDate(payment.paidAt || payment.createdAt)}</td>
+                <td>{paymentMethodLabels[payment.method] || payment.method}</td>
+                <td>{payment.transactionReference || '—'}</td>
+                <td>{paymentStatusLabels[payment.status] || payment.status}</td>
+                <td>{formatCurrency(payment.amount)}</td>
+              </tr>)}
+            </tbody>
+          </table> : <p className="invoice-empty">No payments recorded.</p>}
+        </div>
+
+        <div className="invoice-totals">
+          <div><span>Total charges</span><strong>{formatCurrency(total)}</strong></div>
+          <div><span>Paid</span><strong>{formatCurrency(paid)}</strong></div>
+          <div><span>Refunded</span><strong>{formatCurrency(refunded)}</strong></div>
+          <div className="is-due"><span>Balance due</span><strong>{formatCurrency(balance)}</strong></div>
+        </div>
+
+        <p className="invoice-note">Thank you for staying with Aurelia Hotel. Please keep this invoice for your records.</p>
+
+        <div className="invoice-signatures">
+          <div><span>Guest signature</span><i /></div>
+          <div><span>Authorized staff</span><i /></div>
+        </div>
+
+        <footer className="invoice-footer">{HOTEL_INFO.name} · {HOTEL_INFO.address} · Invoice generated by Aurelia Hotel Management System</footer>
+      </div>
+    </div>
+  </div>;
+}
+
 function ReservationForm({ reservation, guests, roomTypes, saving, onClose, onSubmit }) {
   const today = toDateInput(new Date());
   const [guestId, setGuestId] = useState(reservation?.guestId || guests[0]?.id || '');
@@ -912,8 +1274,30 @@ function ReservationForm({ reservation, guests, roomTypes, saving, onClose, onSu
   </div>;
 }
 
-function ReservationDetail({ reservation, busy, canManage, onClose, onEdit, onConfirm, onCheckIn, onCheckOut, onCancel }) {
+function ReservationDetail({
+  reservation,
+  busy,
+  canManage,
+  canViewPayments = false,
+  canManagePayments = false,
+  payments = [],
+  paymentsLoading = false,
+  onClose,
+  onEdit,
+  onConfirm,
+  onCheckIn,
+  onCheckOut,
+  onCancel,
+  onRecordPayment,
+  onViewInvoice,
+  onMarkPaid,
+  onRefund,
+}) {
   const nights = nightsBetween(reservation.checkInDate, reservation.checkOutDate);
+  const total = Number(reservation.totalAmount || 0);
+  const paid = Number(reservation.paidAmount || 0);
+  const balance = Number(reservation.balance ?? Math.max(0, total - paid));
+  const paidPercent = total > 0 ? Math.min(100, Math.round((paid / total) * 100)) : 0;
   return <div className="modal-backdrop" role="presentation" onMouseDown={(event) => event.target === event.currentTarget && onClose()}>
     <div className="account-modal wide-modal" role="dialog" aria-modal="true" aria-labelledby="reservation-detail-title">
       <div className="modal-heading">
@@ -945,6 +1329,42 @@ function ReservationDetail({ reservation, busy, canManage, onClose, onEdit, onCo
           <span>{formatCurrency(room.subtotal)}</span>
         </div>)}
       </div>
+
+      {canViewPayments && <section className="reservation-payment-section">
+        <div className="reservation-payment-heading">
+          <div><p className="eyebrow">Billing</p><h3>Payment</h3></div>
+          <div className="reservation-payment-actions">
+            {canManagePayments && <button className="secondary-button" type="button" onClick={onRecordPayment} disabled={balance <= 0 || paymentsLoading}>
+              <Icon name="plus" size={15} /> Record payment
+            </button>}
+            <button className="secondary-button" type="button" onClick={onViewInvoice} disabled={paymentsLoading}>
+              <Icon name="receipt" size={15} /> View invoice
+            </button>
+          </div>
+        </div>
+
+        <div className="payment-summary-grid">
+          <div><span>Total</span><strong>{formatCurrency(total)}</strong></div>
+          <div><span>Paid</span><strong>{formatCurrency(paid)}</strong></div>
+          <div><span>Remaining</span><strong>{formatCurrency(balance)}</strong></div>
+        </div>
+        <div className="payment-progress" aria-hidden="true"><span style={{ width: `${paidPercent}%` }} /></div>
+
+        <div className="payment-lines">
+          <div className="payment-line payment-line-head"><span>Date</span><span>Method</span><span>Amount</span><span>Status</span><span>Reference</span><span /></div>
+          {paymentsLoading ? <p className="payment-empty">Loading payments…</p> : payments.length ? payments.map((payment) => <div className="payment-line" key={payment.id}>
+            <span>{formatPaymentDate(payment.paidAt || payment.createdAt)}</span>
+            <span>{paymentMethodLabels[payment.method] || payment.method}</span>
+            <strong>{formatCurrency(payment.amount)}</strong>
+            <span><span className={`pill ${payment.status.toLowerCase()}`}>{paymentStatusLabels[payment.status] || payment.status}</span></span>
+            <span className="payment-reference">{payment.transactionReference || '—'}</span>
+            <span className="payment-line-actions">
+              {canManagePayments && payment.status === 'PENDING' && <button className="row-action" type="button" onClick={() => onMarkPaid(payment)}>Mark paid</button>}
+              {canManagePayments && payment.status === 'PAID' && <button className="row-action row-action-muted" type="button" onClick={() => onRefund(payment)}>Refund</button>}
+            </span>
+          </div>) : <p className="payment-empty">No payments recorded.</p>}
+        </div>
+      </section>}
 
       {reservation.specialRequests && <div className="reservation-note"><span>Special requests</span><p>{reservation.specialRequests}</p></div>}
 

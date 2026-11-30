@@ -10,7 +10,9 @@ import com.aurelia.hotelmanager.dto.response.ReservationResponse;
 import com.aurelia.hotelmanager.dto.response.ReservationRoomResponse;
 import com.aurelia.hotelmanager.dto.response.RoomOptionResponse;
 import com.aurelia.hotelmanager.model.Guest;
+import com.aurelia.hotelmanager.model.PaymentStatus;
 import com.aurelia.hotelmanager.model.Reservation;
+import com.aurelia.hotelmanager.model.ReservationPaymentStatus;
 import com.aurelia.hotelmanager.model.ReservationRoom;
 import com.aurelia.hotelmanager.model.ReservationStatus;
 import com.aurelia.hotelmanager.model.Room;
@@ -18,6 +20,7 @@ import com.aurelia.hotelmanager.model.RoomStatus;
 import com.aurelia.hotelmanager.model.RoomType;
 import com.aurelia.hotelmanager.model.RoomTypeStatus;
 import com.aurelia.hotelmanager.repository.GuestRepository;
+import com.aurelia.hotelmanager.repository.PaymentRepository;
 import com.aurelia.hotelmanager.repository.ReservationRepository;
 import com.aurelia.hotelmanager.repository.ReservationRoomRepository;
 import com.aurelia.hotelmanager.repository.RoomRepository;
@@ -66,6 +69,7 @@ public class ReservationService {
     private final GuestRepository guestRepository;
     private final RoomTypeRepository roomTypeRepository;
     private final RoomRepository roomRepository;
+    private final PaymentRepository paymentRepository;
 
     public List<ReservationResponse> list(ReservationStatus status,
                                           LocalDate from,
@@ -97,10 +101,14 @@ public class ReservationService {
             return builder.and(predicates.toArray(new Predicate[0]));
         };
 
-        return reservationRepository.findAll(
-                        specification,
-                        Sort.by(Sort.Direction.DESC, "createdAt")).stream()
-                .map(this::toResponse)
+        List<Reservation> reservations = reservationRepository.findAll(
+                specification,
+                Sort.by(Sort.Direction.DESC, "createdAt"));
+        Map<Long, BigDecimal> paidAmounts = paidAmountsFor(reservations);
+        return reservations.stream()
+                .map(reservation -> toResponse(
+                        reservation,
+                        paidAmounts.getOrDefault(reservation.getId(), BigDecimal.ZERO)))
                 .toList();
     }
 
@@ -509,7 +517,25 @@ public class ReservationService {
     }
 
     private ReservationResponse toResponse(Reservation reservation) {
+        return toResponse(reservation, paidAmountFor(reservation.getId()));
+    }
+
+    private ReservationResponse toResponse(Reservation reservation, BigDecimal paidAmount) {
         Guest guest = reservation.getGuest();
+        BigDecimal total = reservation.getTotalAmount() == null
+                ? BigDecimal.ZERO
+                : reservation.getTotalAmount();
+        BigDecimal paid = paidAmount == null ? BigDecimal.ZERO : paidAmount;
+        BigDecimal balance = total.subtract(paid).max(BigDecimal.ZERO);
+        ReservationPaymentStatus paymentStatus;
+        if (paid.compareTo(BigDecimal.ZERO) <= 0) {
+            paymentStatus = ReservationPaymentStatus.UNPAID;
+        } else if (paid.compareTo(total) >= 0) {
+            paymentStatus = ReservationPaymentStatus.PAID;
+        } else {
+            paymentStatus = ReservationPaymentStatus.PARTIAL;
+        }
+
         List<ReservationRoomResponse> rooms = reservation.getRooms().stream()
                 .map(room -> new ReservationRoomResponse(
                         room.getId(),
@@ -536,11 +562,42 @@ public class ReservationService {
                 reservation.getChildCount(),
                 reservation.getStatus(),
                 reservation.getTotalAmount(),
+                paid,
+                balance,
+                paymentStatus,
                 reservation.getSpecialRequests(),
                 reservation.getBookedAt(),
                 rooms,
                 reservation.getCreatedAt(),
                 reservation.getUpdatedAt());
+    }
+
+    private BigDecimal paidAmountFor(Long reservationId) {
+        return toBigDecimal(paymentRepository.sumAmountByReservationId(
+                reservationId, PaymentStatus.PAID));
+    }
+
+    private Map<Long, BigDecimal> paidAmountsFor(List<Reservation> reservations) {
+        if (reservations.isEmpty()) {
+            return Map.of();
+        }
+        List<Long> reservationIds = reservations.stream()
+                .map(Reservation::getId)
+                .toList();
+        return paymentRepository.sumAmountByReservationIds(reservationIds, PaymentStatus.PAID).stream()
+                .collect(Collectors.toMap(
+                        row -> ((Number) row[0]).longValue(),
+                        row -> toBigDecimal(row[1])));
+    }
+
+    private BigDecimal toBigDecimal(Object value) {
+        if (value == null) {
+            return BigDecimal.ZERO;
+        }
+        if (value instanceof BigDecimal decimal) {
+            return decimal;
+        }
+        return new BigDecimal(value.toString());
     }
 
     private String normalizeQuery(String value) {
