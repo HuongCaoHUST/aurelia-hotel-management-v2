@@ -1,10 +1,14 @@
 package com.aurelia.hotelmanager.service;
 
+import com.aurelia.hotelmanager.dto.request.CheckInRequest;
 import com.aurelia.hotelmanager.dto.request.ReservationRequest;
 import com.aurelia.hotelmanager.dto.request.ReservationRoomRequest;
+import com.aurelia.hotelmanager.dto.request.RoomAssignmentRequest;
 import com.aurelia.hotelmanager.dto.response.AvailabilityResponse;
+import com.aurelia.hotelmanager.dto.response.CheckInOptionResponse;
 import com.aurelia.hotelmanager.dto.response.ReservationResponse;
 import com.aurelia.hotelmanager.dto.response.ReservationRoomResponse;
+import com.aurelia.hotelmanager.dto.response.RoomOptionResponse;
 import com.aurelia.hotelmanager.model.Guest;
 import com.aurelia.hotelmanager.model.Reservation;
 import com.aurelia.hotelmanager.model.ReservationRoom;
@@ -36,6 +40,7 @@ import java.time.format.DateTimeFormatter;
 import java.time.temporal.ChronoUnit;
 import java.util.ArrayList;
 import java.util.Comparator;
+import java.util.EnumMap;
 import java.util.EnumSet;
 import java.util.HashSet;
 import java.util.LinkedHashMap;
@@ -44,6 +49,7 @@ import java.util.Locale;
 import java.util.Map;
 import java.util.Set;
 import java.util.UUID;
+import java.util.stream.Collectors;
 
 @Service
 @RequiredArgsConstructor
@@ -189,8 +195,34 @@ public class ReservationService {
         return toResponse(reservationRepository.save(reservation));
     }
 
+    public List<CheckInOptionResponse> checkInOptions(Long id) {
+        Reservation reservation = findReservation(id);
+        return reservation.getRooms().stream()
+                .map(reservationRoom -> new CheckInOptionResponse(
+                        reservationRoom.getId(),
+                        reservationRoom.getRoomType().getId(),
+                        reservationRoom.getRoomType().getName(),
+                        reservationRoom.getRoom() == null ? null : reservationRoom.getRoom().getId(),
+                        roomRepository.findAllByRoomTypeId(reservationRoom.getRoomType().getId()).stream()
+                                .sorted(Comparator.comparing(Room::getFloor)
+                                        .thenComparing(Room::getRoomNumber))
+                                .map(room -> new RoomOptionResponse(
+                                        room.getId(),
+                                        room.getRoomNumber(),
+                                        room.getFloor(),
+                                        room.getStatus(),
+                                        isSelectableForCheckIn(room, reservation)))
+                                .toList()))
+                .toList();
+    }
+
     @Transactional
     public ReservationResponse checkIn(Long id) {
+        return checkIn(id, null);
+    }
+
+    @Transactional
+    public ReservationResponse checkIn(Long id, CheckInRequest request) {
         Reservation reservation = findReservation(id);
         if (reservation.getStatus() != ReservationStatus.CONFIRMED) {
             throw new ResponseStatusException(HttpStatus.CONFLICT,
@@ -206,23 +238,84 @@ public class ReservationService {
                 .distinct()
                 .forEach(roomTypeRepository::findByIdForUpdate);
 
+        Map<Long, Long> requestedRooms = new LinkedHashMap<>();
+        if (request != null && request.getRooms() != null) {
+            for (RoomAssignmentRequest assignment : request.getRooms()) {
+                if (assignment.getReservationRoomId() != null && assignment.getRoomId() != null) {
+                    requestedRooms.put(assignment.getReservationRoomId(), assignment.getRoomId());
+                }
+            }
+        }
+
         Set<Long> usedRoomIds = new HashSet<>();
         for (ReservationRoom reservationRoom : reservation.getRooms()) {
-            Room room = reservationRoom.getRoom();
-            if (room == null) {
-                room = findAvailableRoom(reservationRoom.getRoomType().getId(), reservation, usedRoomIds);
-                if (room == null) {
+            Long requestedRoomId = requestedRooms.get(reservationRoom.getId());
+            Room room;
+            if (requestedRoomId != null) {
+                room = roomRepository.findById(requestedRoomId)
+                        .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND,
+                                "Room not found"));
+                if (!room.getRoomType().getId().equals(reservationRoom.getRoomType().getId())) {
+                    throw new ResponseStatusException(HttpStatus.BAD_REQUEST,
+                            "Room " + room.getRoomNumber() + " does not belong to "
+                                    + reservationRoom.getRoomType().getName());
+                }
+                if (!isSelectableForCheckIn(room, reservation)) {
                     throw new ResponseStatusException(HttpStatus.CONFLICT,
-                            "No available room for " + reservationRoom.getRoomType().getName());
+                            "Room " + room.getRoomNumber() + " cannot be used for check-in (status "
+                                    + room.getStatus() + ")");
                 }
                 reservationRoom.setRoom(room);
+            } else {
+                room = reservationRoom.getRoom();
+                if (room == null) {
+                    room = findAvailableRoom(reservationRoom.getRoomType().getId(), reservation, usedRoomIds);
+                    if (room == null) {
+                        throw new ResponseStatusException(HttpStatus.CONFLICT,
+                                "No available room for " + reservationRoom.getRoomType().getName()
+                                        + ". Room statuses: "
+                                        + roomStatusSummary(reservationRoom.getRoomType().getId()));
+                    }
+                    reservationRoom.setRoom(room);
+                }
+            }
+
+            if (!usedRoomIds.add(room.getId())) {
+                throw new ResponseStatusException(HttpStatus.BAD_REQUEST,
+                        "Room " + room.getRoomNumber() + " is assigned more than once");
             }
             room.setStatus(RoomStatus.OCCUPIED);
-            usedRoomIds.add(room.getId());
         }
 
         reservation.setStatus(ReservationStatus.CHECKED_IN);
         return toResponse(reservationRepository.save(reservation));
+    }
+
+    private boolean isSelectableForCheckIn(Room room, Reservation reservation) {
+        if (room.getStatus() != RoomStatus.AVAILABLE && room.getStatus() != RoomStatus.CLEANING) {
+            return false;
+        }
+        return reservationRoomRepository.findOverlappingByRoomId(
+                room.getId(),
+                reservation.getCheckInDate(),
+                reservation.getCheckOutDate(),
+                reservation.getId(),
+                HOLDING_STATUSES).isEmpty();
+    }
+
+    private String roomStatusSummary(Long roomTypeId) {
+        Map<RoomStatus, Long> counts = roomRepository.findAllByRoomTypeId(roomTypeId).stream()
+                .collect(Collectors.groupingBy(
+                        Room::getStatus,
+                        () -> new EnumMap<>(RoomStatus.class),
+                        Collectors.counting()));
+        if (counts.isEmpty()) {
+            return "no rooms configured";
+        }
+        return counts.entrySet().stream()
+                .map(entry -> entry.getValue() + " "
+                        + entry.getKey().name().toLowerCase(Locale.ROOT).replace('_', ' '))
+                .collect(Collectors.joining(", "));
     }
 
     @Transactional

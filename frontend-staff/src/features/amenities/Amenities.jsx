@@ -1,5 +1,6 @@
 import { useEffect, useMemo, useState } from 'react';
 import { amenityApi } from '../../app/api.js';
+import { ConfirmDialog } from '../../components/ConfirmDialog.jsx';
 
 const emptyGroup = { name: '', description: '', active: true };
 const emptyAmenity = { name: '', icon: '', description: '', status: 'ACTIVE', groupId: '' };
@@ -35,6 +36,8 @@ export function Amenities({ onNotice }) {
   const [groupForm, setGroupForm] = useState(null);
   const [amenityForm, setAmenityForm] = useState(null);
   const [updatingAmenityId, setUpdatingAmenityId] = useState(null);
+  const [deleteTarget, setDeleteTarget] = useState(null);
+  const [deleting, setDeleting] = useState(false);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState('');
 
@@ -143,25 +146,33 @@ export function Amenities({ onNotice }) {
     }
   }
 
-  async function removeGroup(group) {
-    if (!window.confirm(`Delete the ${group.name} group?`)) return;
-    try {
-      await amenityApi.deleteGroup(group.id);
-      setGroups((current) => current.filter((item) => item.id !== group.id));
-      onNotice?.('Amenity group deleted.');
-    } catch (requestError) {
-      onNotice?.(requestError.message || 'Unable to delete group.', 'error');
-    }
+  function requestDeleteGroup(group) {
+    setDeleteTarget({ type: 'group', item: group });
   }
 
-  async function removeAmenity(amenity) {
-    if (!window.confirm(`Delete ${amenity.name}?`)) return;
+  function requestDeleteAmenity(amenity) {
+    setDeleteTarget({ type: 'amenity', item: amenity });
+  }
+
+  async function confirmDelete() {
+    if (!deleteTarget) return;
+    const { type, item } = deleteTarget;
+    setDeleting(true);
     try {
-      await amenityApi.delete(amenity.id);
-      setAmenities((current) => current.filter((item) => item.id !== amenity.id));
-      onNotice?.('Amenity deleted.');
+      if (type === 'group') {
+        await amenityApi.deleteGroup(item.id);
+        setGroups((current) => current.filter((group) => group.id !== item.id));
+        onNotice?.('Amenity group deleted.');
+      } else {
+        await amenityApi.delete(item.id);
+        setAmenities((current) => current.filter((amenity) => amenity.id !== item.id));
+        onNotice?.('Amenity deleted.');
+      }
+      setDeleteTarget(null);
     } catch (requestError) {
-      onNotice?.(requestError.message || 'Unable to delete amenity.', 'error');
+      onNotice?.(requestError.message || 'Unable to delete.', 'error');
+    } finally {
+      setDeleting(false);
     }
   }
 
@@ -199,7 +210,7 @@ export function Amenities({ onNotice }) {
             const count = amenities.filter((amenity) => amenity.groupId === group.id).length;
             return <div className={`role-list-item ${selectedGroupId === group.id ? 'is-selected' : ''} ${group.active === false ? 'amenity-group-list-item-is-disabled' : ''}`} key={group.id}>
               <button className="role-list-select" type="button" onClick={() => setSelectedGroupId(group.id)}><span className="role-avatar gold"><AmenityIcon name="sparkle" size={17} /></span><span className="role-list-copy"><strong>{group.name}</strong><small>{group.description || 'No description provided.'}</small></span><span className="role-list-count">{count}<small> services</small></span></button>
-              <span className="role-list-actions"><button className="role-card-action" type="button" onClick={() => editGroup(group)} aria-label={`Edit ${group.name}`} title={`Edit ${group.name}`}><AmenityIcon name="edit" size={14} /></button><button className="role-card-action" type="button" onClick={() => toggleGroup(group)} aria-label={`${group.active === false ? 'Activate' : 'Deactivate'} ${group.name}`} title={`${group.active === false ? 'Activate' : 'Deactivate'} ${group.name}`}><AmenityIcon name={group.active === false ? 'play' : 'pause'} size={14} /></button><button className="role-card-action is-danger" type="button" onClick={() => removeGroup(group)} aria-label={`Delete ${group.name}`} title={`Delete ${group.name}`}><AmenityIcon name="trash" size={14} /></button></span>
+              <span className="role-list-actions"><button className="role-card-action" type="button" onClick={() => editGroup(group)} aria-label={`Edit ${group.name}`} title={`Edit ${group.name}`}><AmenityIcon name="edit" size={14} /></button><button className="role-card-action" type="button" onClick={() => toggleGroup(group)} aria-label={`${group.active === false ? 'Activate' : 'Deactivate'} ${group.name}`} title={`${group.active === false ? 'Activate' : 'Deactivate'} ${group.name}`}><AmenityIcon name={group.active === false ? 'play' : 'pause'} size={14} /></button><button className="role-card-action is-danger" type="button" onClick={() => requestDeleteGroup(group)} aria-label={`Delete ${group.name}`} title={`Delete ${group.name}`}><AmenityIcon name="trash" size={14} /></button></span>
             </div>;
           })}
           {!visibleGroups.length && <p className="permissions-empty-copy">No groups match your search.</p>}
@@ -212,7 +223,7 @@ export function Amenities({ onNotice }) {
         <div className="permission-groups"><section className="permission-group"><div className="permission-group-heading amenities-group-heading"><div><span className="permission-group-icon"><AmenityIcon name="sparkle" size={16} /></span><div><h3>{selectedGroup.name} services</h3><p>{selectedGroupAmenities.length} amenities · {selectedGroup.active === false ? 'Group inactive' : 'Group active'}</p></div></div><span className={`pill ${selectedGroup.active === false ? 'suspended' : 'active'}`}>{selectedGroup.active === false ? 'Inactive' : 'Active'}</span></div><div className="permission-rows">
           {visibleAmenities.map((amenity) => {
             const isActive = amenity.status === 'ACTIVE';
-            return <div className={`permission-row amenity-permission-row ${isActive ? 'is-enabled' : ''}`} key={amenity.id}><div className="amenity-permission-copy"><span className="amenity-icon">{amenity.icon || '✦'}</span><div className="permission-row-copy"><strong>{amenity.name}</strong><p>{amenity.description || 'No description provided.'}</p><code>{statusLabels[amenity.status] || amenity.status}</code></div></div><div className="amenity-permission-actions"><span className={`pill ${amenity.status.toLowerCase()}`}>{statusLabels[amenity.status] || amenity.status}</span><button className={`permission-switch ${isActive ? 'is-on' : ''}`} type="button" role="switch" aria-checked={isActive} aria-label={`${isActive ? 'Disable' : 'Enable'} ${amenity.name}`} onClick={() => toggleAmenity(amenity)} disabled={updatingAmenityId === amenity.id}><span /></button><button className="role-card-action" type="button" onClick={() => editAmenity(amenity)} aria-label={`Edit ${amenity.name}`} title={`Edit ${amenity.name}`}><AmenityIcon name="edit" size={14} /></button><button className="role-card-action is-danger" type="button" onClick={() => removeAmenity(amenity)} aria-label={`Delete ${amenity.name}`} title={`Delete ${amenity.name}`}><AmenityIcon name="trash" size={14} /></button></div></div>;
+            return <div className={`permission-row amenity-permission-row ${isActive ? 'is-enabled' : ''}`} key={amenity.id}><div className="amenity-permission-copy"><span className="amenity-icon">{amenity.icon || '✦'}</span><div className="permission-row-copy"><strong>{amenity.name}</strong><p>{amenity.description || 'No description provided.'}</p><code>{statusLabels[amenity.status] || amenity.status}</code></div></div><div className="amenity-permission-actions"><span className={`pill ${amenity.status.toLowerCase()}`}>{statusLabels[amenity.status] || amenity.status}</span><button className={`permission-switch ${isActive ? 'is-on' : ''}`} type="button" role="switch" aria-checked={isActive} aria-label={`${isActive ? 'Disable' : 'Enable'} ${amenity.name}`} onClick={() => toggleAmenity(amenity)} disabled={updatingAmenityId === amenity.id}><span /></button><button className="role-card-action" type="button" onClick={() => editAmenity(amenity)} aria-label={`Edit ${amenity.name}`} title={`Edit ${amenity.name}`}><AmenityIcon name="edit" size={14} /></button><button className="role-card-action is-danger" type="button" onClick={() => requestDeleteAmenity(amenity)} aria-label={`Delete ${amenity.name}`} title={`Delete ${amenity.name}`}><AmenityIcon name="trash" size={14} /></button></div></div>;
           })}
           {!visibleAmenities.length && <div className="permission-empty-state"><span><AmenityIcon name="search" size={21} /></span><h3>No amenities found</h3><p>{selectedGroupAmenities.length ? 'Try searching for a different amenity.' : 'Add the first amenity to this group.'}</p></div>}
         </div></section></div>
@@ -221,6 +232,22 @@ export function Amenities({ onNotice }) {
 
     {groupForm && <GroupModal value={groupForm} onChange={setGroupForm} onClose={() => setGroupForm(null)} onSubmit={saveGroup} />}
     {amenityForm && <AmenityModal value={amenityForm} groups={groups} onChange={setAmenityForm} onClose={() => setAmenityForm(null)} onSubmit={saveAmenity} />}
+    {deleteTarget && <ConfirmDialog
+      title={deleteTarget.type === 'group' ? 'Delete amenity group?' : 'Delete amenity?'}
+      description={deleteTarget.type === 'group'
+        ? 'This permanently removes the amenity group. A group that still contains services cannot be deleted.'
+        : 'This permanently removes this amenity from the catalog.'}
+      details={<><strong>{deleteTarget.item.name}</strong><small>{deleteTarget.type === 'group'
+        ? (deleteTarget.item.description || 'Amenity group')
+        : (groups.find((group) => group.id === deleteTarget.item.groupId)?.name || 'Amenity')}</small></>}
+      confirmLabel="Delete"
+      cancelLabel="Cancel"
+      tone="danger"
+      icon="trash"
+      busy={deleting}
+      onConfirm={confirmDelete}
+      onClose={() => !deleting && setDeleteTarget(null)}
+    />}
   </>;
 }
 

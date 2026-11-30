@@ -1,5 +1,6 @@
 import { useEffect, useMemo, useState } from 'react';
 import { guestApi, reservationApi, roomTypeApi } from '../../app/api.js';
+import { ConfirmDialog } from '../../components/ConfirmDialog.jsx';
 import { Icon } from '../stage/Icon.jsx';
 
 const statusLabels = {
@@ -12,6 +13,15 @@ const statusLabels = {
 };
 
 const lifecycleSteps = ['PENDING', 'CONFIRMED', 'CHECKED_IN', 'CHECKED_OUT'];
+
+const roomStatusLabels = {
+  AVAILABLE: 'Available',
+  OCCUPIED: 'Occupied',
+  RESERVED: 'Reserved',
+  CLEANING: 'Cleaning',
+  MAINTENANCE: 'Maintenance',
+  OUT_OF_SERVICE: 'Out of service',
+};
 
 function isTerminalStatus(status) {
   return status === 'CANCELLED' || status === 'NO_SHOW';
@@ -64,6 +74,46 @@ function formatStayDateFull(value) {
   return date.toLocaleDateString('en-GB', { day: '2-digit', month: 'short', year: 'numeric' });
 }
 
+function getPendingActionConfig(action) {
+  const { reservation } = action;
+  const details = <>
+    <strong>{reservation.reservationCode}</strong>
+    <small>{reservation.guestName}</small>
+  </>;
+
+  if (action.type === 'confirm') {
+    return {
+      title: 'Confirm reservation?',
+      description: `Reservation ${reservation.reservationCode} for ${reservation.guestName} will move to Confirmed.`,
+      details,
+      confirmLabel: 'Confirm reservation',
+      tone: 'primary',
+      icon: 'check',
+    };
+  }
+
+  if (action.type === 'checkout') {
+    return {
+      title: 'Check out guest?',
+      description: `Rooms assigned to ${reservation.guestName} will be marked for cleaning after check-out.`,
+      details,
+      confirmLabel: 'Check out guest',
+      tone: 'primary',
+      icon: 'logout',
+    };
+  }
+
+  return {
+    title: 'Cancel reservation?',
+    description: 'This will cancel the reservation and release any assigned rooms. This action cannot be undone.',
+    details,
+    confirmLabel: 'Cancel reservation',
+    cancelLabel: 'Keep reservation',
+    tone: 'danger',
+    icon: 'alert',
+  };
+}
+
 export function Reservations({ onNotice, canManage = false }) {
   const [reservations, setReservations] = useState([]);
   const [guests, setGuests] = useState([]);
@@ -75,6 +125,9 @@ export function Reservations({ onNotice, canManage = false }) {
   const [detail, setDetail] = useState(null);
   const [saving, setSaving] = useState(false);
   const [actionId, setActionId] = useState(null);
+  const [checkInTarget, setCheckInTarget] = useState(null);
+  const [checkInSaving, setCheckInSaving] = useState(false);
+  const [pendingAction, setPendingAction] = useState(null);
 
   async function loadAll() {
     setLoading(true);
@@ -101,13 +154,13 @@ export function Reservations({ onNotice, canManage = false }) {
   useEffect(() => {
     if (!form && !detail) return undefined;
     function handleKeyDown(event) {
-      if (event.key !== 'Escape' || saving || actionId) return;
+      if (event.key !== 'Escape' || saving || actionId || checkInTarget || pendingAction) return;
       if (detail) setDetail(null);
       else setForm(null);
     }
     window.addEventListener('keydown', handleKeyDown);
     return () => window.removeEventListener('keydown', handleKeyDown);
-  }, [form, detail, saving, actionId]);
+  }, [form, detail, saving, actionId, checkInTarget, pendingAction]);
 
   const filteredReservations = useMemo(() => {
     const query = search.trim().toLowerCase();
@@ -142,9 +195,39 @@ export function Reservations({ onNotice, canManage = false }) {
     }
   }
 
-  function cancelReservation(reservation) {
-    if (!window.confirm(`Cancel reservation ${reservation.reservationCode}?`)) return;
-    runAction(reservation, reservationApi.cancel, 'Reservation cancelled.');
+  function requestConfirm(reservation) {
+    setPendingAction({ type: 'confirm', reservation });
+  }
+
+  function requestCancel(reservation) {
+    setPendingAction({ type: 'cancel', reservation });
+  }
+
+  function requestCheckOut(reservation) {
+    setPendingAction({ type: 'checkout', reservation });
+  }
+
+  function runPendingAction() {
+    if (!pendingAction) return;
+    const { type, reservation } = pendingAction;
+    setPendingAction(null);
+    if (type === 'confirm') runAction(reservation, reservationApi.confirm, 'Reservation confirmed.');
+    else if (type === 'checkout') runAction(reservation, reservationApi.checkOut, 'Guest checked out.');
+    else runAction(reservation, reservationApi.cancel, 'Reservation cancelled.');
+  }
+
+  async function submitCheckIn(payload) {
+    setCheckInSaving(true);
+    try {
+      const updated = await reservationApi.checkIn(checkInTarget.id, payload);
+      replaceReservation(updated);
+      setCheckInTarget(null);
+      onNotice?.('Guest checked in.');
+    } catch (error) {
+      onNotice?.(error.message || 'Could not check in guest.', 'error');
+    } finally {
+      setCheckInSaving(false);
+    }
   }
 
   async function saveReservation(payload) {
@@ -169,6 +252,8 @@ export function Reservations({ onNotice, canManage = false }) {
     setDetail(null);
     setForm(reservation);
   }
+
+  const pendingConfig = pendingAction ? getPendingActionConfig(pendingAction) : null;
 
   return <>
     <div className="page-heading reservations-heading">
@@ -197,7 +282,7 @@ export function Reservations({ onNotice, canManage = false }) {
       </div>
 
       {loading ? <p className="data-state">Loading reservations…</p> : filteredReservations.length ? <div className="account-table data-table">
-        <div className="data-row data-head reservation-row"><span>Code</span><span>Guest</span><span>Stay</span><span>Status</span><span>Total</span><span /></div>
+        <div className="data-row data-head reservation-row"><span>Code</span><span>Guest</span><span>Stay</span><span>Status</span><span>Total</span><span>Actions</span></div>
         {filteredReservations.map((reservation) => <div
           className="data-row reservation-row clickable-row"
           key={reservation.id}
@@ -224,18 +309,28 @@ export function Reservations({ onNotice, canManage = false }) {
             <StatusProgress status={reservation.status} />
           </span>
           <span className="data-stack"><strong>{formatCurrency(reservation.totalAmount)}</strong><small>Total</small></span>
-          <span className="row-actions" onClick={(event) => event.stopPropagation()} onKeyDown={(event) => event.stopPropagation()}>
-            <button className="row-action" type="button" onClick={() => setDetail(reservation)}>Details</button>
-            {canManage && reservation.status === 'PENDING' && <button className="row-action" type="button" disabled={actionId === reservation.id} onClick={() => runAction(reservation, reservationApi.confirm, 'Reservation confirmed.')}>Confirm</button>}
-            {canManage && reservation.status === 'CONFIRMED' && <button className="row-action" type="button" disabled={actionId === reservation.id} onClick={() => runAction(reservation, reservationApi.checkIn, 'Guest checked in.')}>Check in</button>}
-            {canManage && reservation.status === 'CHECKED_IN' && <button className="row-action" type="button" disabled={actionId === reservation.id} onClick={() => runAction(reservation, reservationApi.checkOut, 'Guest checked out.')}>Check out</button>}
+          <span className="row-actions reservation-actions" onClick={(event) => event.stopPropagation()} onKeyDown={(event) => event.stopPropagation()}>
+            <button className="row-action-button is-details" type="button" onClick={() => setDetail(reservation)}>
+              <Icon name="eye" size={14} /> Details
+            </button>
+            {canManage && reservation.status === 'PENDING' && <button className="row-action-button is-confirm" type="button" disabled={actionId === reservation.id} onClick={() => requestConfirm(reservation)}>
+              <Icon name="check" size={14} /> {actionId === reservation.id ? 'Saving…' : 'Confirm'}
+            </button>}
+            {canManage && reservation.status === 'CONFIRMED' && <button className="row-action-button is-checkin" type="button" onClick={() => setCheckInTarget(reservation)}>
+              <Icon name="login" size={14} /> Check in
+            </button>}
+            {canManage && reservation.status === 'CHECKED_IN' && <button className="row-action-button is-checkout" type="button" disabled={actionId === reservation.id} onClick={() => requestCheckOut(reservation)}>
+              <Icon name="logout" size={14} /> {actionId === reservation.id ? 'Saving…' : 'Check out'}
+            </button>}
           </span>
         </div>)}
       </div> : <div className="empty-state"><span><Icon name="calendar" size={20} /></span><h3>No reservations found</h3><p>{search || statusFilter !== 'ALL' ? 'Try a different search or status filter.' : 'Create the first reservation to start the front desk workflow.'}</p></div>}
     </section>
 
     {form && <ReservationForm reservation={form.id ? form : null} guests={guests} roomTypes={roomTypes} saving={saving} onClose={() => !saving && setForm(null)} onSubmit={saveReservation} />}
-    {detail && <ReservationDetail reservation={detail} busy={actionId === detail.id} canManage={canManage} onClose={() => !actionId && setDetail(null)} onEdit={() => editReservation(detail)} onConfirm={() => runAction(detail, reservationApi.confirm, 'Reservation confirmed.')} onCheckIn={() => runAction(detail, reservationApi.checkIn, 'Guest checked in.')} onCheckOut={() => runAction(detail, reservationApi.checkOut, 'Guest checked out.')} onCancel={() => cancelReservation(detail)} />}
+    {detail && <ReservationDetail reservation={detail} busy={actionId === detail.id} canManage={canManage} onClose={() => !actionId && setDetail(null)} onEdit={() => editReservation(detail)} onConfirm={() => requestConfirm(detail)} onCheckIn={() => setCheckInTarget(detail)} onCheckOut={() => requestCheckOut(detail)} onCancel={() => requestCancel(detail)} />}
+    {checkInTarget && <CheckInModal reservation={checkInTarget} saving={checkInSaving} onClose={() => !checkInSaving && setCheckInTarget(null)} onSubmit={submitCheckIn} />}
+    {pendingConfig && <ConfirmDialog {...pendingConfig} onConfirm={runPendingAction} onClose={() => setPendingAction(null)} />}
   </>;
 }
 
@@ -285,6 +380,114 @@ function StatusTimeline({ status }) {
       <span><strong>{statusLabels[status]}</strong> · this reservation is no longer active</span>
     </div>}
   </>;
+}
+
+function CheckInModal({ reservation, saving, onClose, onSubmit }) {
+  const [options, setOptions] = useState([]);
+  const [selected, setSelected] = useState({});
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState('');
+
+  async function loadOptions() {
+    setLoading(true);
+    setError('');
+    try {
+      const data = await reservationApi.checkInOptions(reservation.id);
+      const nextSelected = {};
+      const usedRoomIds = new Set();
+      (data || []).forEach((group) => {
+        const candidates = group.rooms.filter((room) => room.selectable && !usedRoomIds.has(room.id));
+        const assigned = candidates.find((room) => room.id === group.assignedRoomId);
+        const available = candidates.find((room) => room.status === 'AVAILABLE');
+        const pick = assigned || available || candidates[0];
+        if (pick) {
+          nextSelected[group.reservationRoomId] = pick.id;
+          usedRoomIds.add(pick.id);
+        }
+      });
+      setOptions(data || []);
+      setSelected(nextSelected);
+    } catch (requestError) {
+      setError(requestError.message || 'Could not load room options.');
+    } finally {
+      setLoading(false);
+    }
+  }
+
+  useEffect(() => {
+    loadOptions();
+  }, [reservation.id]);
+
+  useEffect(() => {
+    function handleKeyDown(event) {
+      if (event.key === 'Escape' && !saving) onClose();
+    }
+    window.addEventListener('keydown', handleKeyDown);
+    return () => window.removeEventListener('keydown', handleKeyDown);
+  }, [onClose, saving]);
+
+  const allSelected = options.length > 0 && options.every((group) => selected[group.reservationRoomId]);
+
+  function submit(event) {
+    event.preventDefault();
+    onSubmit({
+      rooms: options
+        .map((group) => ({
+          reservationRoomId: group.reservationRoomId,
+          roomId: selected[group.reservationRoomId],
+        }))
+        .filter((assignment) => assignment.roomId),
+    });
+  }
+
+  return <div className="modal-backdrop" role="presentation" onMouseDown={(event) => event.target === event.currentTarget && !saving && onClose()}>
+    <div className="account-modal wide-modal" role="dialog" aria-modal="true" aria-labelledby="checkin-modal-title">
+      <div className="modal-heading">
+        <div><p className="eyebrow">Front desk</p><h2 id="checkin-modal-title">Check in guest</h2><p>{reservation.reservationCode} · {reservation.guestName}</p></div>
+        <button className="close-button" type="button" onClick={onClose} disabled={saving} aria-label="Close"><Icon name="close" /></button>
+      </div>
+
+      {loading ? <p className="data-state">Loading room options…</p> : error ? <div className="data-state">
+        <p>{error}</p>
+        <button className="secondary-button" type="button" onClick={loadOptions}>Try again</button>
+      </div> : !options.length ? <div className="data-state"><p>This reservation has no rooms to check in.</p><button className="secondary-button" type="button" onClick={onClose}>Close</button></div> : <form className="account-form" onSubmit={submit}>
+        <div className="checkin-room-list">
+          {options.map((group, index) => {
+            const selectedRoom = group.rooms.find((room) => room.id === selected[group.reservationRoomId]);
+            const selectedElsewhere = new Set(Object.entries(selected)
+              .filter(([reservationRoomId]) => Number(reservationRoomId) !== Number(group.reservationRoomId))
+              .map(([, roomId]) => roomId));
+            const anySelectable = group.rooms.some((room) => room.selectable && !selectedElsewhere.has(room.id));
+            return <div className="checkin-room-group" key={group.reservationRoomId}>
+              <div className="checkin-room-head">
+                <div><strong>{group.roomTypeName}</strong><small>Room {index + 1} · {group.rooms.length} room(s) in inventory</small></div>
+                <span className={`room-status room-status-${(selectedRoom?.status || 'unavailable').toLowerCase()}`}>{selectedRoom ? roomStatusLabels[selectedRoom.status] : 'No room'}</span>
+              </div>
+              <select
+                value={selected[group.reservationRoomId] || ''}
+                onChange={(event) => setSelected({ ...selected, [group.reservationRoomId]: Number(event.target.value) })}
+                disabled={saving || !group.rooms.length}
+              >
+                <option value="" disabled>Select a room</option>
+                {group.rooms.map((room) => <option value={room.id} key={room.id} disabled={!room.selectable || selectedElsewhere.has(room.id)}>
+                  {room.roomNumber} · Floor {room.floor} · {roomStatusLabels[room.status]}{room.selectable ? '' : ' (unavailable)'}{selectedElsewhere.has(room.id) ? ' (selected above)' : ''}
+                </option>)}
+              </select>
+              {!group.rooms.length && <p className="checkin-warning"><Icon name="alert" size={14} /> No rooms are configured for this room type.</p>}
+              {group.rooms.length > 0 && !anySelectable && <p className="checkin-warning"><Icon name="alert" size={14} /> No room of this type is currently available for this reservation room. Update room status or add more rooms.</p>}
+              {selectedRoom?.status === 'CLEANING' && <p className="checkin-warning"><Icon name="alert" size={14} /> This room is still CLEANING. Please confirm housekeeping has finished before checking in.</p>}
+            </div>;
+          })}
+        </div>
+        <div className="form-actions">
+          <button className="secondary-button" type="button" onClick={onClose} disabled={saving}>Cancel</button>
+          <button className="primary-button is-checkin" type="submit" disabled={saving || !allSelected}>
+            <Icon name="login" size={16} /> {saving ? 'Checking in…' : 'Check in guest'}
+          </button>
+        </div>
+      </form>}
+    </div>
+  </div>;
 }
 
 function ReservationForm({ reservation, guests, roomTypes, saving, onClose, onSubmit }) {
@@ -408,13 +611,27 @@ function ReservationDetail({ reservation, busy, canManage, onClose, onEdit, onCo
 
       {reservation.specialRequests && <div className="reservation-note"><span>Special requests</span><p>{reservation.specialRequests}</p></div>}
 
-      <div className="form-actions">
-        {canManage && reservation.status === 'PENDING' && <button className="primary-button" type="button" onClick={onConfirm} disabled={busy}>{busy ? 'Working…' : 'Confirm reservation'}</button>}
-        {canManage && reservation.status === 'CONFIRMED' && <button className="primary-button" type="button" onClick={onCheckIn} disabled={busy}>{busy ? 'Working…' : 'Check in'}</button>}
-        {canManage && reservation.status === 'CHECKED_IN' && <button className="primary-button" type="button" onClick={onCheckOut} disabled={busy}>{busy ? 'Working…' : 'Check out'}</button>}
-        {canManage && (reservation.status === 'PENDING' || reservation.status === 'CONFIRMED') && <button className="secondary-button" type="button" onClick={onEdit} disabled={busy}>Edit</button>}
-        {canManage && (reservation.status === 'PENDING' || reservation.status === 'CONFIRMED') && <button className="danger-button" type="button" onClick={onCancel} disabled={busy}>Cancel reservation</button>}
-        <button className="secondary-button" type="button" onClick={onClose} disabled={busy}>Close</button>
+      <div className="reservation-detail-actions">
+        <div className="reservation-detail-actions-left">
+          {canManage && (reservation.status === 'PENDING' || reservation.status === 'CONFIRMED') && <button className="secondary-button" type="button" onClick={onEdit} disabled={busy}>
+            <Icon name="edit" size={15} /> Edit
+          </button>}
+          {canManage && (reservation.status === 'PENDING' || reservation.status === 'CONFIRMED') && <button className="danger-button" type="button" onClick={onCancel} disabled={busy}>
+            Cancel reservation
+          </button>}
+        </div>
+        <div className="reservation-detail-actions-right">
+          {canManage && reservation.status === 'PENDING' && <button className="primary-button is-confirm" type="button" onClick={onConfirm} disabled={busy}>
+            <Icon name="check" size={16} /> {busy ? 'Confirming…' : 'Confirm reservation'}
+          </button>}
+          {canManage && reservation.status === 'CONFIRMED' && <button className="primary-button is-checkin" type="button" onClick={onCheckIn} disabled={busy}>
+            <Icon name="login" size={16} /> {busy ? 'Checking in…' : 'Check in guest'}
+          </button>}
+          {canManage && reservation.status === 'CHECKED_IN' && <button className="primary-button is-checkout" type="button" onClick={onCheckOut} disabled={busy}>
+            <Icon name="logout" size={16} /> {busy ? 'Checking out…' : 'Check out guest'}
+          </button>}
+          <button className="secondary-button" type="button" onClick={onClose} disabled={busy}>Close</button>
+        </div>
       </div>
     </div>
   </div>;

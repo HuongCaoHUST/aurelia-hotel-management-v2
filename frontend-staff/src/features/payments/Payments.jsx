@@ -1,5 +1,6 @@
 import { useEffect, useMemo, useState } from 'react';
 import { paymentApi, reservationApi } from '../../app/api.js';
+import { ConfirmDialog } from '../../components/ConfirmDialog.jsx';
 import { Icon } from '../stage/Icon.jsx';
 
 const methodLabels = {
@@ -35,6 +36,7 @@ export function Payments({ onNotice, canManage = false }) {
   const [formOpen, setFormOpen] = useState(false);
   const [saving, setSaving] = useState(false);
   const [actionId, setActionId] = useState(null);
+  const [refundTarget, setRefundTarget] = useState(null);
 
   async function loadAll() {
     setLoading(true);
@@ -105,8 +107,10 @@ export function Payments({ onNotice, canManage = false }) {
     }
   }
 
-  async function refund(payment) {
-    if (!window.confirm(`Refund ${formatCurrency(payment.amount)} for ${payment.reservationCode}?`)) return;
+  async function refund() {
+    if (!refundTarget) return;
+    const payment = refundTarget;
+    setRefundTarget(null);
     setActionId(payment.id);
     try {
       const updated = await paymentApi.refund(payment.id);
@@ -179,13 +183,24 @@ export function Payments({ onNotice, canManage = false }) {
           <span className="data-muted">{formatDateTime(payment.paidAt)}</span>
           <span className="row-actions">
             {canManage && payment.status === 'PENDING' && <button className="row-action" type="button" disabled={actionId === payment.id} onClick={() => markPaid(payment)}>{actionId === payment.id ? 'Saving…' : 'Mark paid'}</button>}
-            {canManage && payment.status === 'PAID' && <button className="row-action row-action-muted" type="button" disabled={actionId === payment.id} onClick={() => refund(payment)}>{actionId === payment.id ? 'Refunding…' : 'Refund'}</button>}
+            {canManage && payment.status === 'PAID' && <button className="row-action row-action-muted" type="button" disabled={actionId === payment.id} onClick={() => setRefundTarget(payment)}>{actionId === payment.id ? 'Refunding…' : 'Refund'}</button>}
           </span>
         </div>)}
       </div> : <div className="empty-state"><span><Icon name="receipt" size={20} /></span><h3>No payments found</h3><p>{search || statusFilter !== 'ALL' || methodFilter !== 'ALL' ? 'Try a different search or filter.' : 'Record the first payment for a reservation.'}</p></div>}
     </section>
 
     {formOpen && <PaymentModal reservations={reservations} payments={payments} saving={saving} onClose={() => !saving && setFormOpen(false)} onSubmit={savePayment} />}
+    {refundTarget && <ConfirmDialog
+      title="Refund payment?"
+      description={`Refund ${formatCurrency(refundTarget.amount)} for reservation ${refundTarget.reservationCode}?`}
+      details={<><strong>{refundTarget.reservationCode}</strong><small>{refundTarget.guestName} · {formatCurrency(refundTarget.amount)}</small></>}
+      confirmLabel="Refund payment"
+      cancelLabel="Keep payment"
+      tone="danger"
+      icon="arrow"
+      onConfirm={refund}
+      onClose={() => setRefundTarget(null)}
+    />}
   </>;
 }
 

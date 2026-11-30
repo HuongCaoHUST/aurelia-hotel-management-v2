@@ -1,7 +1,9 @@
 package com.aurelia.hotelmanager.controller;
 
+import com.aurelia.hotelmanager.dto.request.CheckInRequest;
 import com.aurelia.hotelmanager.dto.request.ReservationRequest;
 import com.aurelia.hotelmanager.dto.response.AvailabilityResponse;
+import com.aurelia.hotelmanager.dto.response.CheckInOptionResponse;
 import com.aurelia.hotelmanager.dto.response.ReservationResponse;
 import com.aurelia.hotelmanager.model.ReservationStatus;
 import com.aurelia.hotelmanager.service.ReservationService;
@@ -73,10 +75,16 @@ public class ReservationController {
         return reservationService.confirm(id);
     }
 
+    @GetMapping("/{id}/check-in-options")
+    public List<CheckInOptionResponse> checkInOptions(@PathVariable Long id) {
+        return reservationService.checkInOptions(id);
+    }
+
     @PostMapping("/{id}/check-in")
     @PreAuthorize("hasAuthority('RESERVATION_MANAGE')")
-    public ReservationResponse checkIn(@PathVariable Long id) {
-        return reservationService.checkIn(id);
+    public ReservationResponse checkIn(@PathVariable Long id,
+                                       @Valid @RequestBody(required = false) CheckInRequest request) {
+        return reservationService.checkIn(id, request);
     }
 
     @PostMapping("/{id}/check-out")

@@ -1,7 +1,9 @@
 package com.aurelia.hotelmanager.controller;
 
+import com.aurelia.hotelmanager.dto.request.RoomBulkCreateRequest;
 import com.aurelia.hotelmanager.dto.request.RoomRequest;
 import com.aurelia.hotelmanager.dto.request.RoomStatusUpdateRequest;
+import com.aurelia.hotelmanager.dto.request.RoomUpdateRequest;
 import com.aurelia.hotelmanager.dto.response.RoomResponse;
 import com.aurelia.hotelmanager.model.RoomPhoto;
 import com.aurelia.hotelmanager.repository.RoomPhotoRepository;
@@ -24,6 +26,7 @@ import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.PutMapping;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
+import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RequestPart;
 import org.springframework.web.bind.annotation.ResponseStatus;
 import org.springframework.web.bind.annotation.RestController;
@@ -42,8 +45,9 @@ public class RoomController {
     private final RoomImageStorageService roomImageStorageService;
 
     @GetMapping
-    public List<RoomResponse> list() {
-        return roomService.list();
+    public List<RoomResponse> list(@RequestParam(required = false) Integer floor,
+                                   @RequestParam(required = false) Long roomTypeId) {
+        return roomService.list(floor, roomTypeId);
     }
 
     @PostMapping(consumes = MediaType.MULTIPART_FORM_DATA_VALUE)
@@ -51,6 +55,18 @@ public class RoomController {
     public RoomResponse create(@Valid @ModelAttribute RoomRequest request,
                                @RequestPart(value = "images", required = false) List<MultipartFile> images) {
         return roomService.create(request, images);
+    }
+
+    @PostMapping("/bulk")
+    @ResponseStatus(HttpStatus.CREATED)
+    public List<RoomResponse> bulkCreate(@Valid @RequestBody RoomBulkCreateRequest request) {
+        return roomService.bulkCreate(request);
+    }
+
+    @PutMapping("/{id}")
+    public RoomResponse update(@PathVariable Long id,
+                               @Valid @RequestBody RoomUpdateRequest request) {
+        return roomService.update(id, request);
     }
 
     @PutMapping("/{id}/status")

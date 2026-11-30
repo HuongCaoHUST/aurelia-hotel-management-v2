@@ -33,8 +33,10 @@ export const roomTypeApi = {
   delete: (id) => http.delete(`/room-types/${id}`),
 };
 export const roomApi = {
-  list: () => http.get('/rooms'),
+  list: (params) => http.get(`/rooms${toQuery(params)}`),
   create: (data) => http.post('/rooms', data),
+  bulkCreate: (data) => http.post('/rooms/bulk', data),
+  update: (id, data) => http.put(`/rooms/${id}`, data),
   updateStatus: (id, status) => http.put(`/rooms/${id}/status`, { status }),
   delete: (id) => http.delete(`/rooms/${id}`),
   image: (roomId, photoId) => http.getBlob(`/rooms/${roomId}/images/${photoId}`),
@@ -73,7 +75,8 @@ export const reservationApi = {
   create: (data) => http.post('/reservations', data),
   update: (id, data) => http.put(`/reservations/${id}`, data),
   confirm: (id) => http.post(`/reservations/${id}/confirm`),
-  checkIn: (id) => http.post(`/reservations/${id}/check-in`),
+  checkInOptions: (id) => http.get(`/reservations/${id}/check-in-options`),
+  checkIn: (id, data) => http.post(`/reservations/${id}/check-in`, data),
   checkOut: (id) => http.post(`/reservations/${id}/check-out`),
   cancel: (id) => http.post(`/reservations/${id}/cancel`),
 };
