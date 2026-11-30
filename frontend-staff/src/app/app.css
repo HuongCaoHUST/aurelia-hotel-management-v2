@@ -946,3 +946,103 @@ button:focus-visible, input:focus-visible, select:focus-visible { outline: 3px s
 .checkin-room-group select { width: 100%; height: 42px; padding: 0 12px; border: 1px solid var(--line); color: var(--ink); background: #fff; font-size: 13px; }
 .checkin-warning { display: flex; align-items: flex-start; gap: 7px; margin: 0; padding: 8px 10px; border: 1px solid #efc9c4; color: #a45149; background: #fff1ef; font-size: 12px; line-height: 1.45; }
 .checkin-warning svg { flex: 0 0 auto; margin-top: 1px; }
+
+/* Reservation list / timeline switch and Gantt view */
+.view-switch { display: inline-flex; align-items: center; border: 1px solid var(--line); background: var(--surface); }
+.view-switch button { display: inline-flex; align-items: center; justify-content: center; gap: 6px; height: 36px; padding: 0 11px; border: 0; color: var(--muted); background: transparent; font-size: 12px; }
+.view-switch button + button { border-left: 1px solid var(--line); }
+.view-switch button.is-active { color: var(--gold-dark); background: #f6ecdf; }
+.gantt-panel { padding: 16px 20px 20px; }
+.gantt-toolbar { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 14px; margin-bottom: 12px; }
+.gantt-range { display: flex; align-items: center; gap: 10px; }
+.gantt-range strong { display: block; color: var(--ink); font-family: Georgia, serif; font-size: 19px; font-weight: 400; }
+.gantt-range small { display: block; margin-top: 3px; color: var(--muted); font-size: 11px; }
+.gantt-nav { display: grid; width: 32px; height: 32px; place-items: center; border: 1px solid var(--line); color: var(--gold-dark); background: var(--surface); font-size: 20px; line-height: 1; }
+.gantt-nav:hover { border-color: var(--gold); background: #fbf6ef; }
+.gantt-today { min-height: 32px; padding: 0 11px; font-size: 12px; }
+.gantt-controls { display: flex; align-items: center; gap: 9px; }
+.gantt-controls .secondary-button { min-height: 34px; font-size: 12px; }
+.gantt-legend { display: flex; flex-wrap: wrap; gap: 14px; margin-bottom: 12px; color: var(--muted); font-size: 11px; }
+.gantt-legend-item { display: inline-flex; align-items: center; gap: 6px; }
+.gantt-legend-item i { width: 10px; height: 10px; border-radius: 2px; }
+.gantt-legend-item.is-pending i { border: 1px solid #ecd7b8; background: #f8ebd7; }
+.gantt-legend-item.is-confirmed i { border: 1px solid #cfe3dd; background: #e3f1ed; }
+.gantt-legend-item.is-checked-in i { border: 1px solid #d7deef; background: #e9edf7; }
+.gantt-legend-item.is-checked-out i { border: 1px solid #e0d8cf; background: #f0ebe5; }
+.gantt-scroll { overflow-x: auto; border: 1px solid var(--line); background: var(--surface); }
+.gantt-body { min-width: 100%; }
+.gantt-head { display: grid; grid-template-columns: 160px 1fr; border-bottom: 1px solid var(--line); background: var(--surface-soft); }
+.gantt-label { position: sticky; left: 0; z-index: 2; display: grid; align-content: center; gap: 3px; min-height: 52px; padding: 8px 12px; border-right: 1px solid var(--line); background: var(--surface); }
+.gantt-corner { z-index: 3; }
+.gantt-label strong { overflow: hidden; color: var(--ink); font-size: 13px; font-weight: 600; text-overflow: ellipsis; white-space: nowrap; }
+.gantt-label small { overflow: hidden; color: var(--muted); font-size: 10px; text-overflow: ellipsis; white-space: nowrap; }
+.gantt-dates { display: grid; grid-template-columns: repeat(var(--days), minmax(0, 1fr)); }
+.gantt-date { display: grid; justify-items: center; gap: 2px; padding: 7px 2px; border-right: 1px solid #f0ebe5; }
+.gantt-date strong { color: var(--ink); font-size: 12px; }
+.gantt-date small { color: var(--muted); font-size: 9px; text-transform: uppercase; }
+.gantt-date.is-today { background: #fbf6ef; }
+.gantt-date.is-today strong { color: var(--gold-dark); }
+.gantt-section-title { display: flex; align-items: center; gap: 8px; padding: 9px 12px; border-bottom: 1px solid var(--line); color: #a59c91; background: var(--surface-soft); font-size: 10px; font-weight: 600; letter-spacing: .06em; text-transform: uppercase; }
+.gantt-section-title span { display: inline-flex; align-items: center; justify-content: center; min-width: 20px; height: 18px; padding: 0 6px; border-radius: 20px; color: var(--gold-dark); background: #f4eadc; font-size: 10px; }
+.gantt-row { display: grid; grid-template-columns: 160px 1fr; min-height: 56px; border-bottom: 1px solid #f0ebe5; }
+.gantt-row:last-child { border-bottom: 0; }
+.gantt-row.is-empty { opacity: .62; }
+.gantt-track { position: relative; min-height: 56px; background-image: linear-gradient(to right, #f0ebe5 1px, transparent 1px); background-size: calc(100% / var(--days)) 100%; }
+.gantt-bar { position: absolute; top: 10px; display: flex; flex-direction: column; justify-content: center; gap: 1px; height: 36px; min-width: 32px; padding: 0 8px; overflow: hidden; border: 1px solid transparent; border-radius: 4px; text-align: left; line-height: 1.2; white-space: nowrap; }
+.gantt-bar strong { overflow: hidden; font-size: 11px; font-weight: 600; text-overflow: ellipsis; }
+.gantt-bar small { overflow: hidden; font-size: 9px; opacity: .82; text-overflow: ellipsis; }
+.gantt-bar:hover { z-index: 2; box-shadow: 0 6px 16px rgba(59, 48, 39, .18); }
+.gantt-bar.is-pending { border-color: #ecd7b8; color: #8a643e; background: #f8ebd7; }
+.gantt-bar.is-confirmed { border-color: #cfe3dd; color: #3f776f; background: #e3f1ed; }
+.gantt-bar.is-checked-in { border-color: #d7deef; color: #56678f; background: #e9edf7; }
+.gantt-bar.is-checked-out { border-color: #e0d8cf; color: #6f675f; background: #f0ebe5; }
+.gantt-empty { display: grid; justify-items: center; gap: 8px; padding: 46px 20px; text-align: center; }
+.gantt-empty > span { display: grid; width: 44px; height: 44px; place-items: center; border-radius: 50%; color: var(--gold-dark); background: #f4eadc; }
+.gantt-empty h3 { margin: 0; color: var(--ink); font-family: Georgia, serif; font-size: 24px; font-weight: 400; }
+.gantt-empty p { max-width: 420px; margin: 0; color: var(--muted); font-size: 13px; }
+
+@media (max-width: 720px) {
+  .view-switch { grid-column: 1 / -1; }
+  .view-switch button { flex: 1; }
+  .gantt-panel { padding: 12px; }
+  .gantt-toolbar { align-items: stretch; flex-direction: column; }
+  .gantt-range { justify-content: space-between; }
+  .gantt-controls { display: grid; grid-template-columns: 1fr 1fr; }
+  .gantt-controls .filter-button,
+  .gantt-controls .secondary-button { width: 100%; }
+  .gantt-legend { gap: 10px; }
+}
+
+/* Reservation date range picker */
+.reservation-form-modal { max-height: min(92vh, 900px); overflow-y: auto; }
+.reservation-date-range { display: grid; gap: 8px; }
+.field-label { color: #5d554e; font-size: 12px; font-weight: 600; }
+.date-range-picker { padding: 12px; border: 1px solid var(--line); background: var(--surface-soft); }
+.range-summary { display: flex; align-items: center; flex-wrap: wrap; gap: 10px; margin-bottom: 10px; padding-bottom: 10px; border-bottom: 1px solid var(--line); }
+.range-summary > span:not(.range-arrow):not(.range-nights) { display: grid; flex: 1; gap: 2px; min-width: 120px; }
+.range-summary small { color: var(--muted); font-size: 10px; letter-spacing: .06em; text-transform: uppercase; }
+.range-summary strong { color: var(--ink); font-size: 13px; font-weight: 600; }
+.range-arrow { color: var(--gold); font-size: 16px; }
+.range-nights { margin-left: auto; padding: 5px 9px; border-radius: 20px; color: var(--gold-dark); background: #f4eadc; font-size: 11px; white-space: nowrap; }
+.calendar-head { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin-bottom: 8px; }
+.calendar-head strong { color: var(--ink); font-family: Georgia, serif; font-size: 16px; font-weight: 400; }
+.calendar-nav { display: grid; width: 30px; height: 30px; place-items: center; border: 1px solid var(--line); color: var(--gold-dark); background: var(--surface); font-size: 18px; line-height: 1; }
+.calendar-nav:hover { border-color: var(--gold); background: #fbf6ef; }
+.calendar-weekdays,
+.calendar-grid { display: grid; grid-template-columns: repeat(7, 1fr); gap: 4px; }
+.calendar-weekdays { margin-bottom: 4px; }
+.calendar-weekdays span { color: var(--muted); font-size: 9px; letter-spacing: .06em; text-align: center; text-transform: uppercase; }
+.calendar-day { display: grid; height: 34px; place-items: center; border: 1px solid transparent; border-radius: 2px; color: var(--ink); background: transparent; font-size: 12px; }
+.calendar-day:hover { border-color: #e2d3bf; background: #fbf6ef; }
+.calendar-day.is-outside { color: #c4bcb3; }
+.calendar-day.is-today { box-shadow: inset 0 0 0 1px var(--gold); }
+.calendar-day.is-in-range { background: #f4eadc; }
+.calendar-day.is-start,
+.calendar-day.is-end { border-color: var(--gold); color: #fff; background: var(--gold); }
+.calendar-day.is-start:hover,
+.calendar-day.is-end:hover { border-color: var(--gold-dark); background: var(--gold-dark); }
+.calendar-hint { margin-top: 8px; color: var(--muted); font-size: 11px; text-align: center; }
+
+@media (max-width: 720px) {
+  .range-nights { margin-left: 0; }
+}

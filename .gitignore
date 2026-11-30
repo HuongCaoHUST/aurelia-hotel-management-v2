@@ -3,3 +3,4 @@ backend/target/
 node_modules/
 dist/
 template
+.agent

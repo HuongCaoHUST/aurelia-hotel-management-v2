@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useState } from 'react';
-import { guestApi, reservationApi, roomTypeApi } from '../../app/api.js';
+import { guestApi, reservationApi, roomApi, roomTypeApi } from '../../app/api.js';
 import { ConfirmDialog } from '../../components/ConfirmDialog.jsx';
 import { Icon } from '../stage/Icon.jsx';
 
@@ -118,9 +118,11 @@ export function Reservations({ onNotice, canManage = false }) {
   const [reservations, setReservations] = useState([]);
   const [guests, setGuests] = useState([]);
   const [roomTypes, setRoomTypes] = useState([]);
+  const [rooms, setRooms] = useState([]);
   const [loading, setLoading] = useState(true);
   const [search, setSearch] = useState('');
   const [statusFilter, setStatusFilter] = useState('ALL');
+  const [viewMode, setViewMode] = useState('list');
   const [form, setForm] = useState(null);
   const [detail, setDetail] = useState(null);
   const [saving, setSaving] = useState(false);
@@ -132,14 +134,16 @@ export function Reservations({ onNotice, canManage = false }) {
   async function loadAll() {
     setLoading(true);
     try {
-      const [reservationData, guestData, roomTypeData] = await Promise.all([
+      const [reservationData, guestData, roomTypeData, roomData] = await Promise.all([
         reservationApi.list(),
         guestApi.list(),
         roomTypeApi.list(),
+        roomApi.list(),
       ]);
       setReservations(reservationData || []);
       setGuests(guestData || []);
       setRoomTypes((roomTypeData || []).filter((roomType) => roomType.status === 'ACTIVE'));
+      setRooms(roomData || []);
     } catch (error) {
       onNotice?.(error.message || 'Could not load reservations.', 'error');
     } finally {
@@ -274,6 +278,10 @@ export function Reservations({ onNotice, canManage = false }) {
           <input value={search} onChange={(event) => setSearch(event.target.value)} placeholder="Search by code, guest, email or phone" aria-label="Search reservations" />
         </label>
         <div className="toolbar-actions">
+          <div className="view-switch" role="group" aria-label="Reservation view">
+            <button className={viewMode === 'list' ? 'is-active' : ''} type="button" onClick={() => setViewMode('list')}><Icon name="list" size={15} /> List</button>
+            <button className={viewMode === 'timeline' ? 'is-active' : ''} type="button" onClick={() => setViewMode('timeline')}><Icon name="calendar" size={15} /> By room</button>
+          </div>
           <select className="filter-button" value={statusFilter} onChange={(event) => setStatusFilter(event.target.value)} aria-label="Filter by status">
             <option value="ALL">All status</option>
             {Object.entries(statusLabels).map(([value, label]) => <option value={value} key={value}>{label}</option>)}
@@ -281,7 +289,7 @@ export function Reservations({ onNotice, canManage = false }) {
         </div>
       </div>
 
-      {loading ? <p className="data-state">Loading reservations…</p> : filteredReservations.length ? <div className="account-table data-table">
+      {loading ? <p className="data-state">Loading reservations…</p> : viewMode === 'timeline' ? <ReservationTimeline reservations={filteredReservations} rooms={rooms} onOpen={setDetail} /> : filteredReservations.length ? <div className="account-table data-table">
         <div className="data-row data-head reservation-row"><span>Code</span><span>Guest</span><span>Stay</span><span>Status</span><span>Total</span><span>Actions</span></div>
         {filteredReservations.map((reservation) => <div
           className="data-row reservation-row clickable-row"
@@ -380,6 +388,235 @@ function StatusTimeline({ status }) {
       <span><strong>{statusLabels[status]}</strong> · this reservation is no longer active</span>
     </div>}
   </>;
+}
+
+function stackLanes(entries) {
+  const lanes = [];
+  [...entries]
+    .sort((first, second) => first.checkIn.localeCompare(second.checkIn))
+    .forEach((entry) => {
+      let lane = lanes.find((laneEntries) => laneEntries.every((existing) => (
+        existing.checkOut <= entry.checkIn || entry.checkOut <= existing.checkIn
+      )));
+      if (!lane) {
+        lane = [];
+        lanes.push(lane);
+      }
+      lane.push(entry);
+    });
+  return lanes;
+}
+
+function GanttBar({ entry, rangeStart, rangeEnd, rangeDays, onOpen }) {
+  const visibleStart = entry.checkIn < rangeStart ? rangeStart : entry.checkIn;
+  const visibleEnd = entry.checkOut > rangeEnd ? rangeEnd : entry.checkOut;
+  const left = Math.max(0, (nightsBetween(rangeStart, visibleStart) / rangeDays) * 100);
+  const width = Math.max(1.5, (nightsBetween(visibleStart, visibleEnd) / rangeDays) * 100);
+  const status = entry.reservation.status;
+
+  return <button
+    className={`gantt-bar is-${statusClass(status)}`}
+    type="button"
+    style={{ left: `${left}%`, width: `${width}%` }}
+    title={`${entry.reservation.reservationCode} · ${entry.reservation.guestName}\n${entry.checkIn} → ${entry.checkOut}`}
+    onClick={(event) => {
+      event.stopPropagation();
+      onOpen(entry.reservation);
+    }}
+  >
+    <strong>{entry.reservation.guestName}</strong>
+    <small>{entry.reservation.reservationCode}</small>
+  </button>;
+}
+
+function GanttRow({ label, sublabel, entries, empty = false, rangeStart, rangeEnd, rangeDays, onOpen }) {
+  return <div className={`gantt-row ${empty ? 'is-empty' : ''}`}>
+    <div className="gantt-label"><strong>{label}</strong><small>{sublabel}</small></div>
+    <div className="gantt-track" style={{ '--days': rangeDays }}>
+      {entries.map((entry, index) => <GanttBar
+        key={`${entry.reservation.id}-${entry.roomId || entry.roomTypeId}-${index}`}
+        entry={entry}
+        rangeStart={rangeStart}
+        rangeEnd={rangeEnd}
+        rangeDays={rangeDays}
+        onOpen={onOpen}
+      />)}
+    </div>
+  </div>;
+}
+
+function ReservationTimeline({ reservations, rooms, onOpen }) {
+  const today = toDateInput(new Date());
+  const [rangeStart, setRangeStart] = useState(today);
+  const [rangeDays, setRangeDays] = useState(14);
+  const [showEmptyRooms, setShowEmptyRooms] = useState(false);
+
+  const rangeEnd = addDays(rangeStart, rangeDays);
+  const days = Array.from({ length: rangeDays }, (_, index) => addDays(rangeStart, index));
+
+  const visibleReservations = useMemo(() => reservations.filter((reservation) => {
+    if (reservation.status === 'CANCELLED' || reservation.status === 'NO_SHOW') return false;
+    return reservation.checkInDate < rangeEnd && reservation.checkOutDate > rangeStart;
+  }), [reservations, rangeStart, rangeEnd]);
+
+  const assignedEntries = useMemo(() => visibleReservations.flatMap((reservation) => (
+    (reservation.rooms || []).filter((room) => room.roomId).map((room) => ({
+      reservation,
+      roomId: room.roomId,
+      roomTypeId: room.roomTypeId,
+      roomTypeName: room.roomTypeName,
+      checkIn: reservation.checkInDate,
+      checkOut: reservation.checkOutDate,
+    }))
+  )), [visibleReservations]);
+
+  const unassignedEntries = useMemo(() => visibleReservations.flatMap((reservation) => (
+    (reservation.rooms || []).filter((room) => !room.roomId).map((room) => ({
+      reservation,
+      roomTypeId: room.roomTypeId,
+      roomTypeName: room.roomTypeName,
+      checkIn: reservation.checkInDate,
+      checkOut: reservation.checkOutDate,
+    }))
+  )), [visibleReservations]);
+
+  const entriesByRoom = useMemo(() => {
+    const map = new Map();
+    assignedEntries.forEach((entry) => {
+      if (!map.has(entry.roomId)) map.set(entry.roomId, []);
+      map.get(entry.roomId).push(entry);
+    });
+    return map;
+  }, [assignedEntries]);
+
+  const roomOrder = (first, second) => (first.floor - second.floor)
+    || first.roomNumber.localeCompare(second.roomNumber, undefined, { numeric: true });
+
+  const bookedRooms = useMemo(() => rooms
+    .filter((room) => entriesByRoom.has(room.id))
+    .sort(roomOrder), [rooms, entriesByRoom]);
+
+  const emptyRooms = useMemo(() => rooms
+    .filter((room) => !entriesByRoom.has(room.id))
+    .sort(roomOrder), [rooms, entriesByRoom]);
+
+  const unassignedGroups = useMemo(() => {
+    const byType = new Map();
+    unassignedEntries.forEach((entry) => {
+      if (!byType.has(entry.roomTypeId)) {
+        byType.set(entry.roomTypeId, {
+          roomTypeId: entry.roomTypeId,
+          roomTypeName: entry.roomTypeName,
+          entries: [],
+        });
+      }
+      byType.get(entry.roomTypeId).entries.push(entry);
+    });
+    return [...byType.values()]
+      .map((group) => ({ ...group, lanes: stackLanes(group.entries) }))
+      .sort((first, second) => first.roomTypeName.localeCompare(second.roomTypeName));
+  }, [unassignedEntries]);
+
+  const totalBookings = assignedEntries.length + unassignedEntries.length;
+  const unassignedCount = unassignedEntries.length;
+
+  return <section className="panel gantt-panel">
+    <div className="gantt-toolbar">
+      <div className="gantt-range">
+        <button className="gantt-nav" type="button" onClick={() => setRangeStart(addDays(rangeStart, -rangeDays))} aria-label="Previous period">‹</button>
+        <div>
+          <strong>{formatStayDateFull(rangeStart)} – {formatStayDateFull(addDays(rangeEnd, -1))}</strong>
+          <small>{totalBookings} booking room(s) in view</small>
+        </div>
+        <button className="gantt-nav" type="button" onClick={() => setRangeStart(addDays(rangeStart, rangeDays))} aria-label="Next period">›</button>
+        <button className="secondary-button gantt-today" type="button" onClick={() => setRangeStart(today)}>Today</button>
+      </div>
+      <div className="gantt-controls">
+        <select className="filter-button" value={rangeDays} onChange={(event) => setRangeDays(Number(event.target.value))} aria-label="Timeline range">
+          <option value={7}>7 days</option>
+          <option value={14}>14 days</option>
+          <option value={30}>30 days</option>
+        </select>
+        {emptyRooms.length > 0 && <button className="secondary-button" type="button" onClick={() => setShowEmptyRooms((current) => !current)}>
+          {showEmptyRooms ? 'Hide empty rooms' : `Show empty rooms (${emptyRooms.length})`}
+        </button>}
+      </div>
+    </div>
+
+    <div className="gantt-legend">
+      {['PENDING', 'CONFIRMED', 'CHECKED_IN', 'CHECKED_OUT'].map((status) => <span className={`gantt-legend-item is-${statusClass(status)}`} key={status}><i /> {statusLabels[status]}</span>)}
+    </div>
+
+    <div className="gantt-scroll">
+      <div className="gantt-body" style={{ minWidth: `${160 + rangeDays * 38}px` }}>
+        <div className="gantt-head">
+          <div className="gantt-label gantt-corner"><strong>Room</strong><small>{rangeDays} days</small></div>
+          <div className="gantt-dates" style={{ '--days': rangeDays }}>
+            {days.map((day) => {
+              const date = new Date(`${day}T00:00:00`);
+              return <div className={`gantt-date ${day === today ? 'is-today' : ''}`} key={day}>
+                <strong>{date.getDate()}</strong>
+                <small>{date.toLocaleDateString('en-GB', { weekday: 'short' })}</small>
+              </div>;
+            })}
+          </div>
+        </div>
+
+        {bookedRooms.length > 0 && <>
+          <div className="gantt-section-title">Rooms with bookings <span>{bookedRooms.length}</span></div>
+          {bookedRooms.flatMap((room) => {
+            const lanes = stackLanes(entriesByRoom.get(room.id) || []);
+            return lanes.map((lane, index) => <GanttRow
+              key={`${room.id}-${index}`}
+              label={room.roomNumber}
+              sublabel={`${room.roomTypeName} · Floor ${room.floor}${lanes.length > 1 ? ` · lane ${index + 1}` : ''}`}
+              entries={lane}
+              rangeStart={rangeStart}
+              rangeEnd={rangeEnd}
+              rangeDays={rangeDays}
+              onOpen={onOpen}
+            />);
+          })}
+        </>}
+
+        {unassignedGroups.length > 0 && <>
+          <div className="gantt-section-title">Unassigned bookings <span>{unassignedCount}</span></div>
+          {unassignedGroups.flatMap((group) => group.lanes.map((lane, index) => <GanttRow
+            key={`${group.roomTypeId}-${index}`}
+            label={group.roomTypeName}
+            sublabel={group.lanes.length > 1 ? `Unassigned · lane ${index + 1}` : 'Unassigned'}
+            entries={lane}
+            rangeStart={rangeStart}
+            rangeEnd={rangeEnd}
+            rangeDays={rangeDays}
+            onOpen={onOpen}
+          />))}
+        </>}
+
+        {showEmptyRooms && emptyRooms.length > 0 && <>
+          <div className="gantt-section-title">Rooms without bookings <span>{emptyRooms.length}</span></div>
+          {emptyRooms.map((room) => <GanttRow
+            key={room.id}
+            label={room.roomNumber}
+            sublabel={`${room.roomTypeName} · Floor ${room.floor}`}
+            entries={[]}
+            empty
+            rangeStart={rangeStart}
+            rangeEnd={rangeEnd}
+            rangeDays={rangeDays}
+            onOpen={onOpen}
+          />)}
+        </>}
+
+        {!totalBookings && !(showEmptyRooms && emptyRooms.length) && <div className="gantt-empty">
+          <span><Icon name="calendar" size={22} /></span>
+          <h3>No bookings in this range</h3>
+          <p>Move to another period or show empty rooms to view the rest of the inventory.</p>
+          {emptyRooms.length > 0 && <button className="secondary-button" type="button" onClick={() => setShowEmptyRooms(true)}>Show empty rooms ({emptyRooms.length})</button>}
+        </div>}
+      </div>
+    </div>
+  </section>;
 }
 
 function CheckInModal({ reservation, saving, onClose, onSubmit }) {
@@ -490,6 +727,101 @@ function CheckInModal({ reservation, saving, onClose, onSubmit }) {
   </div>;
 }
 
+const CALENDAR_WEEKDAYS = ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'];
+
+function DateRangePicker({ checkInDate, checkOutDate, onChange }) {
+  const [viewMonth, setViewMonth] = useState(() => {
+    const base = checkInDate ? new Date(`${checkInDate}T00:00:00`) : new Date();
+    return new Date(base.getFullYear(), base.getMonth(), 1);
+  });
+  const [hoverDate, setHoverDate] = useState(null);
+
+  useEffect(() => {
+    if (!checkInDate) return;
+    const date = new Date(`${checkInDate}T00:00:00`);
+    setViewMonth(new Date(date.getFullYear(), date.getMonth(), 1));
+  }, [checkInDate]);
+
+  const days = useMemo(() => {
+    const first = new Date(viewMonth.getFullYear(), viewMonth.getMonth(), 1);
+    const offset = (first.getDay() + 6) % 7;
+    const start = new Date(first);
+    start.setDate(first.getDate() - offset);
+    return Array.from({ length: 42 }, (_, index) => {
+      const date = new Date(start);
+      date.setDate(start.getDate() + index);
+      return date;
+    });
+  }, [viewMonth]);
+
+  const todayIso = toDateInput(new Date());
+  const previewEnd = checkOutDate || (checkInDate && hoverDate && hoverDate > checkInDate ? hoverDate : null);
+
+  function shiftMonth(offset) {
+    setViewMonth((current) => new Date(current.getFullYear(), current.getMonth() + offset, 1));
+  }
+
+  function pickDate(date) {
+    const iso = toDateInput(date);
+    if (date.getMonth() !== viewMonth.getMonth()) {
+      setViewMonth(new Date(date.getFullYear(), date.getMonth(), 1));
+    }
+    if (!checkInDate || (checkInDate && checkOutDate)) {
+      onChange(iso, '');
+      return;
+    }
+    if (iso <= checkInDate) {
+      onChange(iso, '');
+      return;
+    }
+    onChange(checkInDate, iso);
+  }
+
+  return <div className="date-range-picker">
+    <div className="range-summary">
+      <span><small>Check-in</small><strong>{checkInDate ? formatStayDateFull(checkInDate) : 'Select date'}</strong></span>
+      <span className="range-arrow">→</span>
+      <span><small>Check-out</small><strong>{checkOutDate ? formatStayDateFull(checkOutDate) : 'Select date'}</strong></span>
+      <span className="range-nights">{checkOutDate ? `${nightsBetween(checkInDate, checkOutDate)} night(s)` : checkInDate ? 'Pick check-out' : 'Pick check-in'}</span>
+    </div>
+    <div className="calendar-head">
+      <button className="calendar-nav" type="button" onClick={() => shiftMonth(-1)} aria-label="Previous month">‹</button>
+      <strong>{viewMonth.toLocaleDateString('en-GB', { month: 'long', year: 'numeric' })}</strong>
+      <button className="calendar-nav" type="button" onClick={() => shiftMonth(1)} aria-label="Next month">›</button>
+    </div>
+    <div className="calendar-weekdays">
+      {CALENDAR_WEEKDAYS.map((day) => <span key={day}>{day}</span>)}
+    </div>
+    <div className="calendar-grid">
+      {days.map((date) => {
+        const iso = toDateInput(date);
+        const isOutside = date.getMonth() !== viewMonth.getMonth();
+        const isStart = iso === checkInDate;
+        const isEnd = iso === checkOutDate;
+        const inRange = checkInDate && previewEnd && iso > checkInDate && iso < previewEnd;
+        const classes = ['calendar-day'];
+        if (isOutside) classes.push('is-outside');
+        if (isStart) classes.push('is-start');
+        if (isEnd) classes.push('is-end');
+        if (inRange) classes.push('is-in-range');
+        if (iso === todayIso) classes.push('is-today');
+        return <button
+          className={classes.join(' ')}
+          type="button"
+          key={iso}
+          onMouseEnter={() => setHoverDate(iso)}
+          onMouseLeave={() => setHoverDate(null)}
+          onClick={() => pickDate(date)}
+          title={formatStayDateFull(iso)}
+        >{date.getDate()}</button>;
+      })}
+    </div>
+    <div className="calendar-hint">
+      {!checkInDate ? 'Choose a check-in date' : !checkOutDate ? 'Now choose a check-out date' : `${nightsBetween(checkInDate, checkOutDate)} night(s) selected`}
+    </div>
+  </div>;
+}
+
 function ReservationForm({ reservation, guests, roomTypes, saving, onClose, onSubmit }) {
   const today = toDateInput(new Date());
   const [guestId, setGuestId] = useState(reservation?.guestId || guests[0]?.id || '');
@@ -516,10 +848,11 @@ function ReservationForm({ reservation, guests, roomTypes, saving, onClose, onSu
 
   const selectedAvailability = availability.find((item) => Number(item.roomTypeId) === Number(roomTypeId));
   const nights = nightsBetween(checkInDate, checkOutDate);
+  const hasValidDates = Boolean(checkInDate && checkOutDate && checkOutDate > checkInDate);
 
   function submit(event) {
     event.preventDefault();
-    if (!guestId || !roomTypeId) return;
+    if (!guestId || !roomTypeId || !hasValidDates) return;
     onSubmit({
       guestId: Number(guestId),
       checkInDate,
@@ -532,7 +865,7 @@ function ReservationForm({ reservation, guests, roomTypes, saving, onClose, onSu
   }
 
   return <div className="modal-backdrop" role="presentation" onMouseDown={(event) => event.target === event.currentTarget && onClose()}>
-    <div className="account-modal wide-modal" role="dialog" aria-modal="true" aria-labelledby="reservation-modal-title">
+    <div className="account-modal wide-modal reservation-form-modal" role="dialog" aria-modal="true" aria-labelledby="reservation-modal-title">
       <div className="modal-heading">
         <div><p className="eyebrow">Front desk</p><h2 id="reservation-modal-title">{reservation ? 'Edit reservation' : 'New reservation'}</h2><p>Choose the guest, stay dates and room type. Availability is checked before saving.</p></div>
         <button className="close-button" type="button" onClick={onClose} aria-label="Close"><Icon name="close" /></button>
@@ -545,9 +878,13 @@ function ReservationForm({ reservation, guests, roomTypes, saving, onClose, onSu
         <label>Guest<select value={guestId} onChange={(event) => setGuestId(event.target.value)} required>
           {guests.map((guest) => <option value={guest.id} key={guest.id}>{guest.fullName}{guest.email ? ` · ${guest.email}` : ''}</option>)}
         </select></label>
-        <div className="form-row">
-          <label>Check-in<input type="date" value={checkInDate} onChange={(event) => setCheckInDate(event.target.value)} required /></label>
-          <label>Check-out<input type="date" value={checkOutDate} min={addDays(checkInDate || today, 1)} onChange={(event) => setCheckOutDate(event.target.value)} required /></label>
+        <div className="reservation-date-range">
+          <span className="field-label">Stay dates</span>
+          <DateRangePicker
+            checkInDate={checkInDate}
+            checkOutDate={checkOutDate}
+            onChange={(start, end) => { setCheckInDate(start); setCheckOutDate(end); }}
+          />
         </div>
         <div className="form-row">
           <label>Adults<input type="number" min="1" step="1" value={adultCount} onChange={(event) => setAdultCount(event.target.value)} required /></label>
@@ -568,7 +905,7 @@ function ReservationForm({ reservation, guests, roomTypes, saving, onClose, onSu
         <label>Special requests<textarea value={specialRequests} onChange={(event) => setSpecialRequests(event.target.value)} maxLength="1000" placeholder="Late arrival, extra bed, room preferences" /></label>
         <div className="form-actions">
           <button className="secondary-button" type="button" onClick={onClose} disabled={saving}>Cancel</button>
-          <button className="primary-button" type="submit" disabled={saving}>{saving ? 'Saving…' : reservation ? 'Save changes' : 'Create reservation'}</button>
+          <button className="primary-button" type="submit" disabled={saving || !hasValidDates}>{saving ? 'Saving…' : reservation ? 'Save changes' : 'Create reservation'}</button>
         </div>
       </form>}
     </div>
