@@ -1,18 +1,13 @@
 import { useEffect, useMemo, useState } from 'react';
 import { hasPermission, hasRole, staffPermissions } from '../../app/access.js';
 import { accessApi, staffApi } from '../../app/api.js';
-import sidebarLogo from '../../logo/main2.png';
+import brandLogo from '../../logo/main2.png';
 import { Amenities } from '../amenities/Amenities.jsx';
 import { Permissions } from '../permissions/Permissions.jsx';
 import { Rooms } from '../rooms/Rooms.jsx';
 import { RoomTypes } from '../rooms/RoomTypes.jsx';
-
-const navItems = [
-  { id: 'dashboard', label: 'Overview', icon: 'grid', permission: staffPermissions.viewDashboard },
-  { id: 'accounts', label: 'Staff accounts', icon: 'users', permission: staffPermissions.manageStaffAccounts },
-  { id: 'rooms', label: 'Room management', icon: 'bed', permission: staffPermissions.manageRooms },
-  { id: 'amenities', label: 'Amenities', icon: 'sparkle', permission: staffPermissions.manageAmenities },
-];
+import { Icon } from './Icon.jsx';
+import { navItems, StaffSidebar } from './StaffSidebar.jsx';
 
 const stats = [
   { label: "Today's arrivals", value: '18', detail: '6 still to check in', icon: 'calendar', tone: 'gold' },
@@ -85,30 +80,6 @@ function formatRoleName(roleName) {
 
 function normalizeRoleName(roleName) {
   return String(roleName || '').trim().replace(/[-\s]+/g, '_').toUpperCase();
-}
-
-function Icon({ name, size = 18 }) {
-  const paths = {
-    grid: <><rect x="3" y="3" width="6" height="6" rx="1" /><rect x="15" y="3" width="6" height="6" rx="1" /><rect x="3" y="15" width="6" height="6" rx="1" /><rect x="15" y="15" width="6" height="6" rx="1" /></>,
-    users: <><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2" /><circle cx="9" cy="7" r="4" /><path d="M22 21v-2a4 4 0 0 0-3-3.87M16 3.13a4 4 0 0 1 0 7.75" /></>,
-    calendar: <><rect x="3" y="4" width="18" height="18" rx="2" /><path d="M16 2v4M8 2v4M3 10h18" /></>,
-    chart: <><path d="M4 19V5M4 19h17" /><path d="m7 15 3-4 3 2 5-7" /></>,
-    bed: <><path d="M3 19v-8h18v8M3 15h18M7 11V8h5a3 3 0 0 1 3 3M3 19v2M21 19v2" /></>,
-    check: <><path d="m5 12 4 4L19 6" /><circle cx="12" cy="12" r="9" /></>,
-    bell: <><path d="M18 8a6 6 0 0 0-12 0c0 7-3 7-3 9h18c0-2-3-2-3-9M10 21h4" /></>,
-    alert: <><path d="M10.3 3.9 1.8 18a2 2 0 0 0 1.7 3h17a2 2 0 0 0 1.7-3L13.7 3.9a2 2 0 0 0-3.4 0ZM12 9v4M12 17h.01" /></>,
-    user: <><circle cx="12" cy="7" r="4" /><path d="M5.5 21a6.5 6.5 0 0 1 13 0" /></>,
-    search: <><circle cx="11" cy="11" r="7" /><path d="m20 20-4-4" /></>,
-    plus: <><path d="M12 5v14M5 12h14" /></>,
-    menu: <><path d="M4 6h16M4 12h16M4 18h16" /></>,
-    arrow: <><path d="M5 12h14M13 6l6 6-6 6" /></>,
-    logout: <><path d="M10 17l5-5-5-5M15 12H3M21 19V5a2 2 0 0 0-2-2h-6" /></>,
-    close: <><path d="m6 6 12 12M18 6 6 18" /></>,
-    trash: <><path d="M4 7h16M10 11v6M14 11v6M6 7l1 13h10l1-13M9 7V4h6v3" /></>,
-    sparkle: <><path d="m12 3 1.8 5.2L19 10l-5.2 1.8L12 17l-1.8-5.2L5 10l5.2-1.8L12 3Z" /><path d="m19 16 .7 2.3L22 19l-2.3.7L19 22l-.7-2.3L16 19l2.3-.7L19 16Z" /></>,
-    chevron: <path d="m7 10 5 5 5-5" />,
-  };
-  return <svg aria-hidden="true" width={size} height={size} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round">{paths[name]}</svg>;
 }
 
 export function StaffStage({ user, onLogout }) {
@@ -292,16 +263,22 @@ export function StaffStage({ user, onLogout }) {
 
   return (
     <div className="admin-shell">
-      <aside className={`admin-sidebar ${isSidebarOpen ? 'is-open' : ''}`}>
-        <div className="sidebar-brand"><img className="sidebar-logo" src={sidebarLogo} alt="Aurelia Hotel" /></div>
-        <div className="sidebar-section-label">Workspace</div>
-        <nav className="admin-nav" aria-label="Staff navigation">{accessibleNavItems.map((item) => <div className={`nav-group ${item.id === 'accounts' && activeTab === 'accounts' || item.id === 'rooms' && ['rooms', 'room-list'].includes(activeTab) ? 'is-expanded' : ''}`} key={item.id}><button className={activeTab === item.id || item.id === 'rooms' && ['rooms', 'room-list'].includes(activeTab) ? 'active' : ''} type="button" onClick={() => { setActiveTab(item.id); setAccountSection('list'); setSidebarOpen(false); }}><span className="nav-icon"><Icon name={item.icon} size={18} /></span><span>{item.label}</span>{['accounts', 'rooms'].includes(item.id) && <span className="nav-chevron"><Icon name="chevron" size={15} /></span>}</button>{item.id === 'accounts' && activeTab === 'accounts' && <ul className="sidebar-subnav" aria-label="Staff account sections"><li><button className={accountSection === 'list' ? 'active' : ''} type="button" onClick={() => { setAccountSection('list'); setSidebarOpen(false); }}>Staff list</button></li><li><button className={accountSection === 'permissions' ? 'active' : ''} type="button" onClick={() => { setAccountSection('permissions'); setSidebarOpen(false); }}>Permissions</button></li><li><button className={accountSection === 'audit' ? 'active' : ''} type="button" onClick={() => { setAccountSection('audit'); setSidebarOpen(false); }}>Access log</button></li></ul>}{item.id === 'rooms' && ['rooms', 'room-list'].includes(activeTab) && <ul className="sidebar-subnav" aria-label="Room management sections"><li><button className={activeTab === 'rooms' ? 'active' : ''} type="button" onClick={() => { setActiveTab('rooms'); setSidebarOpen(false); }}>Room type</button></li><li><button className={activeTab === 'room-list' ? 'active' : ''} type="button" onClick={() => { setActiveTab('room-list'); setSidebarOpen(false); }}>Rooms</button></li></ul>}</div>)}</nav>
-        <div className="sidebar-bottom"><div className="sidebar-help"><span>?</span><div><strong>Need help?</strong><small>Contact administrator</small></div></div></div>
-      </aside>
+      <StaffSidebar
+        items={accessibleNavItems}
+        activeTab={activeTab}
+        accountSection={accountSection}
+        isOpen={isSidebarOpen}
+        onClose={() => setSidebarOpen(false)}
+        onNavigate={(itemId) => { setActiveTab(itemId); setAccountSection('list'); setSidebarOpen(false); }}
+        onSelectSection={(section) => { setActiveTab('accounts'); setAccountSection(section); setSidebarOpen(false); }}
+      />
 
       <main className="admin-main">
-        <header className="admin-topbar"><button className="mobile-menu" type="button" aria-label="Open navigation" onClick={() => setSidebarOpen((open) => !open)}><Icon name="menu" /></button><div className="mobile-brand brand brand-dark"><span className="brand-mark">A</span><span><strong>AURELIA</strong><small>HOTEL OPERATIONS</small></span></div><div className="breadcrumb"><span>Staff portal</span><b>/</b><strong>{activeTab === 'dashboard' ? 'Overview' : activeTab === 'amenities' ? 'Amenities' : activeTab === 'room-list' ? 'Rooms' : activeTab === 'rooms' ? 'Room type' : accountSection === 'permissions' ? 'Permissions' : accountSection === 'audit' ? 'Access log' : 'Staff accounts'}</strong></div><div className="topbar-actions"><button className="notification-button" type="button" aria-label="Notifications"><Icon name="bell" size={19} /><i>3</i></button><div className="topbar-profile"><span className="avatar avatar-gold">{fullName.slice(0, 2).toUpperCase()}</span><span><strong>{fullName}</strong><small>{role}</small></span><button className="chevron profile-menu-toggle" type="button" aria-label="Mở menu tài khoản" aria-haspopup="menu">⌄</button><div className="profile-menu" role="menu"><button type="button" onClick={onLogout}>Đăng xuất</button></div></div></div></header>
+        <header className="admin-topbar"><button className="mobile-menu" type="button" aria-label="Open navigation" onClick={() => setSidebarOpen((open) => !open)}><Icon name="menu" /></button><div className="mobile-brand"><img className="mobile-brand-logo" src={brandLogo} alt="Aurelia Hotel" /></div><div className="breadcrumb"><span>Staff portal</span><b>/</b><strong>{activeTab === 'dashboard' ? 'Overview' : activeTab === 'amenities' ? 'Amenities' : activeTab === 'room-list' ? 'Rooms' : activeTab === 'rooms' ? 'Room type' : accountSection === 'permissions' ? 'Permissions' : accountSection === 'audit' ? 'Access log' : 'Staff accounts'}</strong></div><div className="topbar-actions"><button className="notification-button" type="button" aria-label="Notifications"><Icon name="bell" size={19} /><i>3</i></button><div className="topbar-profile"><span className="avatar avatar-gold">{fullName.slice(0, 2).toUpperCase()}</span><span><strong>{fullName}</strong><small>{role}</small></span><button className="chevron profile-menu-toggle" type="button" aria-label="Mở menu tài khoản" aria-haspopup="menu">⌄</button><div className="profile-menu" role="menu"><button type="button" onClick={onLogout}>Đăng xuất</button></div></div></div></header>
       <div className="admin-content">{activeTab === 'dashboard' && canViewDashboard ? <Dashboard firstName={firstName} setActiveTab={setActiveTab} canManageStaffAccounts={canManageStaffAccounts} /> : activeTab === 'room-list' && canManageRooms ? <Rooms onNotice={showNotice} /> : activeTab === 'rooms' && canManageRooms ? <RoomTypes onNotice={showNotice} /> : activeTab === 'amenities' && canManageAmenities ? <Amenities onNotice={showNotice} /> : activeTab === 'accounts' && accountSection === 'permissions' && canManageStaffAccounts ? <Permissions onNotice={(message, type) => showNotice(message, type)} /> : canManageStaffAccounts && <Accounts staff={filteredStaff} total={staff.length} search={search} setSearch={setSearch} statusFilter={statusFilter} setStatusFilter={setStatusFilter} sortOrder={sortOrder} setSortOrder={setSortOrder} onCreate={() => setModal({ type: 'create' })} onView={(member) => setModal({ type: 'view', member })} onToggle={requestStatusChange} statusUpdatingId={statusUpdatingId} />}</div>
+      <footer className="admin-footer">
+        <p><strong>Aurelia Hotel</strong><span>© {new Date().getFullYear()} All rights reserved</span></p>
+      </footer>
       </main>
       {modal && <AccountModal mode={modal.type} member={modal.member} onClose={() => setModal(null)} onSubmit={modal.type === 'create' ? handleCreateAccount : updateMember} onDelete={deleteMember} canDelete={canDeleteStaffAccounts} onAvatarUpdated={handleAvatarUpdated} onNotice={showNotice} />}
       {statusConfirmMember && <StatusConfirmModal member={statusConfirmMember} isSubmitting={statusUpdatingId === statusConfirmMember.id} onClose={() => statusUpdatingId || setStatusConfirmMember(null)} onConfirm={() => toggleStatus(statusConfirmMember)} />}

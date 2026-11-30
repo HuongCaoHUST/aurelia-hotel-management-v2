@@ -151,6 +151,7 @@ button { cursor: pointer; }
 .profile-menu button { width: 100%; padding: 10px 12px; border: 0; color: var(--ink); background: transparent; font-size: 12px; text-align: left; }
 .profile-menu button:hover { color: var(--gold-dark); background: #f4eee7; }
 .mobile-brand { display: none; }
+.mobile-brand-logo { display: block; width: auto; height: 34px; }
 .admin-content { max-width: 1450px; margin: 0 auto; padding: clamp(32px, 4vw, 56px) clamp(24px, 4vw, 62px) 70px; }
 .page-heading { display: flex; align-items: flex-end; justify-content: space-between; gap: 24px; margin-bottom: 38px; }.page-heading h1 { margin: 0 0 8px; font-family: Georgia, 'Times New Roman', serif; font-size: clamp(32px, 3.4vw, 48px); font-weight: 400; letter-spacing: -.04em; }.page-heading > div > p:last-child { margin: 0; color: var(--muted); font-size: 13px; }.page-heading .eyebrow { margin-bottom: 12px; }
 .primary-button, .secondary-button { height: 42px; padding: 0 18px; border: 1px solid var(--gold); color: #fff; background: var(--gold); font-size: 12px; font-weight: 600; letter-spacing: .02em; transition: .2s ease; }.primary-button:hover { border-color: var(--gold-dark); background: var(--gold-dark); }.secondary-button { color: var(--gold-dark); background: transparent; }.secondary-button:hover { color: #fff; background: var(--gold); }
@@ -333,14 +334,14 @@ button:focus-visible, input:focus-visible, select:focus-visible { outline: 3px s
 .sidebar-help strong { font-size: 12px; }.sidebar-help small { font-size: 11px; }
 .sidebar-signout { display: flex; align-items: center; gap: 12px; padding: 13px; color: #8b837b; font-size: 13px; }
 .sidebar-signout:hover { color: var(--gold-dark); background: #f8f3ed; }
-.admin-main { min-width: 0; }
+.admin-main { min-width: 0; display: flex; flex-direction: column; }
 .admin-topbar { height: 82px; padding: 0 clamp(24px, 4vw, 64px); border-bottom: 1px solid var(--line); background: rgba(255, 255, 255, .8); }
 .breadcrumb { color: #aaa39b; font-size: 13px; }.breadcrumb strong { color: var(--ink); font-weight: 500; }
 .topbar-actions { gap: 25px; }.notification-button { display: grid; place-items: center; color: #736c65; font-size: 18px; }.notification-button i { top: -5px; right: -5px; width: 15px; height: 15px; background: var(--gold); }
 .topbar-profile { gap: 11px; }.topbar-profile strong { font-size: 13px; }.topbar-profile small { color: #918981; font-size: 11px; }
 .avatar { width: 36px; height: 36px; font-size: 11px; }.avatar-gold { color: #795e43; background: #eadbc9; }.avatar-teal { color: #477974; background: #dfefec; }.avatar-blue { color: #63749c; background: #e5e9f4; }.avatar-lilac { color: #796983; background: #ece4ef; }.avatar-rose { color: #99635e; background: #f1e2df; }
 .mobile-menu { display: none; border: 0; color: var(--ink); background: transparent; }
-.admin-content { max-width: 1500px; padding: clamp(35px, 4vw, 60px) clamp(24px, 4vw, 64px) 74px; }
+.admin-content { flex: 1 1 auto; width: 100%; max-width: 1500px; padding: clamp(35px, 4vw, 60px) clamp(24px, 4vw, 64px) 74px; }
 .toast-notice { position: fixed; z-index: 50; right: 24px; bottom: 24px; display: flex; align-items: center; gap: 10px; width: min(420px, calc(100vw - 48px)); padding: 14px 17px; border: 1px solid #cfe3d0; color: #4c7655; background: #edf7ee; box-shadow: 0 14px 35px rgba(59, 48, 39, .16); font-size: 13px; }
 .toast-notice.is-error { border-color: #efc9c4; color: #a45149; background: #fff1ef; }
 .page-heading { align-items: flex-end; margin-bottom: 36px; }.page-heading .eyebrow { margin-bottom: 14px; color: var(--gold-dark); font-size: 11px; }.heading-dot { display: inline-block; width: 3px; height: 3px; margin: 0 9px 3px; border-radius: 50%; background: var(--gold); }
@@ -699,4 +700,15 @@ button:focus-visible, input:focus-visible, select:focus-visible { outline: 3px s
   .amenity-permission-row { align-items: flex-start; }
   .amenity-permission-actions { flex-wrap: wrap; justify-content: flex-end; gap: 7px; }
   .amenity-permission-actions .pill { display: none; }
+}
+
+/* Staff workspace page footer */
+.admin-footer { border-top: 1px solid var(--line); background: rgba(255, 253, 249, .6); color: #a59c91; font-size: 12px; text-align: center; }
+.admin-footer p { margin: 0; padding: 20px clamp(24px, 4vw, 64px) 22px; }
+.admin-footer strong { color: #8d837a; font-weight: 600; }
+.admin-footer span { margin-left: 8px; }
+
+@media (max-width: 720px) {
+  .admin-footer p { padding: 18px 16px; }
+  .admin-footer span { display: block; margin: 4px 0 0; }
 }
