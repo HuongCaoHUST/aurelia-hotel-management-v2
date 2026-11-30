@@ -55,7 +55,7 @@ function nightsBetween(checkIn, checkOut) {
 function formatStayDate(value) {
   if (!value) return '—';
   const date = new Date(`${value}T00:00:00`);
-  return date.toLocaleDateString('en-GB', { day: '2-digit', month: 'short', year: '2-digit' });
+  return date.toLocaleDateString('en-GB', { day: '2-digit', month: 'short' });
 }
 
 function formatStayDateFull(value) {
@@ -171,7 +171,7 @@ export function Reservations({ onNotice, canManage = false }) {
   }
 
   return <>
-    <div className="page-heading">
+    <div className="page-heading reservations-heading">
       <div>
         <p className="eyebrow">Front desk</p>
         <h1>Reservations</h1>
@@ -182,7 +182,7 @@ export function Reservations({ onNotice, canManage = false }) {
       </button>}
     </div>
 
-    <section className="panel data-panel">
+    <section className="panel data-panel reservations-panel">
       <div className="accounts-toolbar">
         <label className="search-box">
           <Icon name="search" size={16} />
