@@ -2,6 +2,7 @@ package com.aurelia.hotelmanager.service;
 
 import com.aurelia.hotelmanager.dto.request.PaymentRequest;
 import com.aurelia.hotelmanager.dto.response.PaymentResponse;
+import com.aurelia.hotelmanager.mapper.PaymentMapper;
 import com.aurelia.hotelmanager.model.Payment;
 import com.aurelia.hotelmanager.model.PaymentMethod;
 import com.aurelia.hotelmanager.model.PaymentStatus;
@@ -28,6 +29,7 @@ public class PaymentService {
 
     private final PaymentRepository paymentRepository;
     private final ReservationRepository reservationRepository;
+    private final PaymentMapper paymentMapper;
 
     public List<PaymentResponse> list(PaymentStatus status,
                                       PaymentMethod method,
@@ -37,7 +39,7 @@ public class PaymentService {
                 .filter(payment -> status == null || payment.getStatus() == status)
                 .filter(payment -> method == null || payment.getMethod() == method)
                 .filter(payment -> matches(payment, needle))
-                .map(this::toResponse)
+                .map(paymentMapper::toResponse)
                 .toList();
     }
 
@@ -45,7 +47,7 @@ public class PaymentService {
         ensureReservationExists(reservationId);
         return paymentRepository.findAllByReservationId(reservationId).stream()
                 .sorted((first, second) -> second.getCreatedAt().compareTo(first.getCreatedAt()))
-                .map(this::toResponse)
+                .map(paymentMapper::toResponse)
                 .toList();
     }
 
@@ -94,7 +96,7 @@ public class PaymentService {
                         : request.getPaidAt())
                 .build();
 
-        return toResponse(paymentRepository.save(payment));
+        return paymentMapper.toResponse(paymentRepository.save(payment));
     }
 
     @Transactional
@@ -107,7 +109,7 @@ public class PaymentService {
                     "Only paid payments can be refunded");
         }
         payment.setStatus(PaymentStatus.REFUNDED);
-        return toResponse(paymentRepository.save(payment));
+        return paymentMapper.toResponse(paymentRepository.save(payment));
     }
 
     @Transactional
@@ -130,7 +132,7 @@ public class PaymentService {
         if (payment.getPaidAt() == null) {
             payment.setPaidAt(LocalDateTime.now());
         }
-        return toResponse(paymentRepository.save(payment));
+        return paymentMapper.toResponse(paymentRepository.save(payment));
     }
 
     private BigDecimal paidAmount(Long reservationId) {
@@ -160,24 +162,6 @@ public class PaymentService {
         if (!reservationRepository.existsById(reservationId)) {
             throw new ResponseStatusException(HttpStatus.NOT_FOUND, "Reservation not found");
         }
-    }
-
-    private PaymentResponse toResponse(Payment payment) {
-        Reservation reservation = payment.getReservation();
-        return new PaymentResponse(
-                payment.getId(),
-                reservation.getId(),
-                reservation.getReservationCode(),
-                reservation.getGuest().getId(),
-                (reservation.getGuest().getFirstName() + " "
-                        + reservation.getGuest().getLastName()).trim(),
-                payment.getAmount(),
-                payment.getMethod(),
-                payment.getStatus(),
-                payment.getTransactionReference(),
-                payment.getPaidAt(),
-                payment.getCreatedAt(),
-                payment.getUpdatedAt());
     }
 
     private String normalizeQuery(String value) {

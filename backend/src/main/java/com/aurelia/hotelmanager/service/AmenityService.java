@@ -4,6 +4,8 @@ import com.aurelia.hotelmanager.dto.request.AmenityGroupRequest;
 import com.aurelia.hotelmanager.dto.request.AmenityRequest;
 import com.aurelia.hotelmanager.dto.response.AmenityGroupResponse;
 import com.aurelia.hotelmanager.dto.response.AmenityResponse;
+import com.aurelia.hotelmanager.mapper.AmenityGroupMapper;
+import com.aurelia.hotelmanager.mapper.AmenityMapper;
 import com.aurelia.hotelmanager.model.Amenity;
 import com.aurelia.hotelmanager.model.AmenityGroup;
 import com.aurelia.hotelmanager.model.AmenityStatus;
@@ -29,11 +31,13 @@ public class AmenityService {
     private final AmenityGroupRepository amenityGroupRepository;
     private final AmenityRepository amenityRepository;
     private final RoomTypeRepository roomTypeRepository;
+    private final AmenityGroupMapper amenityGroupMapper;
+    private final AmenityMapper amenityMapper;
 
     public List<AmenityGroupResponse> listGroups() {
         return amenityGroupRepository.findAll().stream()
                 .sorted(Comparator.comparing(AmenityGroup::getName, String.CASE_INSENSITIVE_ORDER))
-                .map(this::toGroupResponse)
+                .map(amenityGroupMapper::toResponse)
                 .toList();
     }
 
@@ -45,7 +49,7 @@ public class AmenityService {
         return amenityRepository.findAll().stream()
                 .sorted(Comparator.comparing((Amenity amenity) -> amenity.getGroup().getName(), String.CASE_INSENSITIVE_ORDER)
                         .thenComparing(Amenity::getName, String.CASE_INSENSITIVE_ORDER))
-                .map(amenity -> toResponse(amenity, usageCounts.getOrDefault(amenity.getId(), 0L)))
+                .map(amenity -> amenityMapper.toResponse(amenity, usageCounts.getOrDefault(amenity.getId(), 0L)))
                 .toList();
     }
 
@@ -60,7 +64,7 @@ public class AmenityService {
                 .description(normalizeOptional(request.getDescription()))
                 .active(request.getActive() == null || request.getActive())
                 .build();
-        return toGroupResponse(amenityGroupRepository.save(group));
+        return amenityGroupMapper.toResponse(amenityGroupRepository.save(group));
     }
 
     @Transactional
@@ -80,7 +84,7 @@ public class AmenityService {
             amenities.forEach(amenity -> amenity.setStatus(AmenityStatus.INACTIVE));
             amenityRepository.saveAll(amenities);
         }
-        return toGroupResponse(amenityGroupRepository.save(group));
+        return amenityGroupMapper.toResponse(amenityGroupRepository.save(group));
     }
 
     @Transactional
@@ -107,7 +111,9 @@ public class AmenityService {
                 .status(resolveStatus(group, request.getStatus()))
                 .group(group)
                 .build();
-        return toResponse(amenityRepository.save(amenity));
+        return amenityMapper.toResponse(
+                amenityRepository.save(amenity),
+                roomTypeRepository.countByAmenities_Id(amenity.getId()));
     }
 
     @Transactional
@@ -123,7 +129,9 @@ public class AmenityService {
         amenity.setDescription(normalizeOptional(request.getDescription()));
         amenity.setStatus(resolveStatus(group, request.getStatus()));
         amenity.setGroup(group);
-        return toResponse(amenityRepository.save(amenity));
+        return amenityMapper.toResponse(
+                amenityRepository.save(amenity),
+                roomTypeRepository.countByAmenities_Id(amenity.getId()));
     }
 
     @Transactional
@@ -146,35 +154,6 @@ public class AmenityService {
         return amenityRepository.findById(id)
                 .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND,
                         "Không tìm thấy tiện ích"));
-    }
-
-    private AmenityGroupResponse toGroupResponse(AmenityGroup group) {
-        return new AmenityGroupResponse(
-                group.getId(),
-                group.getName(),
-                group.getDescription(),
-                group.getActive(),
-                group.getAmenities().size(),
-                group.getCreatedAt(),
-                group.getUpdatedAt());
-    }
-
-    private AmenityResponse toResponse(Amenity amenity) {
-        return toResponse(amenity, roomTypeRepository.countByAmenities_Id(amenity.getId()));
-    }
-
-    private AmenityResponse toResponse(Amenity amenity, long roomTypeCount) {
-        return new AmenityResponse(
-                amenity.getId(),
-                amenity.getName(),
-                amenity.getIcon(),
-                amenity.getDescription(),
-                amenity.getStatus(),
-                amenity.getGroup().getId(),
-                amenity.getGroup().getName(),
-                roomTypeCount,
-                amenity.getCreatedAt(),
-                amenity.getUpdatedAt());
     }
 
     private AmenityStatus resolveStatus(AmenityGroup group, AmenityStatus requested) {

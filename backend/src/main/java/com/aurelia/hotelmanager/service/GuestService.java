@@ -2,6 +2,7 @@ package com.aurelia.hotelmanager.service;
 
 import com.aurelia.hotelmanager.dto.request.GuestRequest;
 import com.aurelia.hotelmanager.dto.response.GuestResponse;
+import com.aurelia.hotelmanager.mapper.GuestMapper;
 import com.aurelia.hotelmanager.model.Guest;
 import com.aurelia.hotelmanager.repository.GuestRepository;
 import com.aurelia.hotelmanager.repository.ReservationRepository;
@@ -23,17 +24,18 @@ public class GuestService {
 
     private final GuestRepository guestRepository;
     private final ReservationRepository reservationRepository;
+    private final GuestMapper guestMapper;
 
     public List<GuestResponse> list(String query) {
         String needle = normalizeQuery(query);
         return guestRepository.findAll(Sort.by(Sort.Direction.DESC, "createdAt")).stream()
                 .filter(guest -> matches(guest, needle))
-                .map(this::toResponse)
+                .map(guest -> guestMapper.toResponse(guest, reservationRepository.countByGuestId(guest.getId())))
                 .toList();
     }
 
     public GuestResponse get(Long id) {
-        return toResponse(findGuest(id));
+        return guestMapper.toResponse(findGuest(id), reservationRepository.countByGuestId(id));
     }
 
     @Transactional
@@ -55,7 +57,7 @@ public class GuestService {
                 .notes(normalizeOptional(request.getNotes()))
                 .build();
 
-        return toResponse(guestRepository.save(guest));
+        return guestMapper.toResponse(guestRepository.save(guest), 0L);
     }
 
     @Transactional
@@ -76,7 +78,9 @@ public class GuestService {
         guest.setAddress(normalizeOptional(request.getAddress()));
         guest.setNotes(normalizeOptional(request.getNotes()));
 
-        return toResponse(guestRepository.save(guest));
+        return guestMapper.toResponse(
+                guestRepository.save(guest),
+                reservationRepository.countByGuestId(id));
     }
 
     @Transactional
@@ -134,24 +138,6 @@ public class GuestService {
                 .filter(value -> value != null)
                 .map(value -> value.toLowerCase(Locale.ROOT))
                 .anyMatch(value -> value.contains(needle));
-    }
-
-    private GuestResponse toResponse(Guest guest) {
-        return new GuestResponse(
-                guest.getId(),
-                guest.getFirstName(),
-                guest.getLastName(),
-                (guest.getFirstName() + " " + guest.getLastName()).trim(),
-                guest.getEmail(),
-                guest.getPhone(),
-                guest.getIdentityNumber(),
-                guest.getNationality(),
-                guest.getDateOfBirth(),
-                guest.getAddress(),
-                guest.getNotes(),
-                reservationRepository.countByGuestId(guest.getId()),
-                guest.getCreatedAt(),
-                guest.getUpdatedAt());
     }
 
     private String normalizeQuery(String value) {
