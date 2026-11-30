@@ -1,6 +1,7 @@
 package com.aurelia.hotelmanager.controller;
 
 import com.aurelia.hotelmanager.dto.request.RoomRequest;
+import com.aurelia.hotelmanager.dto.request.RoomStatusUpdateRequest;
 import com.aurelia.hotelmanager.dto.response.RoomResponse;
 import com.aurelia.hotelmanager.model.RoomPhoto;
 import com.aurelia.hotelmanager.repository.RoomPhotoRepository;
@@ -20,6 +21,8 @@ import org.springframework.web.bind.annotation.DeleteMapping;
 import org.springframework.web.bind.annotation.ModelAttribute;
 import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PostMapping;
+import org.springframework.web.bind.annotation.PutMapping;
+import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestPart;
 import org.springframework.web.bind.annotation.ResponseStatus;
@@ -48,6 +51,12 @@ public class RoomController {
     public RoomResponse create(@Valid @ModelAttribute RoomRequest request,
                                @RequestPart(value = "images", required = false) List<MultipartFile> images) {
         return roomService.create(request, images);
+    }
+
+    @PutMapping("/{id}/status")
+    public RoomResponse updateStatus(@PathVariable Long id,
+                                     @Valid @RequestBody RoomStatusUpdateRequest request) {
+        return roomService.updateStatus(id, request.getStatus());
     }
 
     @DeleteMapping("/{id}")

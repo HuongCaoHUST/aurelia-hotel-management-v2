@@ -91,6 +91,15 @@ public class RoomService {
     }
 
     @Transactional
+    public RoomResponse updateStatus(Long id, RoomStatus status) {
+        Room room = roomRepository.findById(id)
+                .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND,
+                        "Room not found"));
+        room.setStatus(status);
+        return toResponse(roomRepository.save(room));
+    }
+
+    @Transactional
     public void delete(Long id) {
         Room room = roomRepository.findById(id)
                 .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND,

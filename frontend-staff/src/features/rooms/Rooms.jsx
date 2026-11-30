@@ -89,6 +89,14 @@ export function Rooms({ onNotice }) {
     }
   }
 
+  async function changeRoomStatus(room, status) {
+    const saved = await roomApi.updateStatus(room.id, status);
+    setRooms((current) => current.map((item) => item.id === saved.id ? saved : item));
+    setSelectedRoom(saved);
+    onNotice(`Room ${saved.roomNumber} status updated.`);
+    return saved;
+  }
+
   return <>
     <div className="page-heading rooms-heading">
       <div>
@@ -105,7 +113,7 @@ export function Rooms({ onNotice }) {
     </div> : <section className="panel rooms-empty"><span>⌂</span><h2>No rooms yet</h2><p>Create a room type first, then add rooms to your inventory.</p></section>}
 
     {isFormOpen && <RoomModal roomTypes={roomTypes} onClose={() => setFormOpen(false)} onSubmit={createRoom} />}
-    {selectedRoom && <RoomDetailsModal room={selectedRoom} onClose={() => setSelectedRoom(null)} onDelete={() => setDeleteConfirmRoom(selectedRoom)} />}
+    {selectedRoom && <RoomDetailsModal room={selectedRoom} onClose={() => setSelectedRoom(null)} onDelete={() => setDeleteConfirmRoom(selectedRoom)} onStatusChange={(status) => changeRoomStatus(selectedRoom, status)} />}
     {deleteConfirmRoom && <DeleteConfirmModal entityLabel="Room" itemName={`room ${deleteConfirmRoom.roomNumber}`} itemDetails={`${deleteConfirmRoom.roomTypeName} · Floor ${deleteConfirmRoom.floor}`} description="This action permanently removes this room and cannot be undone." warning="Deletion is blocked when this room is linked to a reservation." dialogId="delete-room" isDeleting={deletingRoomId === deleteConfirmRoom.id} onClose={() => setDeleteConfirmRoom(null)} onConfirm={() => removeRoom(deleteConfirmRoom)} />}
   </>;
 }
@@ -150,12 +158,27 @@ function RoomImage({ room, photo, className = 'room-card-image', loadingClassNam
   return source ? <img className={className} src={source} alt={`${room.roomNumber} - ${photo.originalFilename || 'room image'}`} /> : <div className={loadingClassName} />;
 }
 
-function RoomDetailsModal({ room, onClose, onDelete }) {
+function RoomDetailsModal({ room, onClose, onDelete, onStatusChange }) {
   const photoCount = room.photos?.length || 0;
   const [activeIndex, setActiveIndex] = useState(0);
+  const [nextStatus, setNextStatus] = useState(room.status);
+  const [isSavingStatus, setSavingStatus] = useState(false);
   const activePhoto = room.photos?.[activeIndex];
   const thumbnailStart = Math.min(Math.max(activeIndex - 2, 0), Math.max(photoCount - 5, 0));
   const thumbnails = room.photos?.slice(thumbnailStart, thumbnailStart + 5) || [];
+
+  useEffect(() => {
+    setNextStatus(room.status);
+  }, [room.id, room.status]);
+
+  async function saveStatus() {
+    setSavingStatus(true);
+    try {
+      await onStatusChange(nextStatus);
+    } finally {
+      setSavingStatus(false);
+    }
+  }
 
   function movePhoto(step) {
     setActiveIndex((current) => (current + step + photoCount) % photoCount);
@@ -180,6 +203,12 @@ function RoomDetailsModal({ room, onClose, onDelete }) {
           <div className="room-details-status"><span className={`room-status room-status-${room.status.toLowerCase()}`}>{statusLabels[room.status] || room.status}</span><span>{photoCount} photos</span></div>
           <dl className="room-details-list"><div><dt>Room number</dt><dd>{room.roomNumber}</dd></div><div><dt>Room type</dt><dd>{room.roomTypeName}</dd></div><div><dt>Floor</dt><dd>{room.floor}</dd></div><div><dt>Status</dt><dd>{statusLabels[room.status] || room.status}</dd></div></dl>
           {room.notes && <div className="room-details-notes"><span>Notes</span><p>{room.notes}</p></div>}
+          <div className="room-status-editor">
+            <label>Room status<select value={nextStatus} onChange={(event) => setNextStatus(event.target.value)} disabled={isSavingStatus}>
+              {Object.entries(statusLabels).map(([value, label]) => <option value={value} key={value}>{label}</option>)}
+            </select></label>
+            <button className="secondary-button" type="button" onClick={saveStatus} disabled={isSavingStatus || nextStatus === room.status}>{isSavingStatus ? 'Saving…' : 'Update status'}</button>
+          </div>
           <div className="room-details-actions"><button className="danger-button" type="button" onClick={() => onDelete(room)}>Delete room</button></div>
         </div>
       </div>

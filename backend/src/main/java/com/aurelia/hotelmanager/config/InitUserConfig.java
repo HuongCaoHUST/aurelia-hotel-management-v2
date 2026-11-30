@@ -103,6 +103,42 @@ public class InitUserConfig {
                             .name("Manage rooms")
                             .description("View and create hotel rooms")
                             .build()));
+            Permission viewGuests = permissionRepository.findByCode("GUEST_VIEW")
+                    .orElseGet(() -> permissionRepository.save(Permission.builder()
+                            .code("GUEST_VIEW")
+                            .name("View guests")
+                            .description("View guest profiles and contact details")
+                            .build()));
+            Permission manageGuests = permissionRepository.findByCode("GUEST_MANAGE")
+                    .orElseGet(() -> permissionRepository.save(Permission.builder()
+                            .code("GUEST_MANAGE")
+                            .name("Manage guests")
+                            .description("Create, update and delete guest profiles")
+                            .build()));
+            Permission viewReservations = permissionRepository.findByCode("RESERVATION_VIEW")
+                    .orElseGet(() -> permissionRepository.save(Permission.builder()
+                            .code("RESERVATION_VIEW")
+                            .name("View reservations")
+                            .description("View reservations and room availability")
+                            .build()));
+            Permission manageReservations = permissionRepository.findByCode("RESERVATION_MANAGE")
+                    .orElseGet(() -> permissionRepository.save(Permission.builder()
+                            .code("RESERVATION_MANAGE")
+                            .name("Manage reservations")
+                            .description("Create, edit, confirm, check in and check out reservations")
+                            .build()));
+            Permission viewPayments = permissionRepository.findByCode("PAYMENT_VIEW")
+                    .orElseGet(() -> permissionRepository.save(Permission.builder()
+                            .code("PAYMENT_VIEW")
+                            .name("View payments")
+                            .description("View reservation payments and balances")
+                            .build()));
+            Permission managePayments = permissionRepository.findByCode("PAYMENT_MANAGE")
+                    .orElseGet(() -> permissionRepository.save(Permission.builder()
+                            .code("PAYMENT_MANAGE")
+                            .name("Manage payments")
+                            .description("Record payments and issue refunds")
+                            .build()));
             Permission deleteStaffAccount = permissionRepository.findByCode("STAFF_DELETE")
                     .orElseGet(() -> permissionRepository.save(Permission.builder()
                             .code("STAFF_DELETE")
@@ -119,6 +155,12 @@ public class InitUserConfig {
             adminRole.getPermissions().add(managePermissions);
             adminRole.getPermissions().add(manageRoomTypes);
             adminRole.getPermissions().add(manageRooms);
+            adminRole.getPermissions().add(viewGuests);
+            adminRole.getPermissions().add(manageGuests);
+            adminRole.getPermissions().add(viewReservations);
+            adminRole.getPermissions().add(manageReservations);
+            adminRole.getPermissions().add(viewPayments);
+            adminRole.getPermissions().add(managePayments);
             roleRepository.save(adminRole);
 
             userRepository.findByEmail(adminEmail).ifPresentOrElse(user -> {

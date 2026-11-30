@@ -1,10 +1,13 @@
 import { useEffect, useState } from 'react';
-import { staffPermissions } from '../../app/access.js';
+import { guestPermissions, paymentPermissions, reservationPermissions, staffPermissions } from '../../app/access.js';
 import sidebarLogo from '../../logo/main2.png';
 import { Icon } from './Icon.jsx';
 
 export const navItems = [
   { id: 'dashboard', label: 'Overview', icon: 'grid', permission: staffPermissions.viewDashboard },
+  { id: 'reservations', label: 'Reservations', icon: 'calendar', permissions: reservationPermissions },
+  { id: 'guests', label: 'Guests', icon: 'users', permissions: guestPermissions },
+  { id: 'payments', label: 'Payments', icon: 'receipt', permissions: paymentPermissions },
   { id: 'accounts', label: 'Staff accounts', icon: 'users', permission: staffPermissions.manageStaffAccounts, children: [
     { id: 'list', label: 'Staff list' },
     { id: 'permissions', label: 'Permissions' },

@@ -35,6 +35,7 @@ export const roomTypeApi = {
 export const roomApi = {
   list: () => http.get('/rooms'),
   create: (data) => http.post('/rooms', data),
+  updateStatus: (id, status) => http.put(`/rooms/${id}/status`, { status }),
   delete: (id) => http.delete(`/rooms/${id}`),
   image: (roomId, photoId) => http.getBlob(`/rooms/${roomId}/images/${photoId}`),
 };
@@ -56,4 +57,42 @@ export const accessApi = {
   deleteRole: (id) => http.delete(`/roles/${id}`),
   replaceRolePermissions: (roleId, permissionIds) => http.put(`/roles/${roleId}/permissions`, { permissionIds }),
 };
+
+export const guestApi = {
+  list: (q) => http.get(`/guests${toQuery({ q })}`),
+  get: (id) => http.get(`/guests/${id}`),
+  create: (data) => http.post('/guests', data),
+  update: (id, data) => http.put(`/guests/${id}`, data),
+  delete: (id) => http.delete(`/guests/${id}`),
+};
+
+export const reservationApi = {
+  list: (params) => http.get(`/reservations${toQuery(params)}`),
+  get: (id) => http.get(`/reservations/${id}`),
+  availability: (params) => http.get(`/reservations/availability${toQuery(params)}`),
+  create: (data) => http.post('/reservations', data),
+  update: (id, data) => http.put(`/reservations/${id}`, data),
+  confirm: (id) => http.post(`/reservations/${id}/confirm`),
+  checkIn: (id) => http.post(`/reservations/${id}/check-in`),
+  checkOut: (id) => http.post(`/reservations/${id}/check-out`),
+  cancel: (id) => http.post(`/reservations/${id}/cancel`),
+};
+
+export const paymentApi = {
+  list: (params) => http.get(`/payments${toQuery(params)}`),
+  byReservation: (reservationId) => http.get(`/payments/reservation/${reservationId}`),
+  create: (data) => http.post('/payments', data),
+  refund: (id) => http.post(`/payments/${id}/refund`),
+  markPaid: (id) => http.post(`/payments/${id}/mark-paid`),
+};
+
+function toQuery(params = {}) {
+  const search = new URLSearchParams();
+  Object.entries(params).forEach(([key, value]) => {
+    if (value !== undefined && value !== null && value !== '') search.set(key, value);
+  });
+  const query = search.toString();
+  return query ? `?${query}` : '';
+}
+
 export { http };

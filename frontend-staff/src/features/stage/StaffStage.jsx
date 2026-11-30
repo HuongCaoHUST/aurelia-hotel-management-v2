@@ -1,9 +1,12 @@
 import { useEffect, useMemo, useState } from 'react';
-import { hasPermission, hasRole, staffPermissions } from '../../app/access.js';
+import { hasAnyPermission, hasPermission, hasRole, guestPermissions, paymentPermissions, reservationPermissions, staffPermissions } from '../../app/access.js';
 import { accessApi, staffApi } from '../../app/api.js';
 import brandLogo from '../../logo/main2.png';
 import { Amenities } from '../amenities/Amenities.jsx';
+import { Guests } from '../guests/Guests.jsx';
+import { Payments } from '../payments/Payments.jsx';
 import { Permissions } from '../permissions/Permissions.jsx';
+import { Reservations } from '../reservations/Reservations.jsx';
 import { Rooms } from '../rooms/Rooms.jsx';
 import { RoomTypes } from '../rooms/RoomTypes.jsx';
 import { Icon } from './Icon.jsx';
@@ -89,11 +92,30 @@ export function StaffStage({ user, onLogout }) {
   const canDeleteStaffAccounts = isAdmin && hasPermission(user, staffPermissions.deleteStaffAccounts);
   const canManageAmenities = hasPermission(user, staffPermissions.manageAmenities);
   const canManageRooms = hasPermission(user, staffPermissions.manageRooms);
-  const accessibleNavItems = navItems.filter((item) => hasPermission(user, item.permission));
+  const canViewReservations = hasAnyPermission(user, reservationPermissions);
+  const canManageReservations = hasPermission(user, staffPermissions.manageReservations);
+  const canViewGuests = hasAnyPermission(user, guestPermissions);
+  const canManageGuests = hasPermission(user, staffPermissions.manageGuests);
+  const canViewPayments = hasAnyPermission(user, paymentPermissions);
+  const canManagePayments = hasPermission(user, staffPermissions.managePayments);
+  const accessibleNavItems = navItems.filter((item) => (item.permissions
+    ? hasAnyPermission(user, item.permissions)
+    : hasPermission(user, item.permission)));
   const navigationKey = getStaffNavigationKey(user);
   const savedNavigation = readStaffNavigation(navigationKey);
-  const canRestoreTab = (tab) => ['dashboard', 'accounts', 'rooms', 'room-list', 'amenities'].includes(tab)
-    && (tab === 'dashboard' ? canViewDashboard : tab === 'accounts' ? canManageStaffAccounts : tab === 'amenities' ? canManageAmenities : canManageRooms);
+  const canRestoreTab = (tab) => {
+    switch (tab) {
+      case 'dashboard': return canViewDashboard;
+      case 'accounts': return canManageStaffAccounts;
+      case 'amenities': return canManageAmenities;
+      case 'rooms':
+      case 'room-list': return canManageRooms;
+      case 'reservations': return canViewReservations;
+      case 'guests': return canViewGuests;
+      case 'payments': return canViewPayments;
+      default: return false;
+    }
+  };
   const [activeTab, setActiveTab] = useState(() => canRestoreTab(savedNavigation?.activeTab)
     ? savedNavigation.activeTab
     : canViewDashboard ? 'dashboard' : accessibleNavItems[0]?.id || 'accounts');
@@ -281,8 +303,8 @@ export function StaffStage({ user, onLogout }) {
       />
 
       <main className="admin-main">
-        <header className="admin-topbar"><button className="mobile-menu" type="button" aria-label="Open navigation" onClick={() => setSidebarOpen((open) => !open)}><Icon name="menu" /></button><button className="mobile-brand" type="button" onClick={goToOverview} aria-label="Aurelia Hotel – Overview"><img className="mobile-brand-logo" src={brandLogo} alt="Aurelia Hotel" /></button><div className="breadcrumb"><span>Staff portal</span><b>/</b><strong>{activeTab === 'dashboard' ? 'Overview' : activeTab === 'amenities' ? 'Amenities' : activeTab === 'room-list' ? 'Rooms' : activeTab === 'rooms' ? 'Room type' : accountSection === 'permissions' ? 'Permissions' : accountSection === 'audit' ? 'Access log' : 'Staff accounts'}</strong></div><div className="topbar-actions"><button className="notification-button" type="button" aria-label="Notifications"><Icon name="bell" size={19} /><i>3</i></button><div className="topbar-profile"><span className="avatar avatar-gold">{fullName.slice(0, 2).toUpperCase()}</span><span><strong>{fullName}</strong><small>{role}</small></span><button className="chevron profile-menu-toggle" type="button" aria-label="Mở menu tài khoản" aria-haspopup="menu">⌄</button><div className="profile-menu" role="menu"><button type="button" onClick={onLogout}>Đăng xuất</button></div></div></div></header>
-      <div className="admin-content">{activeTab === 'dashboard' && canViewDashboard ? <Dashboard firstName={firstName} setActiveTab={setActiveTab} canManageStaffAccounts={canManageStaffAccounts} /> : activeTab === 'room-list' && canManageRooms ? <Rooms onNotice={showNotice} /> : activeTab === 'rooms' && canManageRooms ? <RoomTypes onNotice={showNotice} /> : activeTab === 'amenities' && canManageAmenities ? <Amenities onNotice={showNotice} /> : activeTab === 'accounts' && accountSection === 'permissions' && canManageStaffAccounts ? <Permissions onNotice={(message, type) => showNotice(message, type)} /> : canManageStaffAccounts && <Accounts staff={filteredStaff} total={staff.length} search={search} setSearch={setSearch} statusFilter={statusFilter} setStatusFilter={setStatusFilter} sortOrder={sortOrder} setSortOrder={setSortOrder} onCreate={() => setModal({ type: 'create' })} onView={(member) => setModal({ type: 'view', member })} onToggle={requestStatusChange} statusUpdatingId={statusUpdatingId} />}</div>
+        <header className="admin-topbar"><button className="mobile-menu" type="button" aria-label="Open navigation" onClick={() => setSidebarOpen((open) => !open)}><Icon name="menu" /></button><button className="mobile-brand" type="button" onClick={goToOverview} aria-label="Aurelia Hotel – Overview"><img className="mobile-brand-logo" src={brandLogo} alt="Aurelia Hotel" /></button><div className="breadcrumb"><span>Staff portal</span><b>/</b><strong>{activeTab === 'dashboard' ? 'Overview' : activeTab === 'reservations' ? 'Reservations' : activeTab === 'guests' ? 'Guests' : activeTab === 'payments' ? 'Payments' : activeTab === 'amenities' ? 'Amenities' : activeTab === 'room-list' ? 'Rooms' : activeTab === 'rooms' ? 'Room type' : accountSection === 'permissions' ? 'Permissions' : accountSection === 'audit' ? 'Access log' : 'Staff accounts'}</strong></div><div className="topbar-actions"><button className="notification-button" type="button" aria-label="Notifications"><Icon name="bell" size={19} /><i>3</i></button><div className="topbar-profile"><span className="avatar avatar-gold">{fullName.slice(0, 2).toUpperCase()}</span><span><strong>{fullName}</strong><small>{role}</small></span><button className="chevron profile-menu-toggle" type="button" aria-label="Mở menu tài khoản" aria-haspopup="menu">⌄</button><div className="profile-menu" role="menu"><button type="button" onClick={onLogout}>Đăng xuất</button></div></div></div></header>
+      <div className="admin-content">{activeTab === 'dashboard' && canViewDashboard ? <Dashboard firstName={firstName} setActiveTab={setActiveTab} canManageStaffAccounts={canManageStaffAccounts} /> : activeTab === 'reservations' && canViewReservations ? <Reservations onNotice={showNotice} canManage={canManageReservations} /> : activeTab === 'guests' && canViewGuests ? <Guests onNotice={showNotice} canManage={canManageGuests} /> : activeTab === 'payments' && canViewPayments ? <Payments onNotice={showNotice} canManage={canManagePayments} /> : activeTab === 'room-list' && canManageRooms ? <Rooms onNotice={showNotice} /> : activeTab === 'rooms' && canManageRooms ? <RoomTypes onNotice={showNotice} /> : activeTab === 'amenities' && canManageAmenities ? <Amenities onNotice={showNotice} /> : activeTab === 'accounts' && accountSection === 'permissions' && canManageStaffAccounts ? <Permissions onNotice={(message, type) => showNotice(message, type)} /> : canManageStaffAccounts && <Accounts staff={filteredStaff} total={staff.length} search={search} setSearch={setSearch} statusFilter={statusFilter} setStatusFilter={setStatusFilter} sortOrder={sortOrder} setSortOrder={setSortOrder} onCreate={() => setModal({ type: 'create' })} onView={(member) => setModal({ type: 'view', member })} onToggle={requestStatusChange} statusUpdatingId={statusUpdatingId} />}</div>
       <footer className="admin-footer">
         <div className="admin-footer-inner">
           <p className="admin-footer-brand"><strong>Aurelia Hotel</strong><span>© {new Date().getFullYear()} All rights reserved</span></p>
