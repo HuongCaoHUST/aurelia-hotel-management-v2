@@ -18,6 +18,8 @@
     <link href="css/coloring.css" rel="stylesheet" type="text/css" >
     <!-- color scheme -->
     <link id="colors" href="css/colors/scheme-01.css" rel="stylesheet" type="text/css" >
+    <link href="css/customer-theme.css" rel="stylesheet" type="text/css">
+    <link href="css/customer-booking.css" rel="stylesheet" type="text/css">
 
 </head>
 
@@ -30,7 +32,7 @@
         <!-- page preloader close -->
 
         <!-- header begin -->
-        <header class="transparent has-topbar">
+        <header class="has-topbar aurelia-header">
             <div class="container">
                 <div class="row">
                     <div class="col-md-12">
@@ -71,6 +73,238 @@
         <div class="no-bottom no-top" id="content">
 
             <div id="top"></div>
+
+<!-- AURELIA BOOKING AREA -->
+<section id="section_form" class="aurelia-booking-section">
+    <div class="container">
+        <div class="aurelia-booking-heading">
+            <span class="aurelia-eyebrow">YOUR STAY STARTS HERE</span>
+            <h2>Find Your Perfect Stay</h2>
+            <p>Choose your dates and discover the right room for your stay at Aurelia.</p>
+        </div>
+
+        <form id="booking-search-form" class="aurelia-search-panel">
+            <div class="aurelia-search-field">
+                <label for="check-in">CHECK-IN</label>
+                <input type="date" id="check-in" required>
+            </div>
+
+            <div class="aurelia-search-field">
+                <label for="check-out">CHECK-OUT</label>
+                <input type="date" id="check-out" required>
+            </div>
+
+            <div class="aurelia-search-field">
+                <label for="adult-count">ADULTS</label>
+                <div class="aurelia-counter">
+                    <button type="button" data-counter="adult-count" data-change="-1">−</button>
+                    <input id="adult-count" type="number" min="1" max="10" value="2">
+                    <button type="button" data-counter="adult-count" data-change="1">+</button>
+                </div>
+            </div>
+
+            <div class="aurelia-search-field">
+                <label for="child-count">CHILDREN</label>
+                <div class="aurelia-counter">
+                    <button type="button" data-counter="child-count" data-change="-1">−</button>
+                    <input id="child-count" type="number" min="0" max="10" value="0">
+                    <button type="button" data-counter="child-count" data-change="1">+</button>
+                </div>
+            </div>
+
+            <div class="aurelia-search-field">
+                <label for="room-count">ROOMS</label>
+                <div class="aurelia-counter">
+                    <button type="button" data-counter="room-count" data-change="-1">−</button>
+                    <input id="room-count" type="number" min="1" max="5" value="1">
+                    <button type="button" data-counter="room-count" data-change="1">+</button>
+                </div>
+            </div>
+
+            <button type="submit" class="aurelia-search-button">
+                <span>CHECK AVAILABILITY</span>
+                <span aria-hidden="true">→</span>
+            </button>
+        </form>
+
+        <div id="booking-search-error" class="aurelia-error" role="alert"></div>
+
+        <!-- SEARCH RESULTS -->
+        <div id="booking-results" class="aurelia-results" hidden>
+            <div class="aurelia-results-heading">
+                <div>
+                    <span class="aurelia-eyebrow">ACCOMMODATION</span>
+                    <h3>Available Rooms</h3>
+                    <p id="booking-results-summary"></p>
+                </div>
+                <button type="button" id="change-search" class="aurelia-text-button">
+                    Edit search
+                </button>
+            </div>
+
+            <div id="booking-room-list" class="aurelia-room-list"></div>
+
+            <div id="booking-no-results" class="aurelia-empty" hidden>
+                <h4>No suitable rooms found</h4>
+                <p>Try changing the number of guests or your stay dates.</p>
+            </div>
+        </div>
+
+        <!-- STEP 2: GUEST INFORMATION -->
+        <div id="booking-guest-step" class="aurelia-step-panel" hidden>
+            <div class="aurelia-step-heading">
+                <span class="aurelia-eyebrow">STEP 2 OF 3</span>
+                <h3>Guest Information</h3>
+                <p>Please provide your contact details for this reservation.</p>
+            </div>
+
+            <div class="aurelia-progress">
+                <span class="active"></span>
+                <span class="active"></span>
+                <span></span>
+            </div>
+
+            <div class="aurelia-selected-room" id="guest-selected-room"></div>
+
+            <form id="guest-information-form" class="aurelia-guest-form">
+                <div class="aurelia-form-grid">
+                    <div class="aurelia-form-field">
+                        <label for="guest-name">Full name *</label>
+                        <input type="text" id="guest-name" name="name"
+                               placeholder="Enter your full name" autocomplete="name" required>
+                    </div>
+
+                    <div class="aurelia-form-field">
+                        <label for="guest-email">Email address *</label>
+                        <input type="email" id="guest-email" name="email"
+                               placeholder="example@email.com" autocomplete="email" required>
+                    </div>
+
+                    <div class="aurelia-form-field">
+                        <label for="guest-phone">Phone number *</label>
+                        <input type="tel" id="guest-phone" name="phone"
+                               placeholder="Enter your phone number" autocomplete="tel" required>
+                    </div>
+
+                    <div class="aurelia-form-field">
+                        <label for="guest-country">Country / Region</label>
+                        <input type="text" id="guest-country" name="country"
+                               placeholder="Enter your country">
+                    </div>
+
+                    <div class="aurelia-form-field full-width">
+                        <label for="guest-message">Special requests (optional)</label>
+                        <textarea id="guest-message" name="message" rows="4"
+                                  placeholder="Tell us if you have any special requests..."></textarea>
+                    </div>
+                </div>
+
+                <div class="aurelia-step-actions">
+                    <button type="button" id="back-to-rooms" class="aurelia-secondary-button">
+                        ← Back to rooms
+                    </button>
+                    <button type="submit" class="aurelia-primary-button">
+                        Continue to review →
+                    </button>
+                </div>
+            </form>
+        </div>
+
+        <!-- STEP 3: REVIEW AND CONFIRM -->
+        <div id="booking-review-step" class="aurelia-step-panel" hidden>
+            <div class="aurelia-step-heading">
+                <span class="aurelia-eyebrow">STEP 3 OF 3</span>
+                <h3>Review Your Reservation</h3>
+                <p>Please check your booking details before submitting.</p>
+            </div>
+
+            <div class="aurelia-progress">
+                <span class="active"></span>
+                <span class="active"></span>
+                <span class="active"></span>
+            </div>
+
+            <div id="booking-review-content" class="aurelia-review-card"></div>
+
+            <div class="aurelia-step-actions">
+                <button type="button" id="back-to-guest" class="aurelia-secondary-button">
+                    ← Edit information
+                </button>
+                <button type="button" id="confirm-booking" class="aurelia-primary-button">
+                    Confirm reservation
+                </button>
+            </div>
+
+            <p class="aurelia-demo-note">
+                This is a demonstration interface. Your reservation is not submitted to the hotel system yet.
+            </p>
+        </div>
+
+        <!-- DEMO SUCCESS -->
+        <div id="booking-success" class="aurelia-success" hidden>
+            <div class="aurelia-success-icon">✓</div>
+            <span class="aurelia-eyebrow">RESERVATION DETAILS</span>
+            <h3>Thank You!</h3>
+            <p>Your information has been validated in this demo.</p>
+            <p class="aurelia-demo-note">
+                No real reservation has been created. Backend integration is required to submit a booking.
+            </p>
+            <button type="button" id="new-booking" class="aurelia-primary-button">
+                Make another reservation
+            </button>
+        </div>
+    </div>
+</section>
+
+<!-- ROOM PREVIEW MODAL -->
+<div id="room-preview-modal" class="aurelia-modal" aria-hidden="true">
+    <div class="aurelia-modal-backdrop" data-close-modal></div>
+
+    <div class="aurelia-modal-dialog" role="dialog"
+         aria-modal="true" aria-labelledby="preview-room-name">
+        <button type="button" class="aurelia-modal-close"
+                id="close-room-preview" aria-label="Close preview">×</button>
+
+        <div class="aurelia-modal-content">
+            <div class="aurelia-modal-gallery">
+                <img id="preview-main-image" src="" alt="Room preview">
+
+                <div id="preview-thumbnails" class="aurelia-thumbnails"></div>
+            </div>
+
+            <div class="aurelia-modal-details">
+                <span class="aurelia-eyebrow">ROOM DETAILS</span>
+                <h2 id="preview-room-name"></h2>
+                <p id="preview-room-description"></p>
+
+                <div id="preview-room-facts" class="aurelia-room-facts"></div>
+
+                <div class="aurelia-modal-section">
+                    <h4>Room amenities</h4>
+                    <div id="preview-amenities" class="aurelia-amenities"></div>
+                </div>
+
+                <div class="aurelia-modal-section">
+                    <h4>Booking conditions</h4>
+                    <div id="preview-policies" class="aurelia-policies"></div>
+                </div>
+
+                <div class="aurelia-modal-price">
+                    <div>
+                        <span>Price per night</span>
+                        <strong id="preview-price"></strong>
+                        <small id="preview-total"></small>
+                    </div>
+                    <button type="button" id="select-preview-room"
+                            class="aurelia-primary-button">
+                        Select this room
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+<!-- END AURELIA BOOKING AREA -->
 
             <section id="section-intro" class="section-dark text-light no-top no-bottom position-relative overflow-hidden z-1000">
                 <div class="v-center">
@@ -900,131 +1134,414 @@
                 </div>
             </section>
 
-            <section id="section_form" class="relative">
-                <div class="container">
-                    <div class="row g-4">
-                        <div id="booking_form_title" class="col-lg-8 offset-lg-2 text-center">
-                            <div class="subtitle id-color wow fadeInUp mb-3">Make a</div>
-                            <h2 class="wow fadeInUp">Reservation</h2>
-                        </div>
+            
+<section id="section_form" class="aurelia-booking-section">
+    <div class="container">
 
-                        <div class="col-lg-6 offset-lg-3">
-                            <div id="success_message" class="text-center">
-                                <h2>Your reservation has been sent successfully.</h2>
-                                <div class="col-lg-8 offset-lg-2">
-                                    <p>We will contact you shortly. Refresh this page if you want to make another reservation.</p>
+        <!-- Heading -->
+        <div class="aurelia-booking-heading">
+            <span class="aurelia-booking-eyebrow">AURELIA HOTEL</span>
+            <h2>Đặt phòng nghỉ dưỡng</h2>
+            <p>Hãy lựa chọn thời gian lưu trú và căn phòng phù hợp với bạn.</p>
+        </div>
 
-                                    <img src="images/misc/2.webp" class="w-100 rounded-up-100" alt="">
-                                </div>
-                            </div>
+        <!-- Search form -->
+        <div class="aurelia-search-panel">
+            <form id="aurelia-search-form">
 
-                            <div id="booking_form" class="wow fadeInUp">
-                                <form name="contactForm" id='contact_form' class="form-border" method="post">
-                                    <div class="row">
+                <div class="aurelia-search-grid">
 
-                                        <div class="col-md-12">
-                                            <h4>Choose Date</h4>                                        
-                                            <input type="text" id="date-picker" class="form-control mb-4" name="date" value="">
+                    <div class="aurelia-field">
+                        <label for="booking-checkin">Ngày nhận phòng</label>
+                        <input type="date" id="booking-checkin" required>
+                    </div>
 
-                                            <div class="guests-n-rooms mb-4">
-                                                <div class="row g-4">
-                                                    <div class="col-md-4">
-                                                        <div class="text-center border-1 pt-2">
-                                                            <h4>Adult</h4>
-                                                            <div class="de-number">
-                                                                <span class="d-minus">-</span>
-                                                                <input type="text" class="no-border no-bg" value="1">
-                                                                <span class="d-plus">+</span>
-                                                            </div>
-                                                        </div>
-                                                    </div>
-                                                    <div class="col-md-4">
-                                                        <div class="text-center border-1 pt-2">
-                                                            <h4>Children</h4>
-                                                            <div class="de-number">
-                                                                <span class="d-minus">-</span>
-                                                                <input type="text" class="no-border no-bg" value="0">
-                                                                <span class="d-plus">+</span>
-                                                            </div>
-                                                        </div>
-                                                    </div>
-                                                    <div class="col-md-4">
-                                                        <div class="text-center border-1 pt-2">
-                                                            <h4>Room</h4>
-                                                            <div id="d-room-count" class="de-number">
-                                                                <span class="d-minus">-</span>
-                                                                <input id="room-count" type="text" class="no-border no-bg" value="1">
-                                                                <span class="d-plus">+</span>
-                                                            </div>
-                                                        </div>
-                                                    </div>
-                                                </div>
-                                            </div>
-                                        </div>
-                                    </div>
+                    <div class="aurelia-field">
+                        <label for="booking-checkout">Ngày trả phòng</label>
+                        <input type="date" id="booking-checkout" required>
+                    </div>
 
-                                    <div class="select-room">
-                                        <h4>Select Room</h4>
-
-                                        <select name="Room Type" class="room-type form-control">
-                                          <option value='Standart Room' data-src="images/form/1.jpg">
-                                            Standart Room | $119/night | 2 Guests
-                                          </option>
-                                          <option value='Deluxe Room' data-src="images/form/2.jpg">
-                                            Deluxe Room | $129/night | 2 Guests
-                                          </option>
-                                          <option value='Premier Room' data-src="images/form/3.jpg">
-                                            Premier Room | $139/night | 2 Guests
-                                          </option>
-                                          <option value='Family Suite' data-src="images/form/4.jpg">
-                                            Family Suite | $149/night | 4 Guests
-                                          </option>
-                                          <option value='Luxury Suite' data-src="images/form/5.jpg">
-                                            Luxury Suite | $179/night | 2 Guests
-                                          </option>
-                                          <option value='Presidential Suite' data-src="images/form/6.jpg">
-                                            Presidential Suite | $199/night | 2 Guests
-                                          </option>
-                                        </select>
-                                    </div>
-
-                                    <div id="step-2" class="row">
-                                        <h4>Enter your details</h4>
-
-                                        <div class="col-md-6">
-                                            <div id='name_error' class='error'>Please enter your name.</div>
-                                            <div>
-                                                <input type='text' name='Name' id='name' class="form-control" placeholder="Your Name" required>
-                                            </div>
-
-                                            <div id='email_error' class='error'>Please enter your valid E-mail ID.</div>
-                                            <div>
-                                                <input type='email' name='Email' id='email' class="form-control" placeholder="Your Email" required>
-                                            </div>
-
-                                            <div id='phone_error' class='error'>Please enter your phone number.</div>
-                                            <div>
-                                                <input type='text' name='phone' id='phone' class="form-control" placeholder="Your Phone" required>
-                                            </div>
-                                        </div>
-                                        <div class="col-md-6">
-                                            <textarea name='message' id='message' class="form-control" placeholder="Your Message"></textarea>
-                                        </div>
-
-                                        <div class="col-md-12">
-                                            <div class="g-recaptcha" data-sitekey="copy-your-sitekey-here"></div>
-                                            <p id='submit' class="mt20">
-                                                <input type='submit' id='send_message' value='Submit Form' class="btn-main">
-                                            </p>
-                                        </div>
-                                    </div>
-                                </form>
-                                <div id='error_message' class='error'>Sorry, error occured this time sending your message.</div>
-                            </div>
+                    <div class="aurelia-field">
+                        <label for="booking-adults">Người lớn</label>
+                        <div class="aurelia-counter">
+                            <button type="button" data-counter="adults" data-step="-1">−</button>
+                            <input id="booking-adults" type="number" value="2" min="1" max="20">
+                            <button type="button" data-counter="adults" data-step="1">+</button>
                         </div>
                     </div>
+
+                    <div class="aurelia-field">
+                        <label for="booking-children">Trẻ em</label>
+                        <div class="aurelia-counter">
+                            <button type="button" data-counter="children" data-step="-1">−</button>
+                            <input id="booking-children" type="number" value="0" min="0" max="20">
+                            <button type="button" data-counter="children" data-step="1">+</button>
+                        </div>
+                    </div>
+
+                    <div class="aurelia-field">
+                        <label for="booking-rooms">Số phòng</label>
+                        <div class="aurelia-counter">
+                            <button type="button" data-counter="rooms" data-step="-1">−</button>
+                            <input id="booking-rooms" type="number" value="1" min="1" max="10">
+                            <button type="button" data-counter="rooms" data-step="1">+</button>
+                        </div>
+                    </div>
+
                 </div>
-            </section>
+
+                <div id="booking-search-error" class="aurelia-error" role="alert"></div>
+
+                <button type="submit" class="aurelia-primary-button">
+                    Tìm phòng trống
+                </button>
+
+            </form>
+        </div>
+
+        <!-- Room results -->
+        <div id="aurelia-room-results" hidden>
+
+            <div class="aurelia-results-heading">
+                <div>
+                    <span class="aurelia-booking-eyebrow">YOUR STAY</span>
+                    <h3>Chọn căn phòng của bạn</h3>
+                    <p id="booking-stay-info"></p>
+                </div>
+            </div>
+
+            <div class="aurelia-booking-layout">
+
+                <!-- Room list -->
+                <div class="aurelia-room-list">
+
+    <article class="aurelia-room-card"
+        data-room="Standard Room"
+        data-capacity="2"
+        data-price="850000"
+        data-image="images/form/1.jpg"
+        data-bed="1 giường đôi"
+        data-area="25 m²"
+        data-description="Không gian nghỉ ngơi ấm cúng, phù hợp cho chuyến đi ngắn ngày hoặc những kỳ nghỉ đơn giản.">
+        <img src="images/form/1.jpg" alt="Standard Room">
+        <div class="aurelia-room-content">
+            <span class="aurelia-room-tag">COMFORT</span>
+            <h4>Standard Room</h4>
+            <p>Không gian nghỉ ngơi ấm cúng, phù hợp cho chuyến đi ngắn ngày.</p>
+            <div class="aurelia-room-meta">
+                <span>♙ Tối đa 2 khách/phòng</span>
+                <span>1 giường đôi</span>
+            </div>
+            <div class="aurelia-room-actions">
+                <button type="button" class="aurelia-room-detail">Xem chi tiết</button>
+                <div class="aurelia-room-quantity">
+                    <button type="button" data-quantity-step="-1" aria-label="Giảm số phòng">−</button>
+                    <span class="aurelia-room-quantity-value">0</span>
+                    <button type="button" data-quantity-step="1" aria-label="Tăng số phòng">+</button>
+                </div>
+            </div>
+            <strong class="aurelia-room-price">850.000đ <small>/ đêm</small></strong>
+        </div>
+    </article>
+
+    <article class="aurelia-room-card"
+        data-room="Deluxe Room"
+        data-capacity="2"
+        data-price="1200000"
+        data-image="images/form/2.jpg"
+        data-bed="1 giường đôi"
+        data-area="30 m²"
+        data-description="Thiết kế thanh lịch, mang lại cảm giác thoải mái và riêng tư với các tiện nghi được bố trí hợp lý.">
+        <img src="images/form/2.jpg" alt="Deluxe Room">
+        <div class="aurelia-room-content">
+            <span class="aurelia-room-tag">DELUXE</span>
+            <h4>Deluxe Room</h4>
+            <p>Thiết kế thanh lịch, mang lại cảm giác thoải mái và riêng tư.</p>
+            <div class="aurelia-room-meta">
+                <span>♙ Tối đa 2 khách/phòng</span>
+                <span>1 giường đôi</span>
+            </div>
+            <div class="aurelia-room-actions">
+                <button type="button" class="aurelia-room-detail">Xem chi tiết</button>
+                <div class="aurelia-room-quantity">
+                    <button type="button" data-quantity-step="-1" aria-label="Giảm số phòng">−</button>
+                    <span class="aurelia-room-quantity-value">0</span>
+                    <button type="button" data-quantity-step="1" aria-label="Tăng số phòng">+</button>
+                </div>
+            </div>
+            <strong class="aurelia-room-price">1.200.000đ <small>/ đêm</small></strong>
+        </div>
+    </article>
+
+    <article class="aurelia-room-card"
+        data-room="Premier Room"
+        data-capacity="2"
+        data-price="1600000"
+        data-image="images/form/3.jpg"
+        data-bed="1 giường đôi"
+        data-area="35 m²"
+        data-description="Không gian rộng rãi với tiện nghi được chăm chút, thích hợp cho kỳ nghỉ thoải mái và thư giãn.">
+        <img src="images/form/3.jpg" alt="Premier Room">
+        <div class="aurelia-room-content">
+            <span class="aurelia-room-tag">PREMIER</span>
+            <h4>Premier Room</h4>
+            <p>Không gian rộng rãi với tiện nghi được chăm chút.</p>
+            <div class="aurelia-room-meta">
+                <span>♙ Tối đa 2 khách/phòng</span>
+                <span>1 giường đôi</span>
+            </div>
+            <div class="aurelia-room-actions">
+                <button type="button" class="aurelia-room-detail">Xem chi tiết</button>
+                <div class="aurelia-room-quantity">
+                    <button type="button" data-quantity-step="-1" aria-label="Giảm số phòng">−</button>
+                    <span class="aurelia-room-quantity-value">0</span>
+                    <button type="button" data-quantity-step="1" aria-label="Tăng số phòng">+</button>
+                </div>
+            </div>
+            <strong class="aurelia-room-price">1.600.000đ <small>/ đêm</small></strong>
+        </div>
+    </article>
+
+    <article class="aurelia-room-card"
+        data-room="Family Suite"
+        data-capacity="4"
+        data-price="2200000"
+        data-image="images/form/4.jpg"
+        data-bed="2 giường đôi"
+        data-area="50 m²"
+        data-description="Lựa chọn lý tưởng cho gia đình hoặc nhóm bạn, với không gian sinh hoạt rộng rãi và tiện nghi.">
+        <img src="images/form/4.jpg" alt="Family Suite">
+        <div class="aurelia-room-content">
+            <span class="aurelia-room-tag">FAMILY</span>
+            <h4>Family Suite</h4>
+            <p>Lựa chọn lý tưởng cho gia đình hoặc nhóm bạn.</p>
+            <div class="aurelia-room-meta">
+                <span>♙ Tối đa 4 khách/phòng</span>
+                <span>2 giường đôi</span>
+            </div>
+            <div class="aurelia-room-actions">
+                <button type="button" class="aurelia-room-detail">Xem chi tiết</button>
+                <div class="aurelia-room-quantity">
+                    <button type="button" data-quantity-step="-1" aria-label="Giảm số phòng">−</button>
+                    <span class="aurelia-room-quantity-value">0</span>
+                    <button type="button" data-quantity-step="1" aria-label="Tăng số phòng">+</button>
+                </div>
+            </div>
+            <strong class="aurelia-room-price">2.200.000đ <small>/ đêm</small></strong>
+        </div>
+    </article>
+
+    <article class="aurelia-room-card"
+        data-room="Luxury Suite"
+        data-capacity="2"
+        data-price="3000000"
+        data-image="images/form/5.jpg"
+        data-bed="1 giường đôi cao cấp"
+        data-area="55 m²"
+        data-description="Trải nghiệm nghỉ dưỡng cao cấp trong không gian sang trọng, riêng tư và tiện nghi.">
+        <img src="images/form/5.jpg" alt="Luxury Suite">
+        <div class="aurelia-room-content">
+            <span class="aurelia-room-tag">LUXURY</span>
+            <h4>Luxury Suite</h4>
+            <p>Trải nghiệm nghỉ dưỡng cao cấp trong không gian sang trọng.</p>
+            <div class="aurelia-room-meta">
+                <span>♙ Tối đa 2 khách/phòng</span>
+                <span>Suite cao cấp</span>
+            </div>
+            <div class="aurelia-room-actions">
+                <button type="button" class="aurelia-room-detail">Xem chi tiết</button>
+                <div class="aurelia-room-quantity">
+                    <button type="button" data-quantity-step="-1" aria-label="Giảm số phòng">−</button>
+                    <span class="aurelia-room-quantity-value">0</span>
+                    <button type="button" data-quantity-step="1" aria-label="Tăng số phòng">+</button>
+                </div>
+            </div>
+            <strong class="aurelia-room-price">3.000.000đ <small>/ đêm</small></strong>
+        </div>
+    </article>
+
+    <article class="aurelia-room-card"
+        data-room="Presidential Suite"
+        data-capacity="2"
+        data-price="5000000"
+        data-image="images/form/6.jpg"
+        data-bed="1 giường đôi cao cấp"
+        data-area="80 m²"
+        data-description="Không gian nghỉ dưỡng riêng biệt dành cho trải nghiệm đặc biệt, với thiết kế sang trọng và diện tích rộng rãi.">
+        <img src="images/form/6.jpg" alt="Presidential Suite">
+        <div class="aurelia-room-content">
+            <span class="aurelia-room-tag">EXCLUSIVE</span>
+            <h4>Presidential Suite</h4>
+            <p>Không gian nghỉ dưỡng riêng biệt dành cho trải nghiệm đặc biệt.</p>
+            <div class="aurelia-room-meta">
+                <span>♙ Tối đa 2 khách/phòng</span>
+                <span>Suite cao cấp</span>
+            </div>
+            <div class="aurelia-room-actions">
+                <button type="button" class="aurelia-room-detail">Xem chi tiết</button>
+                <div class="aurelia-room-quantity">
+                    <button type="button" data-quantity-step="-1" aria-label="Giảm số phòng">−</button>
+                    <span class="aurelia-room-quantity-value">0</span>
+                    <button type="button" data-quantity-step="1" aria-label="Tăng số phòng">+</button>
+                </div>
+            </div>
+            <strong class="aurelia-room-price">5.000.000đ <small>/ đêm</small></strong>
+        </div>
+    </article>
+
+</div>
+
+                <!-- Booking summary -->
+                <aside class="aurelia-booking-summary">
+                    <h4>Thông tin lưu trú</h4>
+
+                    <div class="aurelia-summary-row">
+                        <span>Nhận phòng</span>
+                        <strong id="summary-checkin">—</strong>
+                    </div>
+
+                    <div class="aurelia-summary-row">
+                        <span>Trả phòng</span>
+                        <strong id="summary-checkout">—</strong>
+                    </div>
+
+                    <div class="aurelia-summary-row">
+                        <span>Số đêm</span>
+                        <strong id="summary-nights">—</strong>
+                    </div>
+
+                    <div class="aurelia-summary-row">
+                        <span>Khách</span>
+                        <strong id="summary-guests">—</strong>
+                    </div>
+
+                    <div class="aurelia-summary-row">
+                        <span>Số phòng</span>
+                        <strong id="summary-rooms">—</strong>
+                    </div>
+
+                    <hr>
+
+                    <hr>
+
+<div class="aurelia-summary-selected">
+    <span>Phòng đã chọn</span>
+    <strong id="summary-room">Chưa chọn phòng</strong>
+</div>
+
+<div class="aurelia-summary-row aurelia-summary-total">
+    <span>Tổng tiền ước tính</span>
+    <strong id="summary-total">0đ</strong>
+</div>
+
+<p class="aurelia-summary-note">
+    Giá hiển thị chỉ mang tính tham khảo. Giá và tình trạng phòng cần được hệ thống xác nhận.
+</p>
+
+<div id="booking-room-error" class="aurelia-error" role="alert"></div>
+
+<button type="button" id="booking-continue"
+    class="aurelia-primary-button" disabled>
+    Tiếp tục
+</button>
+                </aside>
+
+            </div>
+        </div>
+
+        <!-- Guest information -->
+        <div id="aurelia-guest-section" class="aurelia-guest-section" hidden>
+            <div class="aurelia-guest-card">
+                <span class="aurelia-booking-eyebrow">ALMOST THERE</span>
+                <h3>Thông tin người đặt phòng</h3>
+                <p>Vui lòng cung cấp thông tin để khách sạn liên hệ xác nhận.</p>
+<button type="button" id="booking-back-to-rooms"
+    class="aurelia-back-button">
+    ← Quay lại chọn phòng
+</button>
+                <form id="aurelia-guest-form">
+                    <div class="aurelia-guest-grid">
+
+                        <div class="aurelia-field">
+                            <label for="guest-name">Họ và tên *</label>
+                            <input type="text" id="guest-name" required
+                                placeholder="Nhập họ và tên">
+                        </div>
+
+                        <div class="aurelia-field">
+                            <label for="guest-email">Email *</label>
+                            <input type="email" id="guest-email" required
+                                placeholder="example@email.com">
+                        </div>
+
+                        <div class="aurelia-field">
+                            <label for="guest-phone">Số điện thoại *</label>
+                            <input type="tel" id="guest-phone" required
+                                placeholder="Nhập số điện thoại">
+                        </div>
+
+                        <div class="aurelia-field">
+                            <label for="guest-note">Yêu cầu đặc biệt</label>
+                            <textarea id="guest-note" rows="3"
+                                placeholder="Ví dụ: nhận phòng muộn, yêu cầu thêm giường..."></textarea>
+                        </div>
+
+                    </div>
+
+                    <div id="booking-submit-error" class="aurelia-error" role="alert"></div>
+
+                    <button type="submit" class="aurelia-primary-button">
+                        Gửi yêu cầu đặt phòng
+                    </button>
+                </form>
+            </div>
+            <!-- Room detail modal -->
+<div id="aurelia-room-modal" class="aurelia-room-modal"
+    aria-hidden="true">
+    <div class="aurelia-room-modal-backdrop" data-modal-close></div>
+
+    <div class="aurelia-room-modal-content"
+        role="dialog" aria-modal="true"
+        aria-labelledby="aurelia-modal-title">
+
+        <button type="button" class="aurelia-modal-close"
+            data-modal-close aria-label="Đóng">
+            ×
+        </button>
+
+        <img id="aurelia-modal-image"
+            src="" alt="Room preview"
+            class="aurelia-modal-image">
+
+        <div class="aurelia-modal-body">
+            <span class="aurelia-booking-eyebrow">ROOM DETAILS</span>
+            <h3 id="aurelia-modal-title"></h3>
+            <p id="aurelia-modal-description"></p>
+
+            <div class="aurelia-modal-meta">
+                <span id="aurelia-modal-capacity"></span>
+                <span id="aurelia-modal-bed"></span>
+                <span id="aurelia-modal-area"></span>
+            </div>
+
+            <div class="aurelia-modal-price">
+                <span>Giá tham khảo</span>
+                <strong id="aurelia-modal-price"></strong>
+                <small>/ đêm</small>
+            </div>
+
+            <button type="button" id="aurelia-modal-select"
+                class="aurelia-primary-button">
+                Chọn loại phòng này
+            </button>
+        </div>
+    </div>
+</div>
+        </div>
+
+    </div>
+</section>
+
 
             <section id="section-facilities" class="relative bg-light">
                 <div class="container-fluid relative z-2">
@@ -1251,6 +1768,7 @@
     <script src="js/custom-swiper-2.js"></script>
     <script src='https://www.google.com/recaptcha/api.js' async defer></script>
     <script src="form.js"></script>
+    <script src="js/customer-booking.js"></script>
 
 </body>
 

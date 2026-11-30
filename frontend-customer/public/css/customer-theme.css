@@ -1,0 +1,266 @@
+
+/* =====================================================
+   AURELIA HOTEL - CUSTOMER DESIGN SYSTEM
+   Version: 1.0
+   Purpose: Shared visual rules for Customer pages
+   ===================================================== */
+
+:root {
+  /* BRAND COLORS */
+  --customer-primary: #AB8965;
+  --customer-primary-hover: #876847;
+  --customer-primary-light: #F4EADC;
+
+  /* BACKGROUND */
+  --customer-bg: #F7F4EF;
+  --customer-surface: #FFFDF9;
+  --customer-surface-white: #FFFFFF;
+  --customer-surface-muted: #F5F3EF;
+
+  /* TEXT */
+  --customer-text: #252321;
+  --customer-text-secondary: #77716B;
+  --customer-text-muted: #AAA39B;
+  --customer-text-inverse: #FFFFFF;
+
+  /* BORDER */
+  --customer-border: #E4DED6;
+  --customer-border-strong: #D8C6B0;
+
+  /* STATUS */
+  --customer-success: #4C8B83;
+  --customer-success-bg: #E2F0ED;
+
+  --customer-warning: #C08A45;
+  --customer-warning-bg: #F8EEDC;
+
+  --customer-danger: #AD7068;
+  --customer-danger-bg: #F4E6E2;
+
+  --customer-info: #6B7CA7;
+  --customer-info-bg: #E9EDF7;
+
+  /* SHADOW */
+  --customer-shadow-sm:
+    0 2px 8px rgba(59, 48, 39, 0.04);
+
+  --customer-shadow-md:
+    0 10px 30px rgba(59, 48, 39, 0.07);
+
+  --customer-shadow-lg:
+    0 18px 45px rgba(59, 48, 39, 0.12);
+
+  /* RADIUS */
+  --customer-radius-sm: 6px;
+  --customer-radius-md: 12px;
+  --customer-radius-lg: 18px;
+
+  /* TRANSITION */
+  --customer-transition: 0.2s ease;
+}
+
+/* =====================================================
+   BASE
+   ===================================================== */
+
+.customer-page {
+  min-height: 100vh;
+  color: var(--customer-text);
+  background: var(--customer-bg);
+}
+
+.customer-section {
+  padding: 72px 0;
+}
+
+.customer-section-title {
+  color: var(--customer-text);
+}
+
+.customer-description {
+  color: var(--customer-text-secondary);
+  line-height: 1.7;
+}
+
+/* =====================================================
+   SURFACE / CARD
+   ===================================================== */
+
+.customer-card {
+  background: var(--customer-surface);
+  border: 1px solid var(--customer-border);
+  border-radius: var(--customer-radius-md);
+  box-shadow: var(--customer-shadow-sm);
+  transition: var(--customer-transition);
+}
+
+.customer-card:hover {
+  box-shadow: var(--customer-shadow-md);
+}
+
+.customer-card-body {
+  padding: 24px;
+}
+
+/* =====================================================
+   BUTTONS
+   ===================================================== */
+
+.customer-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  min-height: 44px;
+  padding: 0 22px;
+
+  border: 1px solid transparent;
+  border-radius: var(--customer-radius-sm);
+
+  font-size: 14px;
+  font-weight: 600;
+  text-decoration: none;
+
+  cursor: pointer;
+  transition: var(--customer-transition);
+}
+
+.customer-btn-primary {
+  color: var(--customer-text-inverse);
+  background: var(--customer-primary);
+  border-color: var(--customer-primary);
+}
+
+.customer-btn-primary:hover {
+  color: var(--customer-text-inverse);
+  background: var(--customer-primary-hover);
+  border-color: var(--customer-primary-hover);
+}
+
+.customer-btn-secondary {
+  color: var(--customer-primary-hover);
+  background: transparent;
+  border-color: var(--customer-primary);
+}
+
+.customer-btn-secondary:hover {
+  color: var(--customer-text-inverse);
+  background: var(--customer-primary);
+}
+
+.customer-btn:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+/* =====================================================
+   FORM
+   ===================================================== */
+
+.customer-input,
+.customer-select,
+.customer-textarea {
+  width: 100%;
+  padding: 12px 14px;
+
+  color: var(--customer-text);
+  background: var(--customer-surface-white);
+
+  border: 1px solid var(--customer-border);
+  border-radius: var(--customer-radius-sm);
+
+  font-size: 14px;
+  transition: var(--customer-transition);
+}
+
+.customer-input:focus,
+.customer-select:focus,
+.customer-textarea:focus {
+  outline: none;
+  border-color: var(--customer-primary);
+  box-shadow: 0 0 0 3px rgba(171, 137, 101, 0.12);
+}
+
+.customer-label {
+  display: block;
+  margin-bottom: 8px;
+  color: var(--customer-text);
+  font-size: 13px;
+  font-weight: 600;
+}
+
+/* =====================================================
+   STATUS
+   ===================================================== */
+
+.customer-status {
+  display: inline-flex;
+  align-items: center;
+  padding: 5px 11px;
+  border-radius: 20px;
+  font-size: 12px;
+  font-weight: 600;
+}
+
+.customer-status-success {
+  color: #477974;
+  background: var(--customer-success-bg);
+}
+
+.customer-status-warning {
+  color: #987044;
+  background: var(--customer-warning-bg);
+}
+
+.customer-status-danger {
+  color: #99635E;
+  background: var(--customer-danger-bg);
+}
+
+.customer-status-info {
+  color: #63749C;
+  background: var(--customer-info-bg);
+}
+
+/* =====================================================
+   LINKS
+   ===================================================== */
+
+.customer-link {
+  color: var(--customer-primary-hover);
+  text-decoration: none;
+  transition: var(--customer-transition);
+}
+
+.customer-link:hover {
+  color: var(--customer-primary);
+  text-decoration: underline;
+}
+
+/* =====================================================
+   DIVIDER
+   ===================================================== */
+
+.customer-divider {
+  border: 0;
+  border-top: 1px solid var(--customer-border);
+  margin: 24px 0;
+}
+
+/* =====================================================
+   RESPONSIVE
+   ===================================================== */
+
+@media (max-width: 768px) {
+  .customer-section {
+    padding: 48px 0;
+  }
+
+  .customer-card-body {
+    padding: 18px;
+  }
+
+  .customer-btn {
+    min-height: 46px;
+  }
+}
