@@ -164,6 +164,12 @@ export function StaffStage({ user, onLogout }) {
     window.setTimeout(() => setNotice(''), 3500);
   }
 
+  function goToOverview() {
+    setActiveTab(canViewDashboard ? 'dashboard' : accessibleNavItems[0]?.id || 'dashboard');
+    setAccountSection('list');
+    setSidebarOpen(false);
+  }
+
   async function handleCreateAccount(event) {
     event.preventDefault();
     const form = new FormData(event.currentTarget);
@@ -271,13 +277,17 @@ export function StaffStage({ user, onLogout }) {
         onClose={() => setSidebarOpen(false)}
         onNavigate={(itemId) => { setActiveTab(itemId); setAccountSection('list'); setSidebarOpen(false); }}
         onSelectSection={(section) => { setActiveTab('accounts'); setAccountSection(section); setSidebarOpen(false); }}
+        onHome={goToOverview}
       />
 
       <main className="admin-main">
-        <header className="admin-topbar"><button className="mobile-menu" type="button" aria-label="Open navigation" onClick={() => setSidebarOpen((open) => !open)}><Icon name="menu" /></button><div className="mobile-brand"><img className="mobile-brand-logo" src={brandLogo} alt="Aurelia Hotel" /></div><div className="breadcrumb"><span>Staff portal</span><b>/</b><strong>{activeTab === 'dashboard' ? 'Overview' : activeTab === 'amenities' ? 'Amenities' : activeTab === 'room-list' ? 'Rooms' : activeTab === 'rooms' ? 'Room type' : accountSection === 'permissions' ? 'Permissions' : accountSection === 'audit' ? 'Access log' : 'Staff accounts'}</strong></div><div className="topbar-actions"><button className="notification-button" type="button" aria-label="Notifications"><Icon name="bell" size={19} /><i>3</i></button><div className="topbar-profile"><span className="avatar avatar-gold">{fullName.slice(0, 2).toUpperCase()}</span><span><strong>{fullName}</strong><small>{role}</small></span><button className="chevron profile-menu-toggle" type="button" aria-label="Mở menu tài khoản" aria-haspopup="menu">⌄</button><div className="profile-menu" role="menu"><button type="button" onClick={onLogout}>Đăng xuất</button></div></div></div></header>
+        <header className="admin-topbar"><button className="mobile-menu" type="button" aria-label="Open navigation" onClick={() => setSidebarOpen((open) => !open)}><Icon name="menu" /></button><button className="mobile-brand" type="button" onClick={goToOverview} aria-label="Aurelia Hotel – Overview"><img className="mobile-brand-logo" src={brandLogo} alt="Aurelia Hotel" /></button><div className="breadcrumb"><span>Staff portal</span><b>/</b><strong>{activeTab === 'dashboard' ? 'Overview' : activeTab === 'amenities' ? 'Amenities' : activeTab === 'room-list' ? 'Rooms' : activeTab === 'rooms' ? 'Room type' : accountSection === 'permissions' ? 'Permissions' : accountSection === 'audit' ? 'Access log' : 'Staff accounts'}</strong></div><div className="topbar-actions"><button className="notification-button" type="button" aria-label="Notifications"><Icon name="bell" size={19} /><i>3</i></button><div className="topbar-profile"><span className="avatar avatar-gold">{fullName.slice(0, 2).toUpperCase()}</span><span><strong>{fullName}</strong><small>{role}</small></span><button className="chevron profile-menu-toggle" type="button" aria-label="Mở menu tài khoản" aria-haspopup="menu">⌄</button><div className="profile-menu" role="menu"><button type="button" onClick={onLogout}>Đăng xuất</button></div></div></div></header>
       <div className="admin-content">{activeTab === 'dashboard' && canViewDashboard ? <Dashboard firstName={firstName} setActiveTab={setActiveTab} canManageStaffAccounts={canManageStaffAccounts} /> : activeTab === 'room-list' && canManageRooms ? <Rooms onNotice={showNotice} /> : activeTab === 'rooms' && canManageRooms ? <RoomTypes onNotice={showNotice} /> : activeTab === 'amenities' && canManageAmenities ? <Amenities onNotice={showNotice} /> : activeTab === 'accounts' && accountSection === 'permissions' && canManageStaffAccounts ? <Permissions onNotice={(message, type) => showNotice(message, type)} /> : canManageStaffAccounts && <Accounts staff={filteredStaff} total={staff.length} search={search} setSearch={setSearch} statusFilter={statusFilter} setStatusFilter={setStatusFilter} sortOrder={sortOrder} setSortOrder={setSortOrder} onCreate={() => setModal({ type: 'create' })} onView={(member) => setModal({ type: 'view', member })} onToggle={requestStatusChange} statusUpdatingId={statusUpdatingId} />}</div>
       <footer className="admin-footer">
-        <p><strong>Aurelia Hotel</strong><span>© {new Date().getFullYear()} All rights reserved</span></p>
+        <div className="admin-footer-inner">
+          <p className="admin-footer-brand"><strong>Aurelia Hotel</strong><span>© {new Date().getFullYear()} All rights reserved</span></p>
+          <p className="admin-footer-note">This website is created for the course <strong>Web and Mobile Applications Programming (ET4711)</strong>.<br /><em>Not for commercial purposes.</em></p>
+        </div>
       </footer>
       </main>
       {modal && <AccountModal mode={modal.type} member={modal.member} onClose={() => setModal(null)} onSubmit={modal.type === 'create' ? handleCreateAccount : updateMember} onDelete={deleteMember} canDelete={canDeleteStaffAccounts} onAvatarUpdated={handleAvatarUpdated} onNotice={showNotice} />}

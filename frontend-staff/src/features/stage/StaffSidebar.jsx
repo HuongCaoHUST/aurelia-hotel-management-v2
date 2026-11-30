@@ -27,7 +27,7 @@ function isChildActive(itemId, childId, activeTab, accountSection) {
   return activeTab === childId;
 }
 
-export function StaffSidebar({ items, activeTab, accountSection, isOpen, onNavigate, onSelectSection, onClose }) {
+export function StaffSidebar({ items, activeTab, accountSection, isOpen, onNavigate, onSelectSection, onHome, onClose }) {
   const activeParentId = items.find((item) => isItemActive(item, activeTab))?.id || null;
   const [openId, setOpenId] = useState(activeParentId);
   const [isCollapsed, setCollapsed] = useState(() => {
@@ -50,11 +50,15 @@ export function StaffSidebar({ items, activeTab, accountSection, isOpen, onNavig
     }
   }, [isCollapsed]);
 
+  function isMobileViewport() {
+    return typeof window !== 'undefined' && window.matchMedia?.('(max-width: 720px)').matches;
+  }
+
   function handleParentClick(item) {
     if (isCollapsed && item.children?.length) {
       setCollapsed(false);
       setOpenId(item.id);
-      if (!isItemActive(item, activeTab)) onNavigate(item.id);
+      if (!isMobileViewport() && !isItemActive(item, activeTab)) onNavigate(item.id);
       return;
     }
     if (!item.children?.length) {
@@ -63,7 +67,8 @@ export function StaffSidebar({ items, activeTab, accountSection, isOpen, onNavig
     }
     const active = isItemActive(item, activeTab);
     setOpenId((current) => (current === item.id && active ? null : item.id));
-    if (!active) onNavigate(item.id);
+    // On mobile the drawer must stay open so the submenu can be selected.
+    if (!isMobileViewport() && !active) onNavigate(item.id);
   }
 
   function handleChildClick(item, child) {
@@ -80,10 +85,19 @@ export function StaffSidebar({ items, activeTab, accountSection, isOpen, onNavig
       aria-label="Staff navigation"
     >
       <div className="sidebar-brand">
-        <img className="sidebar-logo" src={sidebarLogo} alt="Aurelia Hotel" />
-        <span className="sidebar-mini-mark" aria-hidden="true">
+        <button className="sidebar-logo-button" type="button" onClick={onHome} aria-label="Aurelia Hotel – Overview">
+          <img className="sidebar-logo" src={sidebarLogo} alt="Aurelia Hotel" />
+        </button>
+        <button
+          className="sidebar-mini-mark"
+          type="button"
+          onClick={onHome}
+          aria-label="Aurelia Hotel – Overview"
+          aria-hidden={!isCollapsed}
+          tabIndex={isCollapsed ? 0 : -1}
+        >
           <img src={`${import.meta.env.BASE_URL}icon.webp`} alt="" />
-        </span>
+        </button>
         <button className="sidebar-mobile-close" type="button" onClick={onClose} aria-label="Close navigation">
           <Icon name="close" size={19} />
         </button>
