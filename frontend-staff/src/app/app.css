@@ -1154,3 +1154,45 @@ button:focus-visible, input:focus-visible, select:focus-visible { outline: 3px s
   .invoice-sheet { padding: 0; border: 0; }
   @page { margin: 12mm; }
 }
+
+/* Settings / email */
+.settings-layout { display: grid; grid-template-columns: minmax(0, 1.45fr) minmax(300px, .75fr); align-items: start; gap: 20px; }
+.settings-form-panel,
+.settings-help-panel,
+.settings-test-panel { padding: 0 0 18px; }
+.settings-panel-heading { display: flex; align-items: flex-start; justify-content: space-between; gap: 12px; padding: 20px 22px 0; }
+.settings-panel-heading .eyebrow { margin: 0 0 5px; }
+.settings-panel-heading h2 { margin: 0; color: var(--ink); font-family: Georgia, serif; font-size: 24px; font-weight: 400; }
+.settings-form { padding: 18px 22px 0; }
+.settings-toggle { display: flex; align-items: flex-start; gap: 10px; padding: 12px 13px; border: 1px solid var(--line); background: var(--surface-soft); }
+.settings-toggle input { width: 16px; height: 16px; margin-top: 2px; }
+.settings-toggle span { display: grid; gap: 2px; }
+.settings-toggle strong { color: var(--ink); font-size: 13px; }
+.settings-toggle small { color: var(--muted); font-size: 11px; }
+.settings-help-steps { display: grid; gap: 10px; margin: 16px 20px 14px; padding-left: 18px; color: #5d554e; font-size: 12px; line-height: 1.5; }
+.settings-help-steps li::marker { color: var(--gold-dark); font-weight: 600; }
+.settings-help-steps strong { color: var(--ink); }
+.settings-help-note { margin: 0 20px 12px; color: var(--muted); font-size: 11.5px; line-height: 1.5; }
+.settings-help-meta { display: flex; flex-wrap: wrap; gap: 8px; margin: 0 20px; }
+.settings-help-meta span { padding: 5px 8px; border: 1px solid var(--line); color: var(--muted); background: var(--surface-soft); font-size: 10px; }
+.settings-help-meta strong { color: var(--ink); }
+.settings-test-panel label { display: grid; gap: 7px; margin: 0 20px 12px; color: #5d554e; font-size: 12px; font-weight: 600; }
+.settings-test-panel input { height: 42px; padding: 0 12px; border: 1px solid var(--line); color: var(--ink); background: #fff; font-size: 13px; }
+.settings-test-button { width: calc(100% - 40px); margin: 0 20px; }
+.settings-load-error { padding: 34px 24px; }
+.settings-load-error p { margin: 0 0 14px; color: var(--muted); }
+
+@media (max-width: 1050px) {
+  .settings-layout { grid-template-columns: 1fr; }
+}
+
+@media (max-width: 720px) {
+  .settings-form { padding: 16px 14px 0; }
+  .settings-panel-heading { padding: 18px 14px 0; }
+  .settings-help-steps,
+  .settings-help-note,
+  .settings-help-meta,
+  .settings-test-panel label,
+  .settings-test-button { margin-left: 14px; margin-right: 14px; }
+  .settings-test-button { width: calc(100% - 28px); }
+}

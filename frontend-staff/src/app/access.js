@@ -10,11 +10,14 @@ export const staffPermissions = {
   manageReservations: 'RESERVATION_MANAGE',
   viewPayments: 'PAYMENT_VIEW',
   managePayments: 'PAYMENT_MANAGE',
+  viewSettings: 'SETTINGS_VIEW',
+  manageSettings: 'SETTINGS_MANAGE',
 };
 
 export const guestPermissions = [staffPermissions.viewGuests, staffPermissions.manageGuests];
 export const reservationPermissions = [staffPermissions.viewReservations, staffPermissions.manageReservations];
 export const paymentPermissions = [staffPermissions.viewPayments, staffPermissions.managePayments];
+export const settingsPermissions = [staffPermissions.viewSettings, staffPermissions.manageSettings];
 
 export function getRoleNames(user) {
   return (user?.roles || []).map((role) => typeof role === 'string' ? role : role?.name).filter(Boolean);

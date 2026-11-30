@@ -139,6 +139,18 @@ public class InitUserConfig {
                             .name("Manage payments")
                             .description("Record payments and issue refunds")
                             .build()));
+            Permission viewSettings = permissionRepository.findByCode("SETTINGS_VIEW")
+                    .orElseGet(() -> permissionRepository.save(Permission.builder()
+                            .code("SETTINGS_VIEW")
+                            .name("View settings")
+                            .description("View workspace and email settings")
+                            .build()));
+            Permission manageSettings = permissionRepository.findByCode("SETTINGS_MANAGE")
+                    .orElseGet(() -> permissionRepository.save(Permission.builder()
+                            .code("SETTINGS_MANAGE")
+                            .name("Manage settings")
+                            .description("Update workspace and email settings")
+                            .build()));
             Permission deleteStaffAccount = permissionRepository.findByCode("STAFF_DELETE")
                     .orElseGet(() -> permissionRepository.save(Permission.builder()
                             .code("STAFF_DELETE")
@@ -161,6 +173,8 @@ public class InitUserConfig {
             adminRole.getPermissions().add(manageReservations);
             adminRole.getPermissions().add(viewPayments);
             adminRole.getPermissions().add(managePayments);
+            adminRole.getPermissions().add(viewSettings);
+            adminRole.getPermissions().add(manageSettings);
             roleRepository.save(adminRole);
 
             userRepository.findByEmail(adminEmail).ifPresentOrElse(user -> {

@@ -89,6 +89,12 @@ export const paymentApi = {
   markPaid: (id) => http.post(`/payments/${id}/mark-paid`),
 };
 
+export const settingsApi = {
+  getEmail: () => http.get('/settings/email'),
+  updateEmail: (data) => http.put('/settings/email', data),
+  testEmail: (recipient) => http.post('/settings/email/test', { recipient }),
+};
+
 function toQuery(params = {}) {
   const search = new URLSearchParams();
   Object.entries(params).forEach(([key, value]) => {
