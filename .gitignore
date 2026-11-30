@@ -4,3 +4,4 @@ node_modules/
 dist/
 template
 .agent
+color.txt

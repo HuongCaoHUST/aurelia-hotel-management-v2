@@ -14,10 +14,10 @@ import { Icon } from './Icon.jsx';
 import { navItems, StaffSidebar } from './StaffSidebar.jsx';
 
 const stats = [
-  { label: "Today's arrivals", value: '18', detail: '6 still to check in', icon: 'calendar', tone: 'gold' },
-  { label: 'Occupancy rate', value: '78%', detail: '+8.2% from last week', icon: 'chart', tone: 'teal' },
-  { label: 'Rooms available', value: '24', detail: 'of 86 rooms', icon: 'bed', tone: 'blue' },
-  { label: 'Open tasks', value: '07', detail: 'Needs attention', icon: 'check', tone: 'rose' },
+  { label: "Today's arrivals", value: '18', detail: '6 still to check in', icon: 'calendar', tone: 'wine' },
+  { label: 'Occupancy rate', value: '78%', detail: '+8.2% from last week', icon: 'chart', tone: 'emerald' },
+  { label: 'Rooms available', value: '24', detail: 'of 86 rooms', icon: 'bed', tone: 'navy' },
+  { label: 'Open tasks', value: '07', detail: 'Needs attention', icon: 'check', tone: 'copper' },
 ];
 
 const arrivals = [
@@ -327,7 +327,7 @@ export function StaffStage({ user, onLogout }) {
 function Dashboard({ firstName, setActiveTab, canManageStaffAccounts }) {
   return <>
     <div className="page-heading dashboard-heading"><div><h1>Good morning, {firstName}</h1></div></div>
-    <section className="stat-grid">{stats.map((stat) => <article className="stat-card" key={stat.label}><div className={`stat-icon ${stat.tone}`}><Icon name={stat.icon} size={19} /></div><p>{stat.label}</p><strong>{stat.value}</strong><small className={stat.tone === 'rose' ? 'stat-change attention' : 'stat-change'}>{stat.detail}</small></article>)}</section>
+    <section className="stat-grid">{stats.map((stat) => <article className={`stat-card stat-card-${stat.tone}`} key={stat.label}><div className={`stat-icon ${stat.tone}`}><Icon name={stat.icon} size={19} /></div><p>{stat.label}</p><strong>{stat.value}</strong><small className={['rose', 'copper', 'wine'].includes(stat.tone) ? 'stat-change attention' : 'stat-change'}>{stat.detail}</small></article>)}</section>
     <div className="dashboard-grid"><section className="panel occupancy-panel"><PanelHeading eyebrow="Performance" title="Occupancy overview"><button className="select-button" type="button">This week <span>⌄</span></button></PanelHeading><div className="chart-wrap"><div className="chart-y-axis"><span>100%</span><span>75%</span><span>50%</span><span>25%</span><span>0%</span></div><div className="bar-chart">{[['Mon',62],['Tue',76],['Wed',68],['Thu',84],['Fri',91],['Sat',78],['Sun',64]].map(([day, value]) => <div className="bar-column" key={day}><div className="bar-value">{value}%</div><div className="bar-track"><div className="bar-fill" style={{ height: `${value}%` }} /></div><span>{day}</span></div>)}</div></div></section><section className="panel activity-panel"><PanelHeading eyebrow="Live updates" title="Recent activity"><button className="link-button" type="button">View all <Icon name="arrow" size={13} /></button></PanelHeading><div className="activity-list">{activities.map((activity) => <Activity key={activity.title} {...activity} />)}</div></section></div>
     <section className="panel arrivals-panel"><PanelHeading eyebrow="Front desk" title="Today’s arrivals"><button className="link-button" type="button">View reservations <Icon name="arrow" size={13} /></button></PanelHeading><div className="arrival-table"><div className="table-row table-head"><span>Guest</span><span>Room</span><span>Arrival</span><span>Status</span></div>{arrivals.map((arrival) => <div className="table-row" key={arrival.name}><span className="guest-cell"><span className={`avatar avatar-${arrival.color}`}>{arrival.initials}</span><span><strong>{arrival.name}</strong><small>{arrival.detail}</small></span></span><span>{arrival.room}</span><span>{arrival.time}</span><span className={`pill ${arrival.status.toLowerCase()}`}>{arrival.status}</span></div>)}</div></section>
   </>;

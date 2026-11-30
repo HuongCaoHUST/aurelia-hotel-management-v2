@@ -479,7 +479,7 @@ export function Reservations({ onNotice, canManage = false, canViewPayments = fa
             <span className="stay-meta">{nightsBetween(reservation.checkInDate, reservation.checkOutDate)} nights · {reservation.adultCount + reservation.childCount} guests</span>
           </span>
           <span className="status-cell">
-            <span className={`pill ${statusClass(reservation.status)}`}>{statusLabels[reservation.status] || reservation.status}</span>
+            <span className={`pill reservation-status-pill ${statusClass(reservation.status)}`}>{statusLabels[reservation.status] || reservation.status}</span>
             <StatusProgress status={reservation.status} />
           </span>
           <span className="data-stack"><strong>{formatCurrency(reservation.totalAmount)}</strong><PaymentBadge status={reservation.paymentStatus} balance={reservation.balance} /></span>
@@ -563,7 +563,7 @@ function StayRange({ checkIn, checkOut }) {
 function StatusProgress({ status }) {
   const terminal = isTerminalStatus(status);
   const reachedIndex = statusStepIndex(status);
-  return <span className={`status-progress ${terminal ? 'is-terminal' : ''}`} aria-hidden="true">
+  return <span className={`status-progress ${terminal ? 'is-terminal' : ''} is-${statusClass(status)}`} aria-hidden="true">
     {lifecycleSteps.map((step, index) => <i key={step} className={index <= reachedIndex ? 'is-reached' : ''} />)}
   </span>;
 }
@@ -572,7 +572,7 @@ function StatusTimeline({ status }) {
   const terminal = isTerminalStatus(status);
   const currentIndex = statusStepIndex(status);
   return <>
-    <div className={`status-timeline ${terminal ? 'is-terminal' : ''}`} aria-label={`Reservation status: ${statusLabels[status] || status}`}>
+    <div className={`status-timeline is-${statusClass(status)} ${terminal ? 'is-terminal' : ''}`} aria-label={`Reservation status: ${statusLabels[status] || status}`}>
       {lifecycleSteps.map((step, index) => {
         const reached = index <= currentIndex;
         const current = !terminal && index === currentIndex;
@@ -1299,14 +1299,14 @@ function ReservationDetail({
   const balance = Number(reservation.balance ?? Math.max(0, total - paid));
   const paidPercent = total > 0 ? Math.min(100, Math.round((paid / total) * 100)) : 0;
   return <div className="modal-backdrop" role="presentation" onMouseDown={(event) => event.target === event.currentTarget && onClose()}>
-    <div className="account-modal wide-modal" role="dialog" aria-modal="true" aria-labelledby="reservation-detail-title">
+    <div className="account-modal wide-modal reservation-detail-modal" role="dialog" aria-modal="true" aria-labelledby="reservation-detail-title">
       <div className="modal-heading">
         <div><p className="eyebrow">Reservation</p><h2 id="reservation-detail-title">{reservation.reservationCode}</h2><p>{reservation.guestName} · booked {new Date(reservation.bookedAt).toLocaleString()}</p></div>
         <button className="close-button" type="button" onClick={onClose} aria-label="Close"><Icon name="close" /></button>
       </div>
 
       <div className="reservation-detail-head">
-        <span className={`pill ${statusClass(reservation.status)}`}>{statusLabels[reservation.status] || reservation.status}</span>
+        <span className={`pill reservation-status-pill ${statusClass(reservation.status)}`}>{statusLabels[reservation.status] || reservation.status}</span>
         <strong>{formatCurrency(reservation.totalAmount)}</strong>
       </div>
 
