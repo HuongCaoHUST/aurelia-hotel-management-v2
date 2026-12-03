@@ -5,6 +5,7 @@ document.addEventListener("DOMContentLoaded", () => {
     if (!searchForm) return;
 
     const API_BASE = "/api/public/booking";
+    const AVAILABILITY_ENDPOINT = "/api/public/rooms/search"; // Thay bằng endpoint tìm phòng trống mới của bạn
 
     // Các phần tử thanh tìm kiếm
     const checkinInput = $("booking-checkin");
@@ -186,7 +187,7 @@ document.addEventListener("DOMContentLoaded", () => {
 
     const fetchAvailability = async (checkIn, checkOut) => {
         const params = new URLSearchParams({ checkIn, checkOut });
-        const response = await fetch(`${API_BASE}/availability?${params.toString()}`);
+        const response = await fetch(`${AVAILABILITY_ENDPOINT}?${params.toString()}`);
         if (!response.ok) {
             const errData = await response.json().catch(() => ({}));
             throw new Error(errData.message || "Không thể kiểm tra phòng trống từ máy chủ.");
