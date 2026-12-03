@@ -16,7 +16,20 @@
     --aurelia-border-input: #DDD5CA;
     --aurelia-error: #B54747;
 }
+
+*,
+:root {
+    --body-font: 'Be Vietnam Pro', -apple-system, BlinkMacSystemFont, sans-serif;
+    --mainmenu-font: 'Be Vietnam Pro', -apple-system, BlinkMacSystemFont, sans-serif;
+    --title-font: 'Playfair Display', Georgia, serif;
+}
+
 body,
+header.aurelia-header #mainmenu,
+header.aurelia-header #mainmenu a.menu-item,
+header.aurelia-header .aurelia-nav-cta,
+a.btn-main,
+.btn-main,
 .aurelia-booking-section,
 .aurelia-booking-section input,
 .aurelia-booking-section select,
@@ -41,6 +54,8 @@ h1, h2, h3, h4,
 
 .aurelia-booking-section {
     padding: 65px 0 90px;
+    position: relative;
+    z-index: 10;
     background: var(--aurelia-bg);
     color: var(--aurelia-text);
     border-bottom: 1px solid var(--aurelia-border);
@@ -1123,6 +1138,212 @@ h1, h2, h3, h4,
    RESPONSIVE
 ========================================= */
 
+/* =========================================
+   HEADER NAVIGATION CLEANUP
+========================================= */
+
+header.aurelia-header {
+    top: 0 !important;
+    margin-top: 0 !important;
+}
+
+header.aurelia-header .de-flex {
+    align-items: center;
+    min-height: 82px;
+}
+
+header.aurelia-header #logo img {
+    max-height: 46px;
+    width: auto;
+}
+
+@media (min-width: 993px) {
+    header.aurelia-header #mainmenu {
+        display: flex;
+        align-items: center;
+        gap: 28px;
+        margin: 0;
+        padding: 0;
+    }
+
+    header.aurelia-header #mainmenu > li {
+        margin: 0;
+        padding: 0;
+    }
+
+    header.aurelia-header #mainmenu > li > a.menu-item {
+        padding: 10px 4px !important;
+        font-size: 14px !important;
+        font-weight: 500 !important;
+        letter-spacing: 0.3px;
+        text-transform: none !important;
+        transition: color 0.2s ease;
+    }
+
+    header.aurelia-header #mainmenu > li > a.menu-item:hover {
+        color: var(--aurelia-primary) !important;
+    }
+}
+
+header.aurelia-header .menu_side_area {
+    display: flex;
+    align-items: center;
+    justify-content: flex-end;
+    gap: 12px;
+}
+
+header.aurelia-header .aurelia-nav-cta {
+    background: var(--aurelia-primary) !important;
+    border: 1px solid var(--aurelia-primary) !important;
+    color: var(--aurelia-white) !important;
+    padding: 10px 20px !important;
+    border-radius: 7px !important;
+    font-size: 13.5px !important;
+    font-weight: 600 !important;
+    letter-spacing: 0.3px !important;
+    text-transform: none !important;
+    line-height: 1.2 !important;
+    transition: background 0.2s ease, border-color 0.2s ease;
+}
+
+header.aurelia-header .aurelia-nav-cta:hover {
+    background: var(--aurelia-primary-dark) !important;
+    border-color: var(--aurelia-primary-dark) !important;
+}
+
+/* =========================================
+   RESPONSIVE — MOBILE HEADER & HERO OVERLAP FIX
+========================================= */
+
+@media (max-width: 992px) {
+    header.aurelia-header.header-mobile {
+        padding-top: 8px;
+        padding-bottom: 8px;
+    }
+
+    header.aurelia-header.header-mobile .sm-pt10 {
+        padding-top: 0 !important;
+    }
+
+    header.aurelia-header.header-mobile .de-flex {
+        min-height: 52px;
+    }
+
+    header.aurelia-header.header-mobile #logo img {
+        max-height: 36px;
+        width: auto;
+    }
+
+    header.aurelia-header.header-mobile .menu_side_area {
+        width: auto;
+        margin-left: 0;
+    }
+
+    header.aurelia-header.header-mobile #menu-btn {
+        float: none;
+        margin-left: 0;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+    }
+
+    header.aurelia-header.header-mobile:not(.menu-open) #mainmenu {
+        display: none;
+    }
+
+    header.aurelia-header.header-mobile.menu-open {
+        overflow-y: auto;
+    }
+
+    header.aurelia-header.header-mobile.menu-open #mainmenu {
+        display: block;
+        position: absolute;
+        top: 68px;
+        left: 0;
+        right: 0;
+        width: 100%;
+        margin: 0;
+        padding: 16px 20px 80px !important;
+        background: var(--title-font-color, #181818);
+    }
+
+    section[id] {
+        scroll-margin-top: 76px;
+    }
+
+    /* Break Hero out of 100vh + position:absolute lock so fixed header and inner blocks never collide */
+    #section-intro .v-center {
+        min-height: 0;
+        height: auto;
+        display: block;
+        background: transparent;
+    }
+
+    #section-intro .swiper {
+        position: relative !important;
+        height: auto !important;
+    }
+
+    #section-intro .swiper-wrapper {
+        align-items: stretch;
+    }
+
+    #section-intro .swiper-slide {
+        height: auto !important;
+        display: flex;
+    }
+
+    #section-intro .swiper-inner {
+        position: relative !important;
+        top: auto !important;
+        width: 100%;
+        height: auto !important;
+        min-height: 100vh;
+        min-height: 100svh;
+        display: flex;
+        align-items: center;
+        padding: 92px 0 72px;
+        background-size: cover !important;
+        background-position: center center !important;
+    }
+
+    #section-intro .sw-overlay {
+        position: absolute !important;
+        inset: 0;
+        z-index: 0;
+        pointer-events: none;
+    }
+
+    #section-intro .swiper-inner > .abs.abs-centered {
+        z-index: 1;
+        pointer-events: none;
+    }
+
+    #section-intro .sw-caption {
+        position: relative !important;
+        top: auto !important;
+        transform: none !important;
+        width: 100%;
+        z-index: 3 !important;
+    }
+
+    #section-intro .spacer-double,
+    #section-intro .spacer-single {
+        display: none;
+    }
+
+    #section-intro .sw-caption .row {
+        --bs-gutter-y: 0;
+    }
+}
+
+@media (min-width: 768px) and (max-width: 992px) {
+    #section-intro .sw-caption {
+        padding-left: 64px;
+        padding-right: 64px;
+    }
+}
+
 @media (max-width: 991px) {
     .aurelia-search-bar-grid {
         grid-template-columns: 1fr 1fr;
@@ -1146,6 +1367,81 @@ h1, h2, h3, h4,
 }
 
 @media (max-width: 767px) {
+    #section-intro .slider-extra {
+        margin-bottom: 10px !important;
+    }
+
+    #section-intro h1.slider-title {
+        font-size: clamp(28px, 7.6vw, 36px) !important;
+        line-height: 1.2 !important;
+        letter-spacing: -0.01em !important;
+        margin-bottom: 14px !important;
+    }
+
+    #section-intro p.slider-teaser {
+        font-size: 14.5px !important;
+        line-height: 1.6 !important;
+        padding-left: 4px !important;
+        padding-right: 4px !important;
+        margin-bottom: 0 !important;
+    }
+
+    #section-intro .spacer-30 {
+        height: 18px;
+    }
+
+    #section-intro .sw-text-wrapper .btn-main {
+        margin-bottom: 0 !important;
+    }
+
+    #section-intro .swiper-inner > .abs.abs-centered.w-40 {
+        width: 65%;
+        max-width: 260px;
+    }
+
+    #section-intro .swiper-button-prev,
+    #section-intro .swiper-button-next {
+        top: auto !important;
+        bottom: 16px !important;
+        margin-top: 0 !important;
+        width: 34px !important;
+        height: 34px !important;
+        border-radius: 50% !important;
+        background: rgba(24, 24, 24, 0.55);
+        border: 1px solid rgba(255, 255, 255, 0.25);
+        z-index: 10;
+    }
+
+    #section-intro .swiper-button-prev::after,
+    #section-intro .swiper-button-next::after {
+        font-size: 13px !important;
+    }
+
+    #section-intro .swiper-button-prev {
+        left: 20px !important;
+        right: auto !important;
+    }
+
+    #section-intro .swiper-button-next {
+        left: 62px !important;
+        right: auto !important;
+    }
+
+    #section-intro .swiper-pagination {
+        bottom: 23px !important;
+        right: 20px !important;
+        left: auto !important;
+        width: auto !important;
+        font-size: 16px !important;
+        line-height: 1;
+        z-index: 10;
+    }
+
+    #section-intro .swiper-pagination-current,
+    #section-intro .swiper-pagination-total {
+        font-size: 16px !important;
+    }
+
     .aurelia-room-card {
         grid-template-columns: 1fr;
     }
@@ -1178,6 +1474,37 @@ h1, h2, h3, h4,
     }
 }
 
+/* Ghi đè triệt để xung đột từ theme lên thanh 3 bước và khung tìm kiếm */
+#section_form .aurelia-stepper {
+    display: flex !important;
+    flex-wrap: wrap !important;
+    align-items: center !important;
+    justify-content: center !important;
+    gap: 8px !important;
+    position: relative !important;
+    top: auto !important;
+    bottom: auto !important;
+    float: none !important;
+    transform: none !important;
+    height: auto !important;
+    min-height: 0 !important;
+    max-height: none !important;
+    overflow: visible !important;
+    margin: 0 0 24px 0 !important;
+    padding: 0 !important;
+    z-index: 2 !important;
+}
+
+#section_form .aurelia-search-panel {
+    position: relative !important;
+    top: auto !important;
+    float: none !important;
+    clear: both !important;
+    transform: none !important;
+    margin-top: 0 !important;
+    z-index: 1 !important;
+}
+
 @media (max-width: 575px) {
     .aurelia-booking-section {
         padding: 45px 0 65px;
@@ -1192,6 +1519,11 @@ h1, h2, h3, h4,
         grid-template-columns: 1fr;
     }
 
+    .aurelia-occupancy-popover {
+        min-width: 0;
+        width: 100%;
+    }
+
     .aurelia-guest-card,
     .aurelia-confirm-card {
         padding: 20px;
@@ -1200,73 +1532,35 @@ h1, h2, h3, h4,
     .aurelia-step-divider {
         display: none;
     }
-    /* =========================================
-   HEADER NAVIGATION CLEANUP
-========================================= */
 
-header.aurelia-header {
-    top: 0 !important;
-    margin-top: 0 !important;
-}
-
-header.aurelia-header .de-flex {
-    align-items: center;
-    min-height: 82px;
-}
-
-header.aurelia-header #logo img {
-    max-height: 46px;
-    width: auto;
-}
-
-header.aurelia-header #mainmenu {
-    display: flex;
-    align-items: center;
-    gap: 28px;
-    margin: 0;
-    padding: 0;
-}
-
-header.aurelia-header #mainmenu > li {
-    margin: 0;
-    padding: 0;
-}
-
-header.aurelia-header #mainmenu > li > a.menu-item {
-    padding: 10px 4px !important;
-    font-size: 14px !important;
-    font-weight: 500 !important;
-    letter-spacing: 0.3px;
-    text-transform: none !important;
-    transition: color 0.2s ease;
-}
-
-header.aurelia-header #mainmenu > li > a.menu-item:hover {
-    color: var(--aurelia-primary) !important;
-}
-
-header.aurelia-header .aurelia-nav-cta {
-    background: var(--aurelia-primary) !important;
-    border: 1px solid var(--aurelia-primary) !important;
-    color: var(--aurelia-white) !important;
-    padding: 10px 20px !important;
-    border-radius: 7px !important;
-    font-size: 13.5px !important;
-    font-weight: 600 !important;
-    letter-spacing: 0.3px !important;
-    text-transform: none !important;
-    line-height: 1.2 !important;
-    transition: background 0.2s ease, border-color 0.2s ease;
-}
-
-header.aurelia-header .aurelia-nav-cta:hover {
-    background: var(--aurelia-primary-dark) !important;
-    border-color: var(--aurelia-primary-dark) !important;
-}
-
-@media (max-width: 991px) {
-    header.aurelia-header #mainmenu {
-        display: block;
+    .aurelia-room-booking-col {
+        width: 100%;
+        margin-left: 0;
+        justify-content: space-between;
     }
-}
+
+    .aurelia-room-price-block {
+        text-align: left;
+    }
+
+    .aurelia-room-select-wrap {
+        flex: 1 1 160px;
+    }
+
+    .aurelia-room-select {
+        width: 100%;
+        min-width: 0;
+    }
+
+    #section_form .aurelia-step-item {
+        padding: 6px 11px !important;
+        font-size: 12px !important;
+        gap: 6px !important;
+    }
+
+    #section_form .aurelia-step-num {
+        width: 20px !important;
+        height: 20px !important;
+        font-size: 11px !important;
+    }
 }
