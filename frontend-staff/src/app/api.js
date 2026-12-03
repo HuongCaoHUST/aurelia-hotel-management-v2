@@ -61,6 +61,15 @@ export const accessApi = {
   replaceRolePermissions: (roleId, permissionIds) => http.put(`/roles/${roleId}/permissions`, { permissionIds }),
 };
 
+export const housekeepingApi = {
+  tasks: (params) => http.get(`/housekeeping/tasks${toQuery(params)}`),
+  options: () => http.get('/housekeeping/options'),
+  create: (data) => http.post('/housekeeping/tasks', data),
+  update: (id, data) => http.put(`/housekeeping/tasks/${id}`, data),
+  updateStatus: (id, status) => http.put(`/housekeeping/tasks/${id}/status`, { status }),
+  delete: (id) => http.delete(`/housekeeping/tasks/${id}`),
+};
+
 export const auditApi = {
   list: (params) => http.get(`/audit-logs${toQuery(params)}`),
 };

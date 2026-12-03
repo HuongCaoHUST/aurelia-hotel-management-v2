@@ -7,6 +7,7 @@ const groupDefinitions = [
   { id: 'people', label: 'People & access', description: 'Team administration', icon: 'users', matches: (code) => code.startsWith('STAFF_') || code.startsWith('ROLE_') || code.startsWith('ACCESS_') },
   { id: 'rooms', label: 'Rooms', description: 'Inventory & availability', icon: 'bed', matches: (code) => code.startsWith('ROOM_') || code.startsWith('ROOMS_') },
   { id: 'amenities', label: 'Amenities', description: 'Guest-facing services', icon: 'sparkle', matches: (code) => code.startsWith('AMENITY_') || code.startsWith('AMENITIES_') },
+  { id: 'housekeeping', label: 'Housekeeping', description: 'Room readiness and maintenance', icon: 'broom', matches: (code) => code.startsWith('HOUSEKEEPING_') },
   { id: 'audit', label: 'Audit & security', description: 'Activity and access history', icon: 'shield', matches: (code) => code.startsWith('AUDIT_') },
 ];
 
@@ -76,6 +77,7 @@ function PermissionIcon({ name, size = 17 }) {
     trash: <><path d="M4 7h16M10 11v6M14 11v6M6 7l1 14h10l1-14M9 7V4h6v3" /></>,
     close: <><path d="m6 6 12 12M18 6 6 18" /></>,
     shield: <><path d="M12 3 4 6v6c0 5 3.5 8 8 9 4.5-1 8-4 8-9V6l-8-3Z" /><path d="m9 12 2 2 4-4" /></>,
+    broom: <><path d="m14 4 6 6" /><path d="m11 7 6 6" /><path d="m4 20 6-2 3-3-4-4-3 3-2 6Z" /><path d="m7 17 3 3" /></>,
   };
   return <svg aria-hidden="true" width={size} height={size} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round">{paths[name]}</svg>;
 }

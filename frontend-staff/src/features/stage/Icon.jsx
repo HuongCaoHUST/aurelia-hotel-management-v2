@@ -26,6 +26,7 @@ export function Icon({ name, size = 18 }) {
     chevron: <path d="m7 10 5 5 5-5" />,
     panel: <><rect x="3" y="4" width="18" height="16" rx="2" /><path d="M9 4v16" /><path d="m16 10-2 2 2 2" /></>,
     refresh: <><path d="M20 11a8 8 0 0 0-14.9-3M4 4v4h4M4 13a8 8 0 0 0 14.9 3M20 20v-4h-4" /></>,
+    broom: <><path d="m14 4 6 6" /><path d="m11 7 6 6" /><path d="m4 20 6-2 3-3-4-4-3 3-2 6Z" /><path d="m7 17 3 3" /></>,
   };
   return <svg aria-hidden="true" width={size} height={size} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round">{paths[name]}</svg>;
 }
