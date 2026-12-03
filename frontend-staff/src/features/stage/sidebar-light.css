@@ -213,7 +213,7 @@
   color: #fff;
   background: var(--gold);
   font-weight: 600;
-  box-shadow: 0 12px 24px rgba(171, 137, 101, .3);
+  box-shadow: 0 12px 24px rgba(204, 154, 132, .3);
 }
 
 .admin-sidebar.light-sidebar .metismenu > li.mm-active > .menu-link .nav-icon,
