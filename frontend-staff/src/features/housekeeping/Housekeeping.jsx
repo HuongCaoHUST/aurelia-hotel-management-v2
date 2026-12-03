@@ -63,6 +63,28 @@ function formatDate(value) {
   });
 }
 
+const priorityOrder = { URGENT: 0, HIGH: 1, NORMAL: 2, LOW: 3 };
+
+function daysUntil(value) {
+  if (!value) return null;
+  const today = new Date();
+  today.setHours(0, 0, 0, 0);
+  const date = new Date(`${value}T00:00:00`);
+  if (Number.isNaN(date.getTime())) return null;
+  return Math.round((date - today) / 86400000);
+}
+
+function arrivalText(value) {
+  const days = daysUntil(value);
+  if (days === null) return '';
+  if (days <= 0) return 'Today';
+  if (days === 1) return 'Tomorrow';
+  return new Date(`${value}T00:00:00`).toLocaleDateString('en-GB', {
+    day: '2-digit',
+    month: 'short',
+  });
+}
+
 export function Housekeeping({ onNotice, canManage = false }) {
   const [tasks, setTasks] = useState([]);
   const [options, setOptions] = useState({ rooms: [], staff: [] });
@@ -108,12 +130,18 @@ export function Housekeeping({ onNotice, canManage = false }) {
 
   const visibleTasks = useMemo(() => {
     const query = search.trim().toLowerCase();
-    return tasks.filter((task) => {
-      if (typeFilter !== 'ALL' && task.type !== typeFilter) return false;
-      if (!query) return true;
-      return [task.title, task.description, task.roomNumber, task.roomTypeName, task.assigneeName]
-        .some((value) => value && String(value).toLowerCase().includes(query));
-    });
+    return tasks
+      .filter((task) => {
+        if (typeFilter !== 'ALL' && task.type !== typeFilter) return false;
+        if (!query) return true;
+        return [task.title, task.description, task.roomNumber, task.roomTypeName, task.assigneeName, task.nextArrivalGuest]
+          .some((value) => value && String(value).toLowerCase().includes(query));
+      })
+      .sort((first, second) => {
+        const priority = (priorityOrder[first.priority] ?? 3) - (priorityOrder[second.priority] ?? 3);
+        if (priority) return priority;
+        return String(first.nextArrivalDate || '9999-12-31').localeCompare(String(second.nextArrivalDate || '9999-12-31'));
+      });
   }, [tasks, search, typeFilter]);
 
   const groupedTasks = useMemo(() => Object.fromEntries(
@@ -123,6 +151,12 @@ export function Housekeeping({ onNotice, canManage = false }) {
   const counts = useMemo(() => Object.fromEntries(
     columns.map((status) => [status, visibleTasks.filter((task) => task.status === status).length]),
   ), [visibleTasks]);
+
+  const arrivalWatch = useMemo(() => tasks
+    .filter((task) => task.status !== 'DONE'
+      && task.nextArrivalDate
+      && (daysUntil(task.nextArrivalDate) ?? 99) <= 1)
+    .sort((first, second) => String(first.nextArrivalDate).localeCompare(String(second.nextArrivalDate))), [tasks]);
 
   function openCreate() {
     setForm({ ...emptyForm, roomId: options.rooms[0]?.id || '' });
@@ -233,6 +267,23 @@ export function Housekeeping({ onNotice, canManage = false }) {
       </div>
     </div>
 
+    {arrivalWatch.length ? <section className="hk-arrival-watch">
+      <div className="hk-arrival-watch-head">
+        <span className="hk-arrival-watch-icon"><Icon name="alert" size={16} /></span>
+        <div>
+          <strong>Arrival watch</strong>
+          <small>{arrivalWatch.length} room{arrivalWatch.length === 1 ? '' : 's'} need{arrivalWatch.length === 1 ? 's' : ''} to be ready soon</small>
+        </div>
+      </div>
+      <div className="hk-arrival-watch-list">
+        {arrivalWatch.map((task) => <div className={`hk-arrival-chip ${(daysUntil(task.nextArrivalDate) ?? 99) <= 0 ? 'is-today' : ''}`.trim()} key={task.id}>
+          <strong>#{task.roomNumber}</strong>
+          <span>{arrivalText(task.nextArrivalDate)} · {task.nextArrivalGuest || 'Guest'}</span>
+          <em>{statusLabels[task.status]}</em>
+        </div>)}
+      </div>
+    </section> : null}
+
     {tasks.length ? <div className="housekeeping-board">
       {columns.map((status) => (
         <section className={`hk-column is-${status.toLowerCase().replace(/_/g, '-')}`} key={status}>
@@ -255,6 +306,9 @@ export function Housekeeping({ onNotice, canManage = false }) {
                   <span>· Room {roomStatusLabels[task.roomStatus] || task.roomStatus}</span>
                   {task.assigneeName && <span className="hk-assignee"><Icon name="user" size={13} /> {task.assigneeName}</span>}
                 </div>
+                {task.nextArrivalDate && <div className={`hk-next-arrival ${(daysUntil(task.nextArrivalDate) ?? 99) <= 1 ? 'is-soon' : ''}`.trim()}>
+                  <Icon name="calendar" size={13} /> Next arrival: {arrivalText(task.nextArrivalDate)}{task.nextArrivalGuest ? ` · ${task.nextArrivalGuest}` : ''}
+                </div>}
                 {status === 'DONE' && task.completedAt && <div className="hk-card-meta"><span>Completed {formatDate(task.completedAt)}</span></div>}
                 {canManage && <div className="hk-card-actions">
                   {status === 'PENDING' && <button className="hk-action is-primary" type="button" disabled={actionId === task.id} onClick={() => changeStatus(task, 'IN_PROGRESS')}>

@@ -69,6 +69,11 @@ public class NotificationService {
     }
 
     @Transactional
+    public void notifyHousekeeping(String title, String message) {
+        broadcast(title, message, "HOUSEKEEPING", "housekeeping");
+    }
+
+    @Transactional
     public void notifyRequest(String method, String[] segments, String entityId) {
         try {
             if (segments.length == 0) {

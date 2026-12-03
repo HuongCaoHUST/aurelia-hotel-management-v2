@@ -10,10 +10,14 @@ import com.aurelia.hotelmanager.model.HousekeepingPriority;
 import com.aurelia.hotelmanager.model.HousekeepingTask;
 import com.aurelia.hotelmanager.model.HousekeepingTaskStatus;
 import com.aurelia.hotelmanager.model.HousekeepingTaskType;
+import com.aurelia.hotelmanager.model.Reservation;
+import com.aurelia.hotelmanager.model.ReservationRoom;
+import com.aurelia.hotelmanager.model.ReservationStatus;
 import com.aurelia.hotelmanager.model.Room;
 import com.aurelia.hotelmanager.model.RoomStatus;
 import com.aurelia.hotelmanager.model.User;
 import com.aurelia.hotelmanager.repository.HousekeepingTaskRepository;
+import com.aurelia.hotelmanager.repository.ReservationRoomRepository;
 import com.aurelia.hotelmanager.repository.RoomRepository;
 import com.aurelia.hotelmanager.repository.UserRepository;
 import lombok.RequiredArgsConstructor;
@@ -23,7 +27,10 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 import org.springframework.web.server.ResponseStatusException;
 
+import java.time.LocalDate;
 import java.time.LocalDateTime;
+import java.time.ZoneId;
+import java.time.temporal.ChronoUnit;
 import java.util.Comparator;
 import java.util.List;
 import java.util.Locale;
@@ -39,9 +46,17 @@ public class HousekeepingService {
             HousekeepingTaskStatus.PENDING,
             HousekeepingTaskStatus.IN_PROGRESS);
 
+    private static final List<ReservationStatus> UPCOMING_ARRIVAL_STATUSES = List.of(
+            ReservationStatus.PENDING,
+            ReservationStatus.CONFIRMED);
+
+    private static final ZoneId HOTEL_ZONE = ZoneId.of("Asia/Ho_Chi_Minh");
+
     private final HousekeepingTaskRepository taskRepository;
     private final RoomRepository roomRepository;
     private final UserRepository userRepository;
+    private final ReservationRoomRepository reservationRoomRepository;
+    private final NotificationService notificationService;
 
     public List<HousekeepingTaskResponse> list(HousekeepingTaskStatus status,
                                                HousekeepingTaskType type,
@@ -76,6 +91,78 @@ public class HousekeepingService {
                         user.getDepartment()))
                 .toList();
         return new HousekeepingOptionsResponse(rooms, staff);
+    }
+
+    @Transactional
+    public void createCheckoutCleaningTask(Reservation reservation, Room room) {
+        if (room == null) {
+            return;
+        }
+        if (taskRepository.existsByRoomIdAndTypeAndStatusIn(
+                room.getId(), HousekeepingTaskType.CLEANING, ACTIVE_STATUSES)) {
+            return;
+        }
+
+        LocalDate today = LocalDate.now(HOTEL_ZONE);
+        ReservationRoom nextStay = reservationRoomRepository
+                .findUpcomingByRoomId(room.getId(), today, UPCOMING_ARRIVAL_STATUSES)
+                .stream()
+                .findFirst()
+                .orElse(null);
+        LocalDate nextArrivalDate = nextStay == null ? null : nextStay.getReservation().getCheckInDate();
+        String nextArrivalGuest = nextStay == null ? null : guestName(nextStay);
+        HousekeepingPriority priority = priorityFor(nextArrivalDate, today);
+
+        String description = "Reservation " + reservation.getReservationCode() + " checked out.";
+        if (nextArrivalDate != null) {
+            description = description + " Next arrival: " + nextArrivalDate
+                    + (nextArrivalGuest == null || nextArrivalGuest.isBlank() ? "" : " · " + nextArrivalGuest)
+                    + ".";
+        }
+
+        HousekeepingTask task = HousekeepingTask.builder()
+                .room(room)
+                .type(HousekeepingTaskType.CLEANING)
+                .status(HousekeepingTaskStatus.PENDING)
+                .priority(priority)
+                .title("Post-checkout cleaning")
+                .description(description)
+                .nextArrivalDate(nextArrivalDate)
+                .nextArrivalGuest(nextArrivalGuest)
+                .build();
+        taskRepository.save(task);
+
+        if (priority == HousekeepingPriority.URGENT || priority == HousekeepingPriority.HIGH) {
+            String arrivalLabel = priority == HousekeepingPriority.URGENT ? "today" : "tomorrow";
+            notificationService.notifyHousekeeping(
+                    "Room " + room.getRoomNumber() + " needs to be ready " + arrivalLabel,
+                    "Post-checkout cleaning"
+                            + (nextArrivalGuest == null || nextArrivalGuest.isBlank() ? "" : " · " + nextArrivalGuest)
+                            + (nextArrivalDate == null ? "" : " · arrival " + nextArrivalDate));
+        }
+    }
+
+    private HousekeepingPriority priorityFor(LocalDate nextArrivalDate, LocalDate today) {
+        if (nextArrivalDate == null) {
+            return HousekeepingPriority.LOW;
+        }
+        long days = ChronoUnit.DAYS.between(today, nextArrivalDate);
+        if (days <= 0) {
+            return HousekeepingPriority.URGENT;
+        }
+        if (days == 1) {
+            return HousekeepingPriority.HIGH;
+        }
+        if (days <= 3) {
+            return HousekeepingPriority.NORMAL;
+        }
+        return HousekeepingPriority.LOW;
+    }
+
+    private String guestName(ReservationRoom stay) {
+        String firstName = stay.getReservation().getGuest().getFirstName();
+        String lastName = stay.getReservation().getGuest().getLastName();
+        return (firstName + " " + lastName).trim();
     }
 
     @Transactional
@@ -193,7 +280,8 @@ public class HousekeepingService {
                         task.getDescription(),
                         task.getRoom().getRoomNumber(),
                         task.getRoom().getRoomType().getName(),
-                        task.getAssignee() == null ? null : fullName(task.getAssignee()))
+                        task.getAssignee() == null ? null : fullName(task.getAssignee()),
+                        task.getNextArrivalGuest())
                 .filter(Objects::nonNull)
                 .anyMatch(value -> value.toLowerCase(Locale.ROOT).contains(needle));
     }
@@ -234,6 +322,8 @@ public class HousekeepingService {
                 task.getDescription(),
                 assignee == null ? null : assignee.getId(),
                 assignee == null ? null : fullName(assignee),
+                task.getNextArrivalDate(),
+                task.getNextArrivalGuest(),
                 task.getCompletedAt(),
                 task.getCreatedAt(),
                 task.getUpdatedAt());

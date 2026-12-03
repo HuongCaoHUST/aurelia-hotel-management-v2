@@ -14,6 +14,7 @@ import lombok.Getter;
 import lombok.NoArgsConstructor;
 import lombok.Setter;
 
+import java.time.LocalDate;
 import java.time.LocalDateTime;
 
 @Getter
@@ -52,6 +53,11 @@ public class HousekeepingTask extends BaseEntity {
     @ManyToOne(fetch = FetchType.LAZY)
     @JoinColumn(name = "assignee_id")
     private User assignee;
+
+    private LocalDate nextArrivalDate;
+
+    @Column(length = 160)
+    private String nextArrivalGuest;
 
     private LocalDateTime completedAt;
 }

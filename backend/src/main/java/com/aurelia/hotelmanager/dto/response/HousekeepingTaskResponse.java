@@ -5,6 +5,7 @@ import com.aurelia.hotelmanager.model.HousekeepingTaskStatus;
 import com.aurelia.hotelmanager.model.HousekeepingTaskType;
 import com.aurelia.hotelmanager.model.RoomStatus;
 
+import java.time.LocalDate;
 import java.time.LocalDateTime;
 
 public record HousekeepingTaskResponse(
@@ -21,6 +22,8 @@ public record HousekeepingTaskResponse(
         String description,
         Long assigneeId,
         String assigneeName,
+        LocalDate nextArrivalDate,
+        String nextArrivalGuest,
         LocalDateTime completedAt,
         LocalDateTime createdAt,
         LocalDateTime updatedAt) {

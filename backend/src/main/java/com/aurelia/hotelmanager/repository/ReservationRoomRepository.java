@@ -19,6 +19,20 @@ public interface ReservationRoomRepository extends JpaRepository<ReservationRoom
 
     List<ReservationRoom> findAllByRoomId(Long roomId);
 
+    @Query("""
+            select rr from ReservationRoom rr
+            join fetch rr.reservation r
+            join fetch r.guest
+            where rr.room.id = :roomId
+              and r.status in :statuses
+              and r.checkInDate >= :from
+            order by r.checkInDate asc, r.id asc
+            """)
+    List<ReservationRoom> findUpcomingByRoomId(
+            @Param("roomId") Long roomId,
+            @Param("from") LocalDate from,
+            @Param("statuses") Collection<ReservationStatus> statuses);
+
     boolean existsByRoomId(Long roomId);
 
     boolean existsByRoomTypeId(Long roomTypeId);
