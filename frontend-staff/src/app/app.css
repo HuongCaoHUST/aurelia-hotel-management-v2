@@ -1344,3 +1344,62 @@ button:focus-visible, input:focus-visible, select:focus-visible { outline: 3px s
 .reservations-panel .reservation-row .pill { font-size: 14px; }
 .reservations-panel .data-head { min-height: 42px; }
 .reservations-panel .reservation-row .pill { padding: 8px 14px; }
+
+/* Larger, more readable type on the Amenities page */
+.amenities-page .permissions-stat-card p { font-size: 13px; }
+.amenities-page .permissions-stat-card strong { font-size: 32px; }
+.amenities-page .permissions-stat-card small { font-size: 12px; }
+.amenities-page .permissions-panel-heading .eyebrow,
+.amenities-page .permission-matrix-header .eyebrow { font-size: 11px; }
+.amenities-page .permissions-panel-heading h2 { font-size: 29px; }
+.amenities-page .permissions-panel-heading h2 span { min-width: 27px; height: 23px; font-size: 12px; }
+.amenities-page .permissions-search input { font-size: 14px; }
+.amenities-page .role-list-item { min-height: 82px; }
+.amenities-page .role-list-copy strong { font-size: 15px; }
+.amenities-page .role-list-copy small { font-size: 13px; }
+.amenities-page .role-list-count { font-size: 21px; }
+.amenities-page .role-list-count small { font-size: 12px; }
+.amenities-page .permissions-empty-copy { font-size: 13px; }
+.amenities-page .permission-role-heading h2 { font-size: 31px; }
+.amenities-page .permission-role-heading p:last-child { font-size: 13px; }
+.amenities-page .permission-role-summary strong { font-size: 31px; }
+.amenities-page .permission-role-summary small { font-size: 12px; }
+.amenities-page .permission-group-heading h3 { font-size: 15px; }
+.amenities-page .permission-group-heading p { font-size: 12px; }
+.amenities-page .permission-row { min-height: 82px; }
+.amenities-page .permission-row-copy strong { font-size: 15px; }
+.amenities-page .permission-row-copy p { font-size: 13px; }
+.amenities-page .permission-row-copy code { font-size: 11px; }
+.amenities-page .amenity-usage { font-size: 11px; }
+.amenities-page .pill { font-size: 12px; }
+.amenities-page .pill.active { font-size: 13px; }
+.amenities-page .permission-empty-state p { font-size: 13px; }
+
+@media (max-width: 720px) {
+  .amenities-page .permissions-stat-card strong { font-size: 28px; }
+  .amenities-page .permissions-panel-heading h2 { font-size: 25px; }
+  .amenities-page .permission-role-heading h2 { font-size: 26px; }
+  .amenities-page .permission-row-copy p { font-size: 12px; }
+}
+
+/* Access log */
+.audit-panel { padding-bottom: 18px; }
+.audit-row { grid-template-columns: 165px minmax(150px, .9fr) 120px minmax(130px, .7fr) minmax(0, 1.6fr); column-gap: 16px; }
+.audit-row .audit-time { color: var(--muted); font-size: 12.5px; white-space: nowrap; }
+.audit-user { display: grid; gap: 3px; min-width: 0; }
+.audit-user strong { overflow: hidden; color: var(--ink); font-size: 13.5px; font-weight: 500; text-overflow: ellipsis; white-space: nowrap; }
+.audit-user small { color: var(--muted); font-size: 11.5px; }
+.audit-action { display: inline-flex; align-items: center; width: fit-content; padding: 5px 9px; border-radius: 20px; color: var(--gold-dark); background: #f4eadc; font-size: 10.5px; font-weight: 600; letter-spacing: .03em; white-space: nowrap; }
+.audit-action.is-danger { color: #a7625d; background: #f5e4e1; }
+.audit-action.is-success { color: #4f7d72; background: #e3f1ed; }
+.audit-action.is-info { color: #1f3a5f; background: #e6ebf3; }
+.audit-entity { color: var(--muted); font-size: 12.5px; }
+.audit-description { color: #6f675f; font-size: 13px; overflow-wrap: anywhere; }
+
+@media (max-width: 720px) {
+  .audit-panel .data-head { display: none; }
+  .audit-row { grid-template-columns: 1fr 1fr; row-gap: 6px; }
+  .audit-row .audit-time,
+  .audit-row .audit-description { grid-column: 1 / -1; }
+  .audit-row .audit-time { font-size: 11.5px; }
+}

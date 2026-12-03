@@ -165,6 +165,12 @@ public class InitUserConfig {
                             .name("Manage amenities")
                             .description("Create, update and delete hotel amenities")
                             .build()));
+            Permission viewAuditLog = permissionRepository.findByCode("AUDIT_VIEW")
+                    .orElseGet(() -> permissionRepository.save(Permission.builder()
+                            .code("AUDIT_VIEW")
+                            .name("View audit log")
+                            .description("View the staff activity and access log")
+                            .build()));
             Permission deleteStaffAccount = permissionRepository.findByCode("STAFF_DELETE")
                     .orElseGet(() -> permissionRepository.save(Permission.builder()
                             .code("STAFF_DELETE")
@@ -191,6 +197,7 @@ public class InitUserConfig {
             adminRole.getPermissions().add(manageSettings);
             adminRole.getPermissions().add(viewAmenities);
             adminRole.getPermissions().add(manageAmenities);
+            adminRole.getPermissions().add(viewAuditLog);
             roleRepository.save(adminRole);
 
             userRepository.findByEmail(adminEmail).ifPresentOrElse(user -> {

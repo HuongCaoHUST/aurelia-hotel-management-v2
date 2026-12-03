@@ -8,7 +8,7 @@ export const navItems = [
   { id: 'reservations', label: 'Reservations', icon: 'calendar', permissions: reservationPermissions },
   { id: 'guests', label: 'Guests', icon: 'users', permissions: guestPermissions },
   { id: 'payments', label: 'Payments', icon: 'receipt', permissions: paymentPermissions },
-  { id: 'accounts', label: 'Staff accounts', icon: 'users', permission: staffPermissions.manageStaffAccounts, children: [
+  { id: 'accounts', label: 'Staff accounts', icon: 'users', permissions: [staffPermissions.manageStaffAccounts, staffPermissions.viewAuditLog], children: [
     { id: 'list', label: 'Staff list' },
     { id: 'permissions', label: 'Permissions' },
     { id: 'audit', label: 'Access log' },

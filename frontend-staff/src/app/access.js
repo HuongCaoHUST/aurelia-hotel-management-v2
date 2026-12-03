@@ -13,6 +13,7 @@ export const staffPermissions = {
   managePayments: 'PAYMENT_MANAGE',
   viewSettings: 'SETTINGS_VIEW',
   manageSettings: 'SETTINGS_MANAGE',
+  viewAuditLog: 'AUDIT_VIEW',
 };
 
 export const guestPermissions = [staffPermissions.viewGuests, staffPermissions.manageGuests];

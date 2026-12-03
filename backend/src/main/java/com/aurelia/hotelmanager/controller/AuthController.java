@@ -6,10 +6,13 @@ import com.aurelia.hotelmanager.dto.response.CurrentUserResponse;
 import com.aurelia.hotelmanager.dto.response.LoginResponse;
 import com.aurelia.hotelmanager.model.User;
 import com.aurelia.hotelmanager.repository.UserRepository;
+import com.aurelia.hotelmanager.service.AuditLogService;
+import jakarta.servlet.http.HttpServletRequest;
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
 import org.springframework.security.authentication.AuthenticationManager;
 import org.springframework.security.authentication.UsernamePasswordAuthenticationToken;
+import org.springframework.security.core.AuthenticationException;
 import org.springframework.security.core.annotation.AuthenticationPrincipal;
 import org.springframework.security.core.userdetails.UserDetails;
 import org.springframework.web.bind.annotation.GetMapping;
@@ -29,12 +32,20 @@ public class AuthController {
     private final AuthenticationManager authenticationManager;
     private final JwtService jwtService;
     private final UserRepository userRepository;
+    private final AuditLogService auditLogService;
 
     @PostMapping("/login")
-    public LoginResponse login(@Valid @RequestBody LoginRequest request) {
-        authenticationManager.authenticate(
-                new UsernamePasswordAuthenticationToken(
-                        request.getEmail(), request.getPassword()));
+    public LoginResponse login(@Valid @RequestBody LoginRequest request,
+                               HttpServletRequest httpRequest) {
+        try {
+            authenticationManager.authenticate(
+                    new UsernamePasswordAuthenticationToken(
+                            request.getEmail(), request.getPassword()));
+        } catch (AuthenticationException exception) {
+            auditLogService.recordLogin(request.getEmail(), false, clientIp(httpRequest));
+            throw exception;
+        }
+        auditLogService.recordLogin(request.getEmail(), true, clientIp(httpRequest));
 
         User user = userRepository.findByEmail(request.getEmail())
                 .orElseThrow();
@@ -76,5 +87,13 @@ public class AuthController {
                 user.getEmail(),
                 roles,
                 permissions);
+    }
+
+    private String clientIp(HttpServletRequest request) {
+        String forwarded = request.getHeader("X-Forwarded-For");
+        if (forwarded != null && !forwarded.isBlank()) {
+            return forwarded.split(",")[0].trim();
+        }
+        return request.getRemoteAddr();
     }
 }

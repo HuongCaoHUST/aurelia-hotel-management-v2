@@ -304,6 +304,7 @@ export function Amenities({ onNotice, canManage = false }) {
   }
 
   return <>
+    <div className="amenities-page">
     <div className="page-heading permissions-heading">
       <div><h1>Amenities</h1></div>
       <div className="heading-actions">
@@ -365,6 +366,7 @@ export function Amenities({ onNotice, canManage = false }) {
         </div></section></div>
       </section>}
     </div>}
+    </div>
 
     {groupForm && <GroupModal value={groupForm} onChange={setGroupForm} onClose={() => setGroupForm(null)} onSubmit={saveGroup} />}
     {amenityForm && <AmenityModal value={amenityForm} groups={groups} onChange={setAmenityForm} onClose={() => setAmenityForm(null)} onSubmit={saveAmenity} />}

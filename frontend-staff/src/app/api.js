@@ -61,6 +61,10 @@ export const accessApi = {
   replaceRolePermissions: (roleId, permissionIds) => http.put(`/roles/${roleId}/permissions`, { permissionIds }),
 };
 
+export const auditApi = {
+  list: (params) => http.get(`/audit-logs${toQuery(params)}`),
+};
+
 export const guestApi = {
   list: (q) => http.get(`/guests${toQuery({ q })}`),
   get: (id) => http.get(`/guests/${id}`),
