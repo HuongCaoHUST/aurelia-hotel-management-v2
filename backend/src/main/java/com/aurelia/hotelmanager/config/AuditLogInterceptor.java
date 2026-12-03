@@ -1,6 +1,7 @@
 package com.aurelia.hotelmanager.config;
 
 import com.aurelia.hotelmanager.service.AuditLogService;
+import com.aurelia.hotelmanager.service.NotificationService;
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletResponse;
 import lombok.RequiredArgsConstructor;
@@ -15,6 +16,7 @@ import java.util.Locale;
 public class AuditLogInterceptor implements HandlerInterceptor {
 
     private final AuditLogService auditLogService;
+    private final NotificationService notificationService;
 
     @Override
     public void postHandle(HttpServletRequest request,
@@ -34,6 +36,9 @@ public class AuditLogInterceptor implements HandlerInterceptor {
         if (path.isEmpty() || path.equals("auth/login")) {
             return;
         }
+        if (path.equals("notifications") || path.startsWith("notifications/")) {
+            return;
+        }
 
         String[] segments = path.split("/");
         String entityType = entityType(segments);
@@ -41,6 +46,7 @@ public class AuditLogInterceptor implements HandlerInterceptor {
         String action = action(method, segments);
         String description = method + " /" + path;
         auditLogService.record(action, entityType, entityId, description, clientIp(request));
+        notificationService.notifyRequest(method, segments, entityId);
     }
 
     private boolean isMutation(String method) {

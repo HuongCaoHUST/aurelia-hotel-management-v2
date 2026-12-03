@@ -61,6 +61,12 @@ export const accessApi = {
   replaceRolePermissions: (roleId, permissionIds) => http.put(`/roles/${roleId}/permissions`, { permissionIds }),
 };
 
+export const notificationApi = {
+  list: () => http.get('/notifications'),
+  markRead: (id) => http.put(`/notifications/${id}/read`, {}),
+  markAllRead: () => http.put('/notifications/read-all', {}),
+};
+
 export const housekeepingApi = {
   tasks: (params) => http.get(`/housekeeping/tasks${toQuery(params)}`),
   options: () => http.get('/housekeeping/options'),

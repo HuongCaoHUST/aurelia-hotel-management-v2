@@ -104,6 +104,7 @@ export function RoomTypes({ onNotice }) {
   }
 
   return <>
+    <div className="room-types-page">
     <div className="page-heading room-types-heading">
       <div>
         <h1>Room type management</h1>
@@ -133,6 +134,7 @@ export function RoomTypes({ onNotice }) {
         </div>)}
       </div> : <div className="room-type-empty"><span>⌂</span><h3>No room types yet</h3><p>Add your first room type to start managing inventory.</p></div>}
     </section>
+    </div>
 
     {form && <RoomTypeModal value={form} amenities={amenities} roomTypes={roomTypes} onChange={setForm} onClose={() => setForm(null)} onSubmit={createRoomType} />}
     {deleteConfirmRoomType && <DeleteConfirmModal entityLabel="Room type" itemName={deleteConfirmRoomType.name} itemDetails={`${deleteConfirmRoomType.roomCount} rooms · ${deleteConfirmRoomType.bedType || 'Bed type not updated'}`} description="This action permanently removes this room type and cannot be undone." warning="Deletion is blocked while rooms or reservation history still use this room type." dialogId="delete-room-type" isDeleting={deletingRoomTypeId === deleteConfirmRoomType.id} onClose={() => setDeleteConfirmRoomType(null)} onConfirm={() => deleteRoomType(deleteConfirmRoomType)} />}
@@ -207,7 +209,7 @@ function RoomTypeModal({ value, amenities = [], roomTypes = [], onChange, onClos
   }
 
   return <div className="modal-backdrop" role="presentation" onMouseDown={(event) => event.target === event.currentTarget && onClose()}>
-    <div className="account-modal wide-modal" role="dialog" aria-modal="true" aria-labelledby="room-type-modal-title">
+    <div className="account-modal wide-modal room-type-modal" role="dialog" aria-modal="true" aria-labelledby="room-type-modal-title">
       <div className="modal-heading"><div><p className="eyebrow">Room inventory</p><h2 id="room-type-modal-title">{value.id ? 'Edit room type' : 'Add room type'}</h2><p>Enter the basic information and amenities for this room type.</p></div><button className="close-button" type="button" onClick={onClose} aria-label="Close"><svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round"><path d="m6 6 12 12M18 6 6 18" /></svg></button></div>
       <form className="account-form" onSubmit={onSubmit}>
         <label>Room type name<input value={value.name} onChange={(event) => onChange({ ...value, name: event.target.value })} placeholder="Deluxe room" maxLength="120" required /></label>
