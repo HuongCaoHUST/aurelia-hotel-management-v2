@@ -1,6 +1,8 @@
 package com.aurelia.hotelmanager.service;
 
+import com.aurelia.hotelmanager.dto.request.RoomBulkCreateRequest;
 import com.aurelia.hotelmanager.dto.request.RoomRequest;
+import com.aurelia.hotelmanager.dto.request.RoomUpdateRequest;
 import com.aurelia.hotelmanager.dto.response.RoomPhotoResponse;
 import com.aurelia.hotelmanager.dto.response.RoomResponse;
 import com.aurelia.hotelmanager.model.Room;
@@ -21,6 +23,8 @@ import java.util.ArrayList;
 import java.util.Comparator;
 import java.util.List;
 import java.util.Locale;
+import java.util.Set;
+import java.util.stream.Collectors;
 
 @Service
 @RequiredArgsConstructor
@@ -35,7 +39,17 @@ public class RoomService {
     private final RoomImageStorageService roomImageStorageService;
 
     public List<RoomResponse> list() {
+        return list(null, null);
+    }
+
+    public List<RoomResponse> list(Integer floor, Long roomTypeId) {
         return roomRepository.findAllByOrderByRoomType_NameAscRoomNumberAsc().stream()
+                .filter(room -> floor == null || floor.equals(room.getFloor()))
+                .filter(room -> roomTypeId == null || roomTypeId.equals(room.getRoomType().getId()))
+                .sorted(Comparator
+                        .comparing(Room::getFloor)
+                        .thenComparingInt(room -> numericRoomNumber(room.getRoomNumber()))
+                        .thenComparing(Room::getRoomNumber))
                 .map(this::toResponse)
                 .toList();
     }
@@ -91,6 +105,71 @@ public class RoomService {
     }
 
     @Transactional
+    public RoomResponse update(Long id, RoomUpdateRequest request) {
+        Room room = findRoom(id);
+        String roomNumber = normalizeRoomNumber(request.getRoomNumber());
+        if (!roomNumber.equals(room.getRoomNumber())
+                && roomRepository.existsByRoomNumber(roomNumber)) {
+            throw new ResponseStatusException(HttpStatus.CONFLICT,
+                    "Room number already exists");
+        }
+
+        RoomType roomType = roomTypeRepository.findById(request.getRoomTypeId())
+                .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND,
+                        "Room type not found"));
+
+        room.setRoomNumber(roomNumber);
+        room.setFloor(request.getFloor());
+        room.setRoomType(roomType);
+        if (request.getStatus() != null) {
+            room.setStatus(request.getStatus());
+        }
+        room.setNotes(normalizeOptional(request.getNotes()));
+        return toResponse(roomRepository.save(room));
+    }
+
+    @Transactional
+    public List<RoomResponse> bulkCreate(RoomBulkCreateRequest request) {
+        RoomType roomType = roomTypeRepository.findById(request.getRoomTypeId())
+                .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND,
+                        "Room type not found"));
+
+        int quantity = request.getQuantity();
+        int base = request.getStartNumber() != null
+                ? request.getStartNumber()
+                : Math.max(1, request.getFloor() * 100 + 1);
+        int startNumber = findRoomNumberBlock(base, quantity);
+        RoomStatus status = request.getStatus() == null
+                ? RoomStatus.AVAILABLE
+                : request.getStatus();
+        String notes = normalizeOptional(request.getNotes());
+
+        List<Room> rooms = new ArrayList<>();
+        for (int index = 0; index < quantity; index++) {
+            rooms.add(Room.builder()
+                    .roomNumber(String.valueOf(startNumber + index))
+                    .floor(request.getFloor())
+                    .roomType(roomType)
+                    .status(status)
+                    .notes(notes)
+                    .build());
+        }
+
+        return roomRepository.saveAll(rooms).stream()
+                .map(this::toResponse)
+                .toList();
+    }
+
+    @Transactional
+    public RoomResponse updateStatus(Long id, RoomStatus status) {
+        Room room = roomRepository.findById(id)
+                .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND,
+                        "Room not found"));
+        room.setStatus(status);
+        return toResponse(roomRepository.save(room));
+    }
+
+    @Transactional
     public void delete(Long id) {
         Room room = roomRepository.findById(id)
                 .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND,
@@ -106,6 +185,52 @@ public class RoomService {
         roomRepository.delete(room);
         roomRepository.flush();
         objectKeys.forEach(roomImageStorageService::delete);
+    }
+
+    private Room findRoom(Long id) {
+        return roomRepository.findById(id)
+                .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND,
+                        "Room not found"));
+    }
+
+    private int findRoomNumberBlock(int base, int quantity) {
+        Set<String> existingNumbers = roomRepository.findAll().stream()
+                .map(Room::getRoomNumber)
+                .collect(Collectors.toSet());
+        int candidate = Math.max(1, base);
+        for (int attempt = 0; attempt < 10000; attempt++) {
+            if (candidate > Integer.MAX_VALUE - quantity) {
+                break;
+            }
+            boolean available = true;
+            for (int index = 0; index < quantity; index++) {
+                if (existingNumbers.contains(String.valueOf(candidate + index))) {
+                    available = false;
+                    break;
+                }
+            }
+            if (available) {
+                return candidate;
+            }
+            candidate++;
+        }
+        throw new ResponseStatusException(HttpStatus.CONFLICT,
+                "Could not find " + quantity + " consecutive room numbers");
+    }
+
+    private static int numericRoomNumber(String value) {
+        if (value == null) {
+            return Integer.MAX_VALUE;
+        }
+        String digits = value.replaceAll("\\D", "");
+        if (digits.isEmpty()) {
+            return Integer.MAX_VALUE;
+        }
+        try {
+            return Integer.parseInt(digits);
+        } catch (NumberFormatException exception) {
+            return Integer.MAX_VALUE;
+        }
     }
 
     private RoomResponse toResponse(Room room) {

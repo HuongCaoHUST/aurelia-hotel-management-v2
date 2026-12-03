@@ -8,6 +8,7 @@ import jakarta.validation.constraints.Size;
 import lombok.Data;
 
 import java.math.BigDecimal;
+import java.util.List;
 
 @Data
 public class RoomTypeRequest {
@@ -32,4 +33,6 @@ public class RoomTypeRequest {
 
     @Size(max = 80)
     private String bedType;
+
+    private List<Long> amenityIds;
 }

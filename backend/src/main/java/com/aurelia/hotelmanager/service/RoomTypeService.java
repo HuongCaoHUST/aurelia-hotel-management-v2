@@ -1,9 +1,12 @@
 package com.aurelia.hotelmanager.service;
 
 import com.aurelia.hotelmanager.dto.request.RoomTypeRequest;
+import com.aurelia.hotelmanager.dto.response.AmenitySummaryResponse;
 import com.aurelia.hotelmanager.dto.response.RoomTypeResponse;
+import com.aurelia.hotelmanager.model.Amenity;
 import com.aurelia.hotelmanager.model.RoomType;
 import com.aurelia.hotelmanager.model.RoomTypeStatus;
+import com.aurelia.hotelmanager.repository.AmenityRepository;
 import com.aurelia.hotelmanager.repository.RoomTypeRepository;
 import com.aurelia.hotelmanager.repository.ReservationRoomRepository;
 import lombok.RequiredArgsConstructor;
@@ -13,8 +16,12 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 import org.springframework.web.server.ResponseStatusException;
 
+import java.util.Comparator;
+import java.util.HashSet;
 import java.util.List;
 import java.util.Locale;
+import java.util.Objects;
+import java.util.Set;
 
 @Service
 @RequiredArgsConstructor
@@ -23,6 +30,7 @@ public class RoomTypeService {
 
     private final RoomTypeRepository roomTypeRepository;
     private final ReservationRoomRepository reservationRoomRepository;
+    private final AmenityRepository amenityRepository;
 
     public List<RoomTypeResponse> list() {
         return roomTypeRepository.findAll(Sort.by(Sort.Direction.ASC, "name")).stream()
@@ -49,6 +57,7 @@ public class RoomTypeService {
                 .bedType(normalizeOptional(request.getBedType()))
                 .status(RoomTypeStatus.ACTIVE)
                 .build();
+        roomType.setAmenities(resolveAmenities(request.getAmenityIds()));
 
         return toResponse(roomTypeRepository.save(roomType));
     }
@@ -70,6 +79,9 @@ public class RoomTypeService {
         roomType.setMaxOccupancy(request.getMaxOccupancy());
         roomType.setSizeInSquareMeters(request.getSizeInSquareMeters());
         roomType.setBedType(normalizeOptional(request.getBedType()));
+        if (request.getAmenityIds() != null) {
+            roomType.setAmenities(resolveAmenities(request.getAmenityIds()));
+        }
         return toResponse(roomTypeRepository.save(roomType));
     }
 
@@ -88,6 +100,14 @@ public class RoomTypeService {
     }
 
     private RoomTypeResponse toResponse(RoomType roomType) {
+        List<AmenitySummaryResponse> amenities = roomType.getAmenities().stream()
+                .sorted(Comparator.comparing(Amenity::getName, String.CASE_INSENSITIVE_ORDER))
+                .map(amenity -> new AmenitySummaryResponse(
+                        amenity.getId(),
+                        amenity.getName(),
+                        amenity.getIcon(),
+                        amenity.getStatus()))
+                .toList();
         return new RoomTypeResponse(
                 roomType.getId(),
                 roomType.getName(),
@@ -98,8 +118,25 @@ public class RoomTypeService {
                 roomType.getBedType(),
                 roomType.getStatus(),
                 roomType.getRooms().size(),
+                amenities,
                 roomType.getCreatedAt(),
                 roomType.getUpdatedAt());
+    }
+
+    private Set<Amenity> resolveAmenities(List<Long> amenityIds) {
+        if (amenityIds == null || amenityIds.isEmpty()) {
+            return new HashSet<>();
+        }
+        List<Long> uniqueIds = amenityIds.stream()
+                .filter(Objects::nonNull)
+                .distinct()
+                .toList();
+        List<Amenity> amenities = amenityRepository.findAllById(uniqueIds);
+        if (amenities.size() != uniqueIds.size()) {
+            throw new ResponseStatusException(HttpStatus.BAD_REQUEST,
+                    "Some amenities do not exist");
+        }
+        return new HashSet<>(amenities);
     }
 
     private String normalizeName(String value) {

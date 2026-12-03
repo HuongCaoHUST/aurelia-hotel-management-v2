@@ -16,7 +16,21 @@
     --aurelia-border-input: #DDD5CA;
     --aurelia-error: #B54747;
 }
+body,
+.aurelia-booking-section,
+.aurelia-booking-section input,
+.aurelia-booking-section select,
+.aurelia-booking-section textarea,
+.aurelia-booking-section button {
+    font-family: 'Be Vietnam Pro', -apple-system, BlinkMacSystemFont, sans-serif !important;
+}
 
+h1, h2, h3, h4,
+.aurelia-booking-heading h2,
+.aurelia-room-content h4,
+.aurelia-modal-body h3 {
+    font-family: 'Playfair Display', Georgia, serif !important;
+}
 .aurelia-booking-section [hidden] {
     display: none !important;
 }
@@ -1186,4 +1200,73 @@
     .aurelia-step-divider {
         display: none;
     }
+    /* =========================================
+   HEADER NAVIGATION CLEANUP
+========================================= */
+
+header.aurelia-header {
+    top: 0 !important;
+    margin-top: 0 !important;
+}
+
+header.aurelia-header .de-flex {
+    align-items: center;
+    min-height: 82px;
+}
+
+header.aurelia-header #logo img {
+    max-height: 46px;
+    width: auto;
+}
+
+header.aurelia-header #mainmenu {
+    display: flex;
+    align-items: center;
+    gap: 28px;
+    margin: 0;
+    padding: 0;
+}
+
+header.aurelia-header #mainmenu > li {
+    margin: 0;
+    padding: 0;
+}
+
+header.aurelia-header #mainmenu > li > a.menu-item {
+    padding: 10px 4px !important;
+    font-size: 14px !important;
+    font-weight: 500 !important;
+    letter-spacing: 0.3px;
+    text-transform: none !important;
+    transition: color 0.2s ease;
+}
+
+header.aurelia-header #mainmenu > li > a.menu-item:hover {
+    color: var(--aurelia-primary) !important;
+}
+
+header.aurelia-header .aurelia-nav-cta {
+    background: var(--aurelia-primary) !important;
+    border: 1px solid var(--aurelia-primary) !important;
+    color: var(--aurelia-white) !important;
+    padding: 10px 20px !important;
+    border-radius: 7px !important;
+    font-size: 13.5px !important;
+    font-weight: 600 !important;
+    letter-spacing: 0.3px !important;
+    text-transform: none !important;
+    line-height: 1.2 !important;
+    transition: background 0.2s ease, border-color 0.2s ease;
+}
+
+header.aurelia-header .aurelia-nav-cta:hover {
+    background: var(--aurelia-primary-dark) !important;
+    border-color: var(--aurelia-primary-dark) !important;
+}
+
+@media (max-width: 991px) {
+    header.aurelia-header #mainmenu {
+        display: block;
+    }
+}
 }

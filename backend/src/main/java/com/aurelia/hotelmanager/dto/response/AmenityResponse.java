@@ -12,6 +12,7 @@ public record AmenityResponse(
         AmenityStatus status,
         Long groupId,
         String groupName,
+        long roomTypeCount,
         LocalDateTime createdAt,
         LocalDateTime updatedAt) {
 }

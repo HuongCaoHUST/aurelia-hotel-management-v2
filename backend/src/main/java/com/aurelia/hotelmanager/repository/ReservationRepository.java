@@ -22,4 +22,8 @@ public interface ReservationRepository extends JpaRepository<Reservation, Long>,
     List<Reservation> findAllByCheckInDateBetween(LocalDate from, LocalDate to);
 
     boolean existsByReservationCode(String reservationCode);
+
+    boolean existsByGuestId(Long guestId);
+
+    long countByGuestId(Long guestId);
 }

@@ -1,24 +1,23 @@
 import { useEffect, useMemo, useState } from 'react';
-import { hasPermission, hasRole, staffPermissions } from '../../app/access.js';
+import { hasAnyPermission, hasPermission, hasRole, amenityPermissions, guestPermissions, paymentPermissions, reservationPermissions, settingsPermissions, staffPermissions } from '../../app/access.js';
 import { accessApi, staffApi } from '../../app/api.js';
-import sidebarLogo from '../../logo/main2.png';
+import brandLogo from '../../logo/main2.png';
 import { Amenities } from '../amenities/Amenities.jsx';
+import { Guests } from '../guests/Guests.jsx';
+import { Payments } from '../payments/Payments.jsx';
 import { Permissions } from '../permissions/Permissions.jsx';
+import { Reservations } from '../reservations/Reservations.jsx';
 import { Rooms } from '../rooms/Rooms.jsx';
 import { RoomTypes } from '../rooms/RoomTypes.jsx';
-
-const navItems = [
-  { id: 'dashboard', label: 'Overview', icon: 'grid', permission: staffPermissions.viewDashboard },
-  { id: 'accounts', label: 'Staff accounts', icon: 'users', permission: staffPermissions.manageStaffAccounts },
-  { id: 'rooms', label: 'Room management', icon: 'bed', permission: staffPermissions.manageRooms },
-  { id: 'amenities', label: 'Amenities', icon: 'sparkle', permission: staffPermissions.manageAmenities },
-];
+import { Settings } from '../settings/Settings.jsx';
+import { Icon } from './Icon.jsx';
+import { navItems, StaffSidebar } from './StaffSidebar.jsx';
 
 const stats = [
-  { label: "Today's arrivals", value: '18', detail: '6 still to check in', icon: 'calendar', tone: 'gold' },
-  { label: 'Occupancy rate', value: '78%', detail: '+8.2% from last week', icon: 'chart', tone: 'teal' },
-  { label: 'Rooms available', value: '24', detail: 'of 86 rooms', icon: 'bed', tone: 'blue' },
-  { label: 'Open tasks', value: '07', detail: 'Needs attention', icon: 'check', tone: 'rose' },
+  { label: "Today's arrivals", value: '18', detail: '6 still to check in', icon: 'calendar', tone: 'wine' },
+  { label: 'Occupancy rate', value: '78%', detail: '+8.2% from last week', icon: 'chart', tone: 'emerald' },
+  { label: 'Rooms available', value: '24', detail: 'of 86 rooms', icon: 'bed', tone: 'navy' },
+  { label: 'Open tasks', value: '07', detail: 'Needs attention', icon: 'check', tone: 'copper' },
 ];
 
 const arrivals = [
@@ -87,42 +86,41 @@ function normalizeRoleName(roleName) {
   return String(roleName || '').trim().replace(/[-\s]+/g, '_').toUpperCase();
 }
 
-function Icon({ name, size = 18 }) {
-  const paths = {
-    grid: <><rect x="3" y="3" width="6" height="6" rx="1" /><rect x="15" y="3" width="6" height="6" rx="1" /><rect x="3" y="15" width="6" height="6" rx="1" /><rect x="15" y="15" width="6" height="6" rx="1" /></>,
-    users: <><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2" /><circle cx="9" cy="7" r="4" /><path d="M22 21v-2a4 4 0 0 0-3-3.87M16 3.13a4 4 0 0 1 0 7.75" /></>,
-    calendar: <><rect x="3" y="4" width="18" height="18" rx="2" /><path d="M16 2v4M8 2v4M3 10h18" /></>,
-    chart: <><path d="M4 19V5M4 19h17" /><path d="m7 15 3-4 3 2 5-7" /></>,
-    bed: <><path d="M3 19v-8h18v8M3 15h18M7 11V8h5a3 3 0 0 1 3 3M3 19v2M21 19v2" /></>,
-    check: <><path d="m5 12 4 4L19 6" /><circle cx="12" cy="12" r="9" /></>,
-    bell: <><path d="M18 8a6 6 0 0 0-12 0c0 7-3 7-3 9h18c0-2-3-2-3-9M10 21h4" /></>,
-    alert: <><path d="M10.3 3.9 1.8 18a2 2 0 0 0 1.7 3h17a2 2 0 0 0 1.7-3L13.7 3.9a2 2 0 0 0-3.4 0ZM12 9v4M12 17h.01" /></>,
-    user: <><circle cx="12" cy="7" r="4" /><path d="M5.5 21a6.5 6.5 0 0 1 13 0" /></>,
-    search: <><circle cx="11" cy="11" r="7" /><path d="m20 20-4-4" /></>,
-    plus: <><path d="M12 5v14M5 12h14" /></>,
-    menu: <><path d="M4 6h16M4 12h16M4 18h16" /></>,
-    arrow: <><path d="M5 12h14M13 6l6 6-6 6" /></>,
-    logout: <><path d="M10 17l5-5-5-5M15 12H3M21 19V5a2 2 0 0 0-2-2h-6" /></>,
-    close: <><path d="m6 6 12 12M18 6 6 18" /></>,
-    trash: <><path d="M4 7h16M10 11v6M14 11v6M6 7l1 13h10l1-13M9 7V4h6v3" /></>,
-    sparkle: <><path d="m12 3 1.8 5.2L19 10l-5.2 1.8L12 17l-1.8-5.2L5 10l5.2-1.8L12 3Z" /><path d="m19 16 .7 2.3L22 19l-2.3.7L19 22l-.7-2.3L16 19l2.3-.7L19 16Z" /></>,
-    chevron: <path d="m7 10 5 5 5-5" />,
-  };
-  return <svg aria-hidden="true" width={size} height={size} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round">{paths[name]}</svg>;
-}
-
 export function StaffStage({ user, onLogout }) {
   const isAdmin = hasRole(user, 'ADMIN');
   const canViewDashboard = hasPermission(user, staffPermissions.viewDashboard);
   const canManageStaffAccounts = hasPermission(user, staffPermissions.manageStaffAccounts);
   const canDeleteStaffAccounts = isAdmin && hasPermission(user, staffPermissions.deleteStaffAccounts);
   const canManageAmenities = hasPermission(user, staffPermissions.manageAmenities);
+  const canViewAmenities = hasAnyPermission(user, amenityPermissions);
   const canManageRooms = hasPermission(user, staffPermissions.manageRooms);
-  const accessibleNavItems = navItems.filter((item) => hasPermission(user, item.permission));
+  const canViewReservations = hasAnyPermission(user, reservationPermissions);
+  const canManageReservations = hasPermission(user, staffPermissions.manageReservations);
+  const canViewGuests = hasAnyPermission(user, guestPermissions);
+  const canManageGuests = hasPermission(user, staffPermissions.manageGuests);
+  const canViewPayments = hasAnyPermission(user, paymentPermissions);
+  const canManagePayments = hasPermission(user, staffPermissions.managePayments);
+  const canViewSettings = hasAnyPermission(user, settingsPermissions);
+  const canManageSettings = hasPermission(user, staffPermissions.manageSettings);
+  const accessibleNavItems = navItems.filter((item) => (item.permissions
+    ? hasAnyPermission(user, item.permissions)
+    : hasPermission(user, item.permission)));
   const navigationKey = getStaffNavigationKey(user);
   const savedNavigation = readStaffNavigation(navigationKey);
-  const canRestoreTab = (tab) => ['dashboard', 'accounts', 'rooms', 'room-list', 'amenities'].includes(tab)
-    && (tab === 'dashboard' ? canViewDashboard : tab === 'accounts' ? canManageStaffAccounts : tab === 'amenities' ? canManageAmenities : canManageRooms);
+  const canRestoreTab = (tab) => {
+    switch (tab) {
+      case 'dashboard': return canViewDashboard;
+      case 'accounts': return canManageStaffAccounts;
+      case 'amenities': return canViewAmenities;
+      case 'rooms':
+      case 'room-list': return canManageRooms;
+      case 'reservations': return canViewReservations;
+      case 'guests': return canViewGuests;
+      case 'payments': return canViewPayments;
+      case 'settings': return canViewSettings;
+      default: return false;
+    }
+  };
   const [activeTab, setActiveTab] = useState(() => canRestoreTab(savedNavigation?.activeTab)
     ? savedNavigation.activeTab
     : canViewDashboard ? 'dashboard' : accessibleNavItems[0]?.id || 'accounts');
@@ -191,6 +189,12 @@ export function StaffStage({ user, onLogout }) {
   function showNotice(message, type = 'success') {
     setNotice({ message, type });
     window.setTimeout(() => setNotice(''), 3500);
+  }
+
+  function goToOverview() {
+    setActiveTab(canViewDashboard ? 'dashboard' : accessibleNavItems[0]?.id || 'dashboard');
+    setAccountSection('list');
+    setSidebarOpen(false);
   }
 
   async function handleCreateAccount(event) {
@@ -292,16 +296,26 @@ export function StaffStage({ user, onLogout }) {
 
   return (
     <div className="admin-shell">
-      <aside className={`admin-sidebar ${isSidebarOpen ? 'is-open' : ''}`}>
-        <div className="sidebar-brand"><img className="sidebar-logo" src={sidebarLogo} alt="Aurelia Hotel" /></div>
-        <div className="sidebar-section-label">Workspace</div>
-        <nav className="admin-nav" aria-label="Staff navigation">{accessibleNavItems.map((item) => <div className={`nav-group ${item.id === 'accounts' && activeTab === 'accounts' || item.id === 'rooms' && ['rooms', 'room-list'].includes(activeTab) ? 'is-expanded' : ''}`} key={item.id}><button className={activeTab === item.id || item.id === 'rooms' && ['rooms', 'room-list'].includes(activeTab) ? 'active' : ''} type="button" onClick={() => { setActiveTab(item.id); setAccountSection('list'); setSidebarOpen(false); }}><span className="nav-icon"><Icon name={item.icon} size={18} /></span><span>{item.label}</span>{['accounts', 'rooms'].includes(item.id) && <span className="nav-chevron"><Icon name="chevron" size={15} /></span>}</button>{item.id === 'accounts' && activeTab === 'accounts' && <ul className="sidebar-subnav" aria-label="Staff account sections"><li><button className={accountSection === 'list' ? 'active' : ''} type="button" onClick={() => { setAccountSection('list'); setSidebarOpen(false); }}>Staff list</button></li><li><button className={accountSection === 'permissions' ? 'active' : ''} type="button" onClick={() => { setAccountSection('permissions'); setSidebarOpen(false); }}>Permissions</button></li><li><button className={accountSection === 'audit' ? 'active' : ''} type="button" onClick={() => { setAccountSection('audit'); setSidebarOpen(false); }}>Access log</button></li></ul>}{item.id === 'rooms' && ['rooms', 'room-list'].includes(activeTab) && <ul className="sidebar-subnav" aria-label="Room management sections"><li><button className={activeTab === 'rooms' ? 'active' : ''} type="button" onClick={() => { setActiveTab('rooms'); setSidebarOpen(false); }}>Room type</button></li><li><button className={activeTab === 'room-list' ? 'active' : ''} type="button" onClick={() => { setActiveTab('room-list'); setSidebarOpen(false); }}>Rooms</button></li></ul>}</div>)}</nav>
-        <div className="sidebar-bottom"><div className="sidebar-help"><span>?</span><div><strong>Need help?</strong><small>Contact administrator</small></div></div></div>
-      </aside>
+      <StaffSidebar
+        items={accessibleNavItems}
+        activeTab={activeTab}
+        accountSection={accountSection}
+        isOpen={isSidebarOpen}
+        onClose={() => setSidebarOpen(false)}
+        onNavigate={(itemId) => { setActiveTab(itemId); setAccountSection('list'); setSidebarOpen(false); }}
+        onSelectSection={(section) => { setActiveTab('accounts'); setAccountSection(section); setSidebarOpen(false); }}
+        onHome={goToOverview}
+      />
 
       <main className="admin-main">
-        <header className="admin-topbar"><button className="mobile-menu" type="button" aria-label="Open navigation" onClick={() => setSidebarOpen((open) => !open)}><Icon name="menu" /></button><div className="mobile-brand brand brand-dark"><span className="brand-mark">A</span><span><strong>AURELIA</strong><small>HOTEL OPERATIONS</small></span></div><div className="breadcrumb"><span>Staff portal</span><b>/</b><strong>{activeTab === 'dashboard' ? 'Overview' : activeTab === 'amenities' ? 'Amenities' : activeTab === 'room-list' ? 'Rooms' : activeTab === 'rooms' ? 'Room type' : accountSection === 'permissions' ? 'Permissions' : accountSection === 'audit' ? 'Access log' : 'Staff accounts'}</strong></div><div className="topbar-actions"><button className="notification-button" type="button" aria-label="Notifications"><Icon name="bell" size={19} /><i>3</i></button><div className="topbar-profile"><span className="avatar avatar-gold">{fullName.slice(0, 2).toUpperCase()}</span><span><strong>{fullName}</strong><small>{role}</small></span><button className="chevron profile-menu-toggle" type="button" aria-label="Mở menu tài khoản" aria-haspopup="menu">⌄</button><div className="profile-menu" role="menu"><button type="button" onClick={onLogout}>Đăng xuất</button></div></div></div></header>
-      <div className="admin-content">{activeTab === 'dashboard' && canViewDashboard ? <Dashboard firstName={firstName} setActiveTab={setActiveTab} canManageStaffAccounts={canManageStaffAccounts} /> : activeTab === 'room-list' && canManageRooms ? <Rooms onNotice={showNotice} /> : activeTab === 'rooms' && canManageRooms ? <RoomTypes onNotice={showNotice} /> : activeTab === 'amenities' && canManageAmenities ? <Amenities onNotice={showNotice} /> : activeTab === 'accounts' && accountSection === 'permissions' && canManageStaffAccounts ? <Permissions onNotice={(message, type) => showNotice(message, type)} /> : canManageStaffAccounts && <Accounts staff={filteredStaff} total={staff.length} search={search} setSearch={setSearch} statusFilter={statusFilter} setStatusFilter={setStatusFilter} sortOrder={sortOrder} setSortOrder={setSortOrder} onCreate={() => setModal({ type: 'create' })} onView={(member) => setModal({ type: 'view', member })} onToggle={requestStatusChange} statusUpdatingId={statusUpdatingId} />}</div>
+        <header className="admin-topbar"><button className="mobile-menu" type="button" aria-label="Open navigation" onClick={() => setSidebarOpen((open) => !open)}><Icon name="menu" /></button><button className="mobile-brand" type="button" onClick={goToOverview} aria-label="Aurelia Hotel – Overview"><img className="mobile-brand-logo" src={brandLogo} alt="Aurelia Hotel" /></button><div className="breadcrumb"><span>Staff portal</span><b>/</b><strong>{activeTab === 'dashboard' ? 'Overview' : activeTab === 'reservations' ? 'Reservations' : activeTab === 'guests' ? 'Guests' : activeTab === 'payments' ? 'Payments' : activeTab === 'settings' ? 'Settings' : activeTab === 'amenities' ? 'Amenities' : activeTab === 'room-list' ? 'Rooms' : activeTab === 'rooms' ? 'Room type' : accountSection === 'permissions' ? 'Permissions' : accountSection === 'audit' ? 'Access log' : 'Staff accounts'}</strong></div><div className="topbar-actions"><button className="notification-button" type="button" aria-label="Notifications"><Icon name="bell" size={19} /><i>3</i></button><div className="topbar-profile"><span className="avatar avatar-gold">{fullName.slice(0, 2).toUpperCase()}</span><span><strong>{fullName}</strong><small>{role}</small></span><button className="chevron profile-menu-toggle" type="button" aria-label="Mở menu tài khoản" aria-haspopup="menu">⌄</button><div className="profile-menu" role="menu"><button type="button" onClick={onLogout}>Đăng xuất</button></div></div></div></header>
+      <div className="admin-content admin-content-wide">{activeTab === 'dashboard' && canViewDashboard ? <Dashboard firstName={firstName} setActiveTab={setActiveTab} canManageStaffAccounts={canManageStaffAccounts} /> : activeTab === 'reservations' && canViewReservations ? <Reservations onNotice={showNotice} canManage={canManageReservations} canViewPayments={canViewPayments} canManagePayments={canManagePayments} /> : activeTab === 'guests' && canViewGuests ? <Guests onNotice={showNotice} canManage={canManageGuests} /> : activeTab === 'payments' && canViewPayments ? <Payments onNotice={showNotice} canManage={canManagePayments} /> : activeTab === 'settings' && canViewSettings ? <Settings onNotice={showNotice} canManage={canManageSettings} /> : activeTab === 'room-list' && canManageRooms ? <Rooms onNotice={showNotice} /> : activeTab === 'rooms' && canManageRooms ? <RoomTypes onNotice={showNotice} /> : activeTab === 'amenities' && canViewAmenities ? <Amenities onNotice={showNotice} canManage={canManageAmenities} /> : activeTab === 'accounts' && accountSection === 'permissions' && canManageStaffAccounts ? <Permissions onNotice={(message, type) => showNotice(message, type)} /> : canManageStaffAccounts && <Accounts staff={filteredStaff} total={staff.length} search={search} setSearch={setSearch} statusFilter={statusFilter} setStatusFilter={setStatusFilter} sortOrder={sortOrder} setSortOrder={setSortOrder} onCreate={() => setModal({ type: 'create' })} onView={(member) => setModal({ type: 'view', member })} onToggle={requestStatusChange} statusUpdatingId={statusUpdatingId} />}</div>
+      <footer className="admin-footer">
+        <div className="admin-footer-inner">
+          <p className="admin-footer-brand"><strong>Aurelia Hotel</strong><span>© {new Date().getFullYear()} All rights reserved</span></p>
+          <p className="admin-footer-note">This website is created for the course <strong>Web and Mobile Applications Programming (ET4711)</strong>.<br /><em>Not for commercial purposes.</em></p>
+        </div>
+      </footer>
       </main>
       {modal && <AccountModal mode={modal.type} member={modal.member} onClose={() => setModal(null)} onSubmit={modal.type === 'create' ? handleCreateAccount : updateMember} onDelete={deleteMember} canDelete={canDeleteStaffAccounts} onAvatarUpdated={handleAvatarUpdated} onNotice={showNotice} />}
       {statusConfirmMember && <StatusConfirmModal member={statusConfirmMember} isSubmitting={statusUpdatingId === statusConfirmMember.id} onClose={() => statusUpdatingId || setStatusConfirmMember(null)} onConfirm={() => toggleStatus(statusConfirmMember)} />}
@@ -313,7 +327,7 @@ export function StaffStage({ user, onLogout }) {
 function Dashboard({ firstName, setActiveTab, canManageStaffAccounts }) {
   return <>
     <div className="page-heading dashboard-heading"><div><h1>Good morning, {firstName}</h1></div></div>
-    <section className="stat-grid">{stats.map((stat) => <article className="stat-card" key={stat.label}><div className={`stat-icon ${stat.tone}`}><Icon name={stat.icon} size={19} /></div><p>{stat.label}</p><strong>{stat.value}</strong><small className={stat.tone === 'rose' ? 'stat-change attention' : 'stat-change'}>{stat.detail}</small></article>)}</section>
+    <section className="stat-grid">{stats.map((stat) => <article className={`stat-card stat-card-${stat.tone}`} key={stat.label}><div className={`stat-icon ${stat.tone}`}><Icon name={stat.icon} size={19} /></div><p>{stat.label}</p><strong>{stat.value}</strong><small className={['rose', 'copper', 'wine'].includes(stat.tone) ? 'stat-change attention' : 'stat-change'}>{stat.detail}</small></article>)}</section>
     <div className="dashboard-grid"><section className="panel occupancy-panel"><PanelHeading eyebrow="Performance" title="Occupancy overview"><button className="select-button" type="button">This week <span>⌄</span></button></PanelHeading><div className="chart-wrap"><div className="chart-y-axis"><span>100%</span><span>75%</span><span>50%</span><span>25%</span><span>0%</span></div><div className="bar-chart">{[['Mon',62],['Tue',76],['Wed',68],['Thu',84],['Fri',91],['Sat',78],['Sun',64]].map(([day, value]) => <div className="bar-column" key={day}><div className="bar-value">{value}%</div><div className="bar-track"><div className="bar-fill" style={{ height: `${value}%` }} /></div><span>{day}</span></div>)}</div></div></section><section className="panel activity-panel"><PanelHeading eyebrow="Live updates" title="Recent activity"><button className="link-button" type="button">View all <Icon name="arrow" size={13} /></button></PanelHeading><div className="activity-list">{activities.map((activity) => <Activity key={activity.title} {...activity} />)}</div></section></div>
     <section className="panel arrivals-panel"><PanelHeading eyebrow="Front desk" title="Today’s arrivals"><button className="link-button" type="button">View reservations <Icon name="arrow" size={13} /></button></PanelHeading><div className="arrival-table"><div className="table-row table-head"><span>Guest</span><span>Room</span><span>Arrival</span><span>Status</span></div>{arrivals.map((arrival) => <div className="table-row" key={arrival.name}><span className="guest-cell"><span className={`avatar avatar-${arrival.color}`}>{arrival.initials}</span><span><strong>{arrival.name}</strong><small>{arrival.detail}</small></span></span><span>{arrival.room}</span><span>{arrival.time}</span><span className={`pill ${arrival.status.toLowerCase()}`}>{arrival.status}</span></div>)}</div></section>
   </>;

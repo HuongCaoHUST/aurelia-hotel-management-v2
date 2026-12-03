@@ -4,6 +4,8 @@ import com.aurelia.hotelmanager.dto.request.AmenityGroupRequest;
 import com.aurelia.hotelmanager.dto.request.AmenityRequest;
 import com.aurelia.hotelmanager.dto.response.AmenityGroupResponse;
 import com.aurelia.hotelmanager.dto.response.AmenityResponse;
+import com.aurelia.hotelmanager.mapper.AmenityGroupMapper;
+import com.aurelia.hotelmanager.mapper.AmenityMapper;
 import com.aurelia.hotelmanager.model.Amenity;
 import com.aurelia.hotelmanager.model.AmenityGroup;
 import com.aurelia.hotelmanager.model.AmenityStatus;
@@ -18,6 +20,8 @@ import org.springframework.web.server.ResponseStatusException;
 
 import java.util.Comparator;
 import java.util.List;
+import java.util.Map;
+import java.util.stream.Collectors;
 
 @Service
 @RequiredArgsConstructor
@@ -27,19 +31,25 @@ public class AmenityService {
     private final AmenityGroupRepository amenityGroupRepository;
     private final AmenityRepository amenityRepository;
     private final RoomTypeRepository roomTypeRepository;
+    private final AmenityGroupMapper amenityGroupMapper;
+    private final AmenityMapper amenityMapper;
 
     public List<AmenityGroupResponse> listGroups() {
         return amenityGroupRepository.findAll().stream()
                 .sorted(Comparator.comparing(AmenityGroup::getName, String.CASE_INSENSITIVE_ORDER))
-                .map(this::toGroupResponse)
+                .map(amenityGroupMapper::toResponse)
                 .toList();
     }
 
     public List<AmenityResponse> listAmenities() {
+        Map<Long, Long> usageCounts = roomTypeRepository.countRoomTypesByAmenityId().stream()
+                .collect(Collectors.toMap(
+                        row -> ((Number) row[0]).longValue(),
+                        row -> ((Number) row[1]).longValue()));
         return amenityRepository.findAll().stream()
                 .sorted(Comparator.comparing((Amenity amenity) -> amenity.getGroup().getName(), String.CASE_INSENSITIVE_ORDER)
                         .thenComparing(Amenity::getName, String.CASE_INSENSITIVE_ORDER))
-                .map(this::toResponse)
+                .map(amenity -> amenityMapper.toResponse(amenity, usageCounts.getOrDefault(amenity.getId(), 0L)))
                 .toList();
     }
 
@@ -54,7 +64,7 @@ public class AmenityService {
                 .description(normalizeOptional(request.getDescription()))
                 .active(request.getActive() == null || request.getActive())
                 .build();
-        return toGroupResponse(amenityGroupRepository.save(group));
+        return amenityGroupMapper.toResponse(amenityGroupRepository.save(group));
     }
 
     @Transactional
@@ -66,8 +76,15 @@ public class AmenityService {
         }
         group.setName(name);
         group.setDescription(normalizeOptional(request.getDescription()));
-        group.setActive(request.getActive() == null || request.getActive());
-        return toGroupResponse(amenityGroupRepository.save(group));
+        boolean nextActive = request.getActive() == null || request.getActive();
+        boolean wasActive = Boolean.TRUE.equals(group.getActive());
+        group.setActive(nextActive);
+        if (wasActive && !nextActive) {
+            List<Amenity> amenities = amenityRepository.findAllByGroupId(id);
+            amenities.forEach(amenity -> amenity.setStatus(AmenityStatus.INACTIVE));
+            amenityRepository.saveAll(amenities);
+        }
+        return amenityGroupMapper.toResponse(amenityGroupRepository.save(group));
     }
 
     @Transactional
@@ -91,10 +108,12 @@ public class AmenityService {
                 .name(name)
                 .icon(normalizeOptional(request.getIcon()))
                 .description(normalizeOptional(request.getDescription()))
-                .status(request.getStatus() == null ? AmenityStatus.ACTIVE : request.getStatus())
+                .status(resolveStatus(group, request.getStatus()))
                 .group(group)
                 .build();
-        return toResponse(amenityRepository.save(amenity));
+        return amenityMapper.toResponse(
+                amenityRepository.save(amenity),
+                roomTypeRepository.countByAmenities_Id(amenity.getId()));
     }
 
     @Transactional
@@ -108,9 +127,11 @@ public class AmenityService {
         amenity.setName(name);
         amenity.setIcon(normalizeOptional(request.getIcon()));
         amenity.setDescription(normalizeOptional(request.getDescription()));
-        amenity.setStatus(request.getStatus() == null ? AmenityStatus.ACTIVE : request.getStatus());
+        amenity.setStatus(resolveStatus(group, request.getStatus()));
         amenity.setGroup(group);
-        return toResponse(amenityRepository.save(amenity));
+        return amenityMapper.toResponse(
+                amenityRepository.save(amenity),
+                roomTypeRepository.countByAmenities_Id(amenity.getId()));
     }
 
     @Transactional
@@ -135,28 +156,11 @@ public class AmenityService {
                         "Không tìm thấy tiện ích"));
     }
 
-    private AmenityGroupResponse toGroupResponse(AmenityGroup group) {
-        return new AmenityGroupResponse(
-                group.getId(),
-                group.getName(),
-                group.getDescription(),
-                group.getActive(),
-                group.getAmenities().size(),
-                group.getCreatedAt(),
-                group.getUpdatedAt());
-    }
-
-    private AmenityResponse toResponse(Amenity amenity) {
-        return new AmenityResponse(
-                amenity.getId(),
-                amenity.getName(),
-                amenity.getIcon(),
-                amenity.getDescription(),
-                amenity.getStatus(),
-                amenity.getGroup().getId(),
-                amenity.getGroup().getName(),
-                amenity.getCreatedAt(),
-                amenity.getUpdatedAt());
+    private AmenityStatus resolveStatus(AmenityGroup group, AmenityStatus requested) {
+        if (!Boolean.TRUE.equals(group.getActive())) {
+            return AmenityStatus.INACTIVE;
+        }
+        return requested == null ? AmenityStatus.ACTIVE : requested;
     }
 
     private String normalizeRequired(String value, String message) {

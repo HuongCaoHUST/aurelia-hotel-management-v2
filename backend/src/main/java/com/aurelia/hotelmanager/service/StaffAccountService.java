@@ -3,6 +3,7 @@ package com.aurelia.hotelmanager.service;
 import com.aurelia.hotelmanager.dto.request.StaffAccountRequest;
 import com.aurelia.hotelmanager.dto.request.StaffAccountUpdateRequest;
 import com.aurelia.hotelmanager.dto.response.StaffAccountResponse;
+import com.aurelia.hotelmanager.mapper.StaffAccountMapper;
 import com.aurelia.hotelmanager.model.AccountStatus;
 import com.aurelia.hotelmanager.model.Role;
 import com.aurelia.hotelmanager.model.User;
@@ -29,11 +30,12 @@ public class StaffAccountService {
     private final RoleRepository roleRepository;
     private final PasswordEncoder passwordEncoder;
     private final AvatarStorageService avatarStorageService;
+    private final StaffAccountMapper staffAccountMapper;
 
     public List<StaffAccountResponse> list() {
         return userRepository.findAllByOrderByCreatedAtDesc().stream()
                 .filter(this::isManagedStaff)
-                .map(this::toResponse)
+                .map(staffAccountMapper::toResponse)
                 .toList();
     }
 
@@ -66,7 +68,7 @@ public class StaffAccountService {
                 throw exception;
             }
         }
-        return toResponse(saved);
+        return staffAccountMapper.toResponse(saved);
     }
 
     public StaffAccountResponse update(Long id, StaffAccountUpdateRequest request) {
@@ -85,7 +87,7 @@ public class StaffAccountService {
         user.setRoles(new java.util.HashSet<>(Set.of(role)));
         user.setStatus(resolveStatus(request));
 
-        return toResponse(userRepository.save(user));
+        return staffAccountMapper.toResponse(userRepository.save(user));
     }
 
     public void delete(Long id) {
@@ -98,27 +100,6 @@ public class StaffAccountService {
         }
         avatarStorageService.delete(user);
         userRepository.delete(user);
-    }
-
-    private StaffAccountResponse toResponse(User user) {
-        List<StaffAccountResponse.RoleSummaryResponse> roles = user.getRoles().stream()
-                .map(role -> new StaffAccountResponse.RoleSummaryResponse(role.getId(), role.getName()))
-                .toList();
-        return new StaffAccountResponse(
-                user.getId(),
-                user.getFirstName() + " " + user.getLastName(),
-                user.getFirstName(),
-                user.getLastName(),
-                user.getEmail(),
-                user.getDepartment(),
-                user.getStatus(),
-                user.getStatus() == AccountStatus.ACTIVE,
-                user.getCreatedAt(),
-                user.getUpdatedAt(),
-                roles,
-                user.getAvatarObjectKey() == null
-                        ? null
-                        : "/auth/staff/" + user.getId() + "/avatar");
     }
 
     private boolean isManagedStaff(User user) {
