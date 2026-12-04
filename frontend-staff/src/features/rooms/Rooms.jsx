@@ -423,7 +423,7 @@ function RoomModal({ roomTypes, saving, onClose, onSubmit }) {
               </span>
               <span className="room-image-upload-copy">
                 <strong>{previews.length ? `${previews.length} image${previews.length === 1 ? '' : 's'} selected` : 'Choose room images'}</strong>
-                <small>{previews.length ? 'Click to replace the current selection' : 'JPEG, PNG, GIF or WebP · up to 10 images'}</small>
+                <small>{previews.length ? 'Click to replace the current selection' : 'JPEG, PNG, GIF or WebP · max 100 MB per request'}</small>
               </span>
               <span className="room-image-upload-button">{previews.length ? 'Change' : 'Browse'}</span>
             </label>
