@@ -1,0 +1,56 @@
+name: Docker Build
+
+on:
+  push:
+    branches:
+      - master
+      - main
+  pull_request:
+    branches:
+      - master
+      - main
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  docker-build:
+    name: Build Docker images
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+
+    env:
+      MYSQL_DATABASE: hotel_manager
+      MYSQL_USER: hotel_user
+      MYSQL_PASSWORD: hotel_password
+      MYSQL_ROOT_PASSWORD: root_password
+      MYSQL_PORT: 3307
+      JWT_SECRET: ci-only-secret-key-change-me
+      JWT_EXPIRATION_MS: 86400000
+      ADMIN_EMAIL: admin@aurelia.com
+      ADMIN_PASSWORD: admin123
+      ADMIN_FIRST_NAME: System
+      ADMIN_LAST_NAME: Administrator
+      MINIO_ROOT_USER: minioadmin
+      MINIO_ROOT_PASSWORD: minioadmin
+      MINIO_API_PORT: 9000
+      MINIO_CONSOLE_PORT: 9001
+      MINIO_BUCKET: aurelia
+
+    steps:
+      - name: Checkout source
+        uses: actions/checkout@v4
+
+      - name: Validate Docker Compose config
+        run: docker compose config --quiet
+
+      - name: Build Docker images
+        run: docker compose build
+
+      - name: List built images
+        run: docker compose images
