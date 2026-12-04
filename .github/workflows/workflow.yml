@@ -1,11 +1,7 @@
-name: Docker Build
+name: Docker Publish
 
 on:
   push:
-    branches:
-      - master
-      - main
-  pull_request:
     branches:
       - master
       - main
@@ -19,38 +15,48 @@ concurrency:
   cancel-in-progress: true
 
 jobs:
-  docker-build:
-    name: Build Docker images
+  publish:
+    name: Build & push images to Docker Hub
     runs-on: ubuntu-latest
-    timeout-minutes: 30
-
-    env:
-      MYSQL_DATABASE: hotel_manager
-      MYSQL_USER: hotel_user
-      MYSQL_PASSWORD: hotel_password
-      MYSQL_ROOT_PASSWORD: root_password
-      MYSQL_PORT: 3307
-      JWT_SECRET: ci-only-secret-key-change-me
-      JWT_EXPIRATION_MS: 86400000
-      ADMIN_EMAIL: admin@aurelia.com
-      ADMIN_PASSWORD: admin123
-      ADMIN_FIRST_NAME: System
-      ADMIN_LAST_NAME: Administrator
-      MINIO_ROOT_USER: minioadmin
-      MINIO_ROOT_PASSWORD: minioadmin
-      MINIO_API_PORT: 9000
-      MINIO_CONSOLE_PORT: 9001
-      MINIO_BUCKET: aurelia
+    timeout-minutes: 40
 
     steps:
       - name: Checkout source
         uses: actions/checkout@v4
 
-      - name: Validate Docker Compose config
-        run: docker compose config --quiet
+      - name: Set up Docker Buildx
+        uses: docker/setup-buildx-action@v3
 
-      - name: Build Docker images
-        run: docker compose build
+      - name: Login Docker Hub
+        uses: docker/login-action@v3
+        with:
+          username: ${{ secrets.DOCKER_USERNAME }}
+          password: ${{ secrets.DOCKER_PASSWORD }}
 
-      - name: List built images
-        run: docker compose images
+      - name: Build & Push backend
+        uses: docker/build-push-action@v5
+        with:
+          context: ./backend
+          push: true
+          tags: ${{ secrets.DOCKER_USERNAME }}/aurelia-backend:latest
+
+      - name: Build & Push staff UI
+        uses: docker/build-push-action@v5
+        with:
+          context: .
+          file: ./frontend-staff/Dockerfile
+          push: true
+          build-args: |
+            VITE_API_BASE_URL=/api
+            VITE_BASE_PATH=/staff/
+          tags: ${{ secrets.DOCKER_USERNAME }}/aurelia-staff:latest
+
+      - name: Build & Push customer UI
+        uses: docker/build-push-action@v5
+        with:
+          context: ./frontend-customer
+          push: true
+          build-args: |
+            VITE_API_BASE_URL=/api
+            VITE_BASE_PATH=/
+          tags: ${{ secrets.DOCKER_USERNAME }}/aurelia-customer:latest
