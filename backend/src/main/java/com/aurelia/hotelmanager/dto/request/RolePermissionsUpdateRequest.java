@@ -5,7 +5,7 @@ import jakarta.validation.constraints.NotNull;
 import java.util.List;
 
 public record RolePermissionsUpdateRequest(
-        @NotNull(message = "Danh sách permission không được để trống")
+        @NotNull(message = "Permission list cannot be empty")
         List<Long> permissionIds
 ) {
 }

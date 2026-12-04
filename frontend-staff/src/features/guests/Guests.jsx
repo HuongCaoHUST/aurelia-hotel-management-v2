@@ -1,5 +1,6 @@
-import { useEffect, useMemo, useState } from 'react';
+import { useEffect, useState } from 'react';
 import { guestApi } from '../../app/api.js';
+import { Pagination } from '../../components/Pagination.jsx';
 import { Icon } from '../stage/Icon.jsx';
 import { DeleteConfirmModal } from '../rooms/DeleteConfirmModal.jsx';
 
@@ -22,6 +23,8 @@ function initials(guest) {
 
 export function Guests({ onNotice, canManage = false }) {
   const [guests, setGuests] = useState([]);
+  const [page, setPage] = useState(0);
+  const [pageInfo, setPageInfo] = useState({ page: 0, totalPages: 0, totalElements: 0 });
   const [loading, setLoading] = useState(true);
   const [search, setSearch] = useState('');
   const [form, setForm] = useState(null);
@@ -29,10 +32,12 @@ export function Guests({ onNotice, canManage = false }) {
   const [deleteTarget, setDeleteTarget] = useState(null);
   const [deleting, setDeleting] = useState(false);
 
-  async function loadGuests() {
+  async function loadGuests(nextPage = page, nextSearch = search) {
     setLoading(true);
     try {
-      setGuests(await guestApi.list());
+      const data = await guestApi.page({ q: nextSearch.trim(), page: nextPage, size: 20 });
+      setGuests(data?.items || []);
+      setPageInfo(data || { page: nextPage, totalPages: 0, totalElements: 0 });
     } catch (error) {
       onNotice?.(error.message || 'Could not load guests.', 'error');
     } finally {
@@ -41,8 +46,9 @@ export function Guests({ onNotice, canManage = false }) {
   }
 
   useEffect(() => {
-    loadGuests();
-  }, []);
+    const timer = window.setTimeout(() => loadGuests(page, search), 250);
+    return () => window.clearTimeout(timer);
+  }, [page, search]);
 
   useEffect(() => {
     if (!form && !deleteTarget) return undefined;
@@ -54,18 +60,6 @@ export function Guests({ onNotice, canManage = false }) {
     window.addEventListener('keydown', handleKeyDown);
     return () => window.removeEventListener('keydown', handleKeyDown);
   }, [form, deleteTarget, saving, deleting]);
-
-  const filteredGuests = useMemo(() => {
-    const query = search.trim().toLowerCase();
-    if (!query) return guests;
-    return guests.filter((guest) => [
-      guest.fullName,
-      guest.email,
-      guest.phone,
-      guest.identityNumber,
-      guest.nationality,
-    ].some((value) => value && String(value).toLowerCase().includes(query)));
-  }, [guests, search]);
 
   async function saveGuest(event) {
     event.preventDefault();
@@ -82,13 +76,16 @@ export function Guests({ onNotice, canManage = false }) {
         address: form.address,
         notes: form.notes,
       };
-      const saved = form.id
-        ? await guestApi.update(form.id, payload)
-        : await guestApi.create(payload);
-      setGuests((current) => (form.id
-        ? current.map((guest) => guest.id === saved.id ? saved : guest)
-        : [saved, ...current]));
+      await (form.id
+        ? guestApi.update(form.id, payload)
+        : guestApi.create(payload));
       setForm(null);
+      if (form.id) {
+        await loadGuests(page, search);
+      } else {
+        setPage(0);
+        await loadGuests(0, search);
+      }
       onNotice?.(form.id ? 'Guest updated.' : 'Guest created.');
     } catch (error) {
       onNotice?.(error.message || 'Could not save guest.', 'error');
@@ -101,8 +98,10 @@ export function Guests({ onNotice, canManage = false }) {
     setDeleting(true);
     try {
       await guestApi.delete(deleteTarget.id);
-      setGuests((current) => current.filter((guest) => guest.id !== deleteTarget.id));
+      const nextPage = guests.length === 1 && page > 0 ? page - 1 : page;
       setDeleteTarget(null);
+      if (nextPage !== page) setPage(nextPage);
+      await loadGuests(nextPage, search);
       onNotice?.(`${deleteTarget.fullName} deleted.`);
     } catch (error) {
       onNotice?.(error.message || 'Could not delete guest.', 'error');
@@ -142,16 +141,16 @@ export function Guests({ onNotice, canManage = false }) {
       <div className="accounts-toolbar">
         <label className="search-box">
           <Icon name="search" size={16} />
-          <input value={search} onChange={(event) => setSearch(event.target.value)} placeholder="Search by name, email, phone or ID" aria-label="Search guests" />
+          <input value={search} onChange={(event) => { setSearch(event.target.value); setPage(0); }} placeholder="Search by name, email, phone or ID" aria-label="Search guests" />
         </label>
         <div className="toolbar-actions">
-          <span className="data-count">{filteredGuests.length} of {guests.length} guests</span>
+          <span className="data-count">{pageInfo.totalElements || 0} guests</span>
         </div>
       </div>
 
-      {loading ? <p className="data-state">Loading guests…</p> : filteredGuests.length ? <div className="account-table data-table">
+      {loading ? <p className="data-state">Loading guests…</p> : guests.length ? <div className="account-table data-table">
         <div className="data-row data-head guest-row"><span>Guest</span><span>Contact</span><span>Identity</span><span>Stays</span><span /></div>
-        {filteredGuests.map((guest) => <div className="data-row guest-row" key={guest.id}>
+        {guests.map((guest) => <div className="data-row guest-row" key={guest.id}>
           <span className="guest-cell">
             <span className="avatar avatar-gold">{initials(guest)}</span>
             <span><strong>{guest.fullName}</strong><small>{guest.email || 'No email'}</small></span>
@@ -165,6 +164,7 @@ export function Guests({ onNotice, canManage = false }) {
           </span>
         </div>)}
       </div> : <div className="empty-state"><span><Icon name="users" size={20} /></span><h3>No guests found</h3><p>{search ? 'Try a different search.' : 'Create the first guest profile to start taking reservations.'}</p></div>}
+      <Pagination page={pageInfo.page || 0} totalPages={pageInfo.totalPages || 0} totalElements={pageInfo.totalElements || 0} onPageChange={setPage} itemLabel="guests" />
     </section>
 
     {form && <GuestModal form={form} saving={saving} onChange={setForm} onClose={() => !saving && setForm(null)} onSubmit={saveGuest} />}

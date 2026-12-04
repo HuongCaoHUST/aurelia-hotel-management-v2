@@ -1,6 +1,7 @@
-import { useEffect, useMemo, useState } from 'react';
+import { useEffect, useState } from 'react';
 import { hasAnyPermission, hasPermission, hasRole, amenityPermissions, guestPermissions, housekeepingPermissions, paymentPermissions, reservationPermissions, settingsPermissions, staffPermissions } from '../../app/access.js';
-import { accessApi, reservationApi, staffApi } from '../../app/api.js';
+import { accessApi, dashboardApi, staffApi } from '../../app/api.js';
+import { Pagination } from '../../components/Pagination.jsx';
 import brandLogo from '../../logo/main2.png';
 import { Amenities } from '../amenities/Amenities.jsx';
 import { AuditLog } from '../audit/AuditLog.jsx';
@@ -16,13 +17,6 @@ import { Settings } from '../settings/Settings.jsx';
 import { Icon } from './Icon.jsx';
 import { navItems, StaffSidebar } from './StaffSidebar.jsx';
 
-const stats = [
-  { label: "Today's arrivals", value: '18', detail: '6 still to check in', icon: 'calendar', tone: 'wine' },
-  { label: 'Occupancy rate', value: '78%', detail: '+8.2% from last week', icon: 'chart', tone: 'emerald' },
-  { label: 'Rooms available', value: '24', detail: 'of 86 rooms', icon: 'bed', tone: 'navy' },
-  { label: 'Open tasks', value: '07', detail: 'Needs attention', icon: 'check', tone: 'copper' },
-];
-
 const arrivalStatusLabels = {
   PENDING: 'Pending',
   CONFIRMED: 'Confirmed',
@@ -31,45 +25,6 @@ const arrivalStatusLabels = {
   CANCELLED: 'Cancelled',
   NO_SHOW: 'No show',
 };
-
-function toDateValue(date) {
-  const year = date.getFullYear();
-  const month = String(date.getMonth() + 1).padStart(2, '0');
-  const day = String(date.getDate()).padStart(2, '0');
-  return `${year}-${month}-${day}`;
-}
-
-function nightsBetweenArrival(checkIn, checkOut) {
-  if (!checkIn || !checkOut) return 0;
-  const start = new Date(`${checkIn}T00:00:00`);
-  const end = new Date(`${checkOut}T00:00:00`);
-  return Math.max(0, Math.round((end - start) / 86400000));
-}
-
-function arrivalRoomLabel(reservation) {
-  const rooms = reservation.rooms || [];
-  const roomNumbers = rooms.map((room) => room.roomNumber).filter(Boolean);
-  if (roomNumbers.length) return roomNumbers.join(', ');
-  const roomTypes = rooms.map((room) => room.roomTypeName).filter(Boolean);
-  return roomTypes.length ? roomTypes.join(', ') : 'Unassigned';
-}
-
-function initialsOf(name) {
-  return String(name || '')
-    .split(/\s+/)
-    .filter(Boolean)
-    .map((part) => part[0])
-    .join('')
-    .slice(0, 2)
-    .toUpperCase() || 'G';
-}
-
-const activities = [
-  { icon: 'check', title: 'Reservation confirmed', detail: 'Room 304 · James Wilson', time: '10 min ago', tone: 'teal' },
-  { icon: 'bell', title: 'Housekeeping request', detail: 'Room 218 · In progress', time: '28 min ago', tone: 'gold' },
-  { icon: 'alert', title: 'Maintenance reported', detail: 'Room 107 · Air conditioning', time: '1 hr ago', tone: 'rose' },
-  { icon: 'user', title: 'New staff account', detail: 'Lê Hoàng Nam · Active', time: '2 hrs ago', tone: 'blue' },
-];
 
 function getStaffNavigationKey(user) {
   const identity = user?.id || user?.email || 'default';
@@ -185,6 +140,8 @@ export function StaffStage({ user, onLogout }) {
     return canViewAuditLog ? 'audit' : 'list';
   });
   const [staff, setStaff] = useState([]);
+  const [staffPage, setStaffPage] = useState(0);
+  const [staffPageInfo, setStaffPageInfo] = useState({ page: 0, totalPages: 0, totalElements: 0 });
   const [search, setSearch] = useState('');
   const [statusFilter, setStatusFilter] = useState('All status');
   const [sortOrder, setSortOrder] = useState('newest');
@@ -211,11 +168,10 @@ export function StaffStage({ user, onLogout }) {
   }, [activeTab, accountSection]);
 
   useEffect(() => {
-    if (!canManageStaffAccounts) return;
-    staffApi.list()
-      .then((members) => setStaff(members.map(toStaffMember)))
-      .catch((error) => showNotice(error.message || 'Unable to load staff accounts.', 'error'));
-  }, [canManageStaffAccounts]);
+    if (!canManageStaffAccounts) return undefined;
+    const timer = window.setTimeout(() => loadStaff(staffPage), 250);
+    return () => window.clearTimeout(timer);
+  }, [canManageStaffAccounts, staffPage, search, statusFilter, sortOrder]);
 
   useEffect(() => {
     if (!modal && !statusConfirmMember) return undefined;
@@ -228,19 +184,21 @@ export function StaffStage({ user, onLogout }) {
     return () => window.removeEventListener('keydown', handleKeyDown);
   }, [modal, statusConfirmMember]);
 
-  const filteredStaff = useMemo(() => {
-    const query = search.toLowerCase();
-    return staff.filter((member) => {
-      const matchesSearch = !query || [member.name, member.email, member.role, member.department]
-        .some((field) => field.toLowerCase().includes(query));
-      return matchesSearch && (statusFilter === 'All status' || member.status === statusFilter);
-    }).sort((first, second) => {
-      if (sortOrder === 'name') return first.name.localeCompare(second.name);
-      return sortOrder === 'oldest'
-        ? first.createdAt - second.createdAt
-        : second.createdAt - first.createdAt;
-    });
-  }, [search, staff, statusFilter, sortOrder]);
+  async function loadStaff(nextPage = staffPage) {
+    try {
+      const data = await staffApi.page({
+        q: search,
+        status: statusFilter === 'All status' ? undefined : statusFilter.toUpperCase(),
+        sort: sortOrder,
+        page: nextPage,
+        size: 20,
+      });
+      setStaff((data?.items || []).map(toStaffMember));
+      setStaffPageInfo(data || { page: nextPage, totalPages: 0, totalElements: 0 });
+    } catch (error) {
+      showNotice(error.message || 'Unable to load staff accounts.', 'error');
+    }
+  }
 
   function showNotice(message, type = 'success') {
     setNotice({ message, type });
@@ -266,9 +224,10 @@ export function StaffStage({ user, onLogout }) {
     const avatar = form.get('avatar');
     if (avatar?.size) payload.set('avatar', avatar);
     try {
-      const createdUser = await staffApi.create(payload);
-      setStaff((current) => [toStaffMember(createdUser), ...current]);
+      await staffApi.create(payload);
       setModal(null);
+      setStaffPage(0);
+      await loadStaff(0);
       showNotice('Staff account created.');
     } catch (error) {
       showNotice(error.message || 'Unable to create staff account.', 'error');
@@ -292,6 +251,7 @@ export function StaffStage({ user, onLogout }) {
       const updatedMember = toStaffMember(updatedUser);
       setStaff((current) => current.map((item) => item.id === member.id ? updatedMember : item));
       setModal((current) => current?.member?.id === member.id ? { ...current, type: 'view', member: updatedMember } : current);
+      await loadStaff(staffPage);
       showNotice('Staff account updated.');
       return true;
     } catch (error) {
@@ -310,8 +270,10 @@ export function StaffStage({ user, onLogout }) {
   async function deleteMember(member) {
     try {
       await staffApi.delete(member.id);
-      setStaff((current) => current.filter((item) => item.id !== member.id));
+      const nextPage = staff.length === 1 && staffPage > 0 ? staffPage - 1 : staffPage;
       setModal((current) => current?.member?.id === member.id ? null : current);
+      if (nextPage !== staffPage) setStaffPage(nextPage);
+      await loadStaff(nextPage);
       showNotice(`${member.name} has been deleted.`);
       return true;
     } catch (error) {
@@ -334,6 +296,7 @@ export function StaffStage({ user, onLogout }) {
       });
       setStaff((current) => current.map((item) => item.id === member.id ? toStaffMember(updatedUser) : item));
       setStatusConfirmMember(null);
+      await loadStaff(staffPage);
       showNotice(`${member.name} is now ${nextStatus.toLowerCase()}.`);
     } catch (error) {
       showNotice(error.message || 'Unable to update staff status.', 'error');
@@ -364,8 +327,8 @@ export function StaffStage({ user, onLogout }) {
       />
 
       <main className="admin-main">
-        <header className="admin-topbar"><button className="mobile-menu" type="button" aria-label="Open navigation" onClick={() => setSidebarOpen((open) => !open)}><Icon name="menu" /></button><button className="mobile-brand" type="button" onClick={goToOverview} aria-label="Aurelia Hotel – Overview"><img className="mobile-brand-logo" src={brandLogo} alt="Aurelia Hotel" /></button><div className="breadcrumb"><span>Staff portal</span><b>/</b><strong>{activeTab === 'dashboard' ? 'Overview' : activeTab === 'reservations' ? 'Reservations' : activeTab === 'guests' ? 'Guests' : activeTab === 'payments' ? 'Payments' : activeTab === 'settings' ? 'Settings' : activeTab === 'housekeeping' ? 'Housekeeping' : activeTab === 'amenities' ? 'Amenities' : activeTab === 'room-list' ? 'Rooms' : activeTab === 'rooms' ? 'Room type' : accountSection === 'permissions' ? 'Permissions' : accountSection === 'audit' ? 'Access log' : 'Staff accounts'}</strong></div><div className="topbar-actions"><NotificationBell onNavigate={(tab) => { if (!canRestoreTab(tab)) return; setActiveTab(tab); setAccountSection('list'); setSidebarOpen(false); }} /><div className="topbar-profile"><span className="avatar avatar-gold">{fullName.slice(0, 2).toUpperCase()}</span><span><strong>{fullName}</strong><small>{role}</small></span><button className="chevron profile-menu-toggle" type="button" aria-label="Mở menu tài khoản" aria-haspopup="menu">⌄</button><div className="profile-menu" role="menu"><button type="button" onClick={onLogout}>Đăng xuất</button></div></div></div></header>
-      <div className="admin-content admin-content-wide">{activeTab === 'dashboard' && canViewDashboard ? <Dashboard firstName={firstName} setActiveTab={setActiveTab} canViewReservations={canViewReservations} /> : activeTab === 'reservations' && canViewReservations ? <Reservations onNotice={showNotice} canManage={canManageReservations} canViewPayments={canViewPayments} canManagePayments={canManagePayments} /> : activeTab === 'guests' && canViewGuests ? <Guests onNotice={showNotice} canManage={canManageGuests} /> : activeTab === 'payments' && canViewPayments ? <Payments onNotice={showNotice} canManage={canManagePayments} /> : activeTab === 'settings' && canViewSettings ? <Settings onNotice={showNotice} canManage={canManageSettings} /> : activeTab === 'room-list' && canManageRooms ? <Rooms onNotice={showNotice} /> : activeTab === 'rooms' && canManageRooms ? <RoomTypes onNotice={showNotice} /> : activeTab === 'housekeeping' && canViewHousekeeping ? <Housekeeping onNotice={showNotice} canManage={canManageHousekeeping} /> : activeTab === 'amenities' && canViewAmenities ? <Amenities onNotice={showNotice} canManage={canManageAmenities} /> : activeTab === 'accounts' && accountSection === 'audit' && canViewAuditLog ? <AuditLog /> : activeTab === 'accounts' && accountSection === 'permissions' && canManageStaffAccounts ? <Permissions onNotice={(message, type) => showNotice(message, type)} /> : canManageStaffAccounts && <Accounts staff={filteredStaff} total={staff.length} search={search} setSearch={setSearch} statusFilter={statusFilter} setStatusFilter={setStatusFilter} sortOrder={sortOrder} setSortOrder={setSortOrder} onCreate={() => setModal({ type: 'create' })} onView={(member) => setModal({ type: 'view', member })} onToggle={requestStatusChange} statusUpdatingId={statusUpdatingId} />}</div>
+        <header className="admin-topbar"><button className="mobile-menu" type="button" aria-label="Open navigation" onClick={() => setSidebarOpen((open) => !open)}><Icon name="menu" /></button><button className="mobile-brand" type="button" onClick={goToOverview} aria-label="Aurelia Hotel – Overview"><img className="mobile-brand-logo" src={brandLogo} alt="Aurelia Hotel" /></button><div className="breadcrumb"><span>Staff portal</span><b>/</b><strong>{activeTab === 'dashboard' ? 'Overview' : activeTab === 'reservations' ? 'Reservations' : activeTab === 'guests' ? 'Guests' : activeTab === 'payments' ? 'Payments' : activeTab === 'settings' ? 'Settings' : activeTab === 'housekeeping' ? 'Housekeeping' : activeTab === 'amenities' ? 'Amenities' : activeTab === 'room-list' ? 'Rooms' : activeTab === 'rooms' ? 'Room type' : accountSection === 'permissions' ? 'Permissions' : accountSection === 'audit' ? 'Access log' : 'Staff accounts'}</strong></div><div className="topbar-actions"><NotificationBell onNavigate={(tab) => { if (!canRestoreTab(tab)) return; setActiveTab(tab); setAccountSection('list'); setSidebarOpen(false); }} /><div className="topbar-profile"><span className="avatar avatar-gold">{fullName.slice(0, 2).toUpperCase()}</span><span><strong>{fullName}</strong><small>{role}</small></span><button className="chevron profile-menu-toggle" type="button" aria-label="Open account menu" aria-haspopup="menu">⌄</button><div className="profile-menu" role="menu"><button type="button" onClick={onLogout}>Sign out</button></div></div></div></header>
+      <div className="admin-content admin-content-wide">{activeTab === 'dashboard' && canViewDashboard ? <Dashboard firstName={firstName} setActiveTab={setActiveTab} canViewReservations={canViewReservations} /> : activeTab === 'reservations' && canViewReservations ? <Reservations onNotice={showNotice} canManage={canManageReservations} canViewPayments={canViewPayments} canManagePayments={canManagePayments} /> : activeTab === 'guests' && canViewGuests ? <Guests onNotice={showNotice} canManage={canManageGuests} /> : activeTab === 'payments' && canViewPayments ? <Payments onNotice={showNotice} canManage={canManagePayments} /> : activeTab === 'settings' && canViewSettings ? <Settings onNotice={showNotice} canManage={canManageSettings} /> : activeTab === 'room-list' && canManageRooms ? <Rooms onNotice={showNotice} /> : activeTab === 'rooms' && canManageRooms ? <RoomTypes onNotice={showNotice} /> : activeTab === 'housekeeping' && canViewHousekeeping ? <Housekeeping onNotice={showNotice} canManage={canManageHousekeeping} /> : activeTab === 'amenities' && canViewAmenities ? <Amenities onNotice={showNotice} canManage={canManageAmenities} /> : activeTab === 'accounts' && accountSection === 'audit' && canViewAuditLog ? <AuditLog /> : activeTab === 'accounts' && accountSection === 'permissions' && canManageStaffAccounts ? <Permissions onNotice={(message, type) => showNotice(message, type)} /> : canManageStaffAccounts && <Accounts staff={staff} total={staffPageInfo.totalElements || 0} pageInfo={staffPageInfo} onPageChange={setStaffPage} search={search} setSearch={setSearch} statusFilter={statusFilter} setStatusFilter={setStatusFilter} sortOrder={sortOrder} setSortOrder={setSortOrder} onCreate={() => setModal({ type: 'create' })} onView={(member) => setModal({ type: 'view', member })} onToggle={requestStatusChange} statusUpdatingId={statusUpdatingId} />}</div>
       <footer className="admin-footer">
         <div className="admin-footer-inner">
           <p className="admin-footer-brand"><strong>Aurelia Hotel</strong><span>© {new Date().getFullYear()} All rights reserved</span></p>
@@ -380,53 +343,119 @@ export function StaffStage({ user, onLogout }) {
   );
 }
 
+function formatDashboardCurrency(value) {
+  return new Intl.NumberFormat('vi-VN', {
+    style: 'currency',
+    currency: 'VND',
+    maximumFractionDigits: 0,
+  }).format(value || 0);
+}
+
+function formatActivityTime(value) {
+  if (!value) return '';
+  const date = new Date(value);
+  if (Number.isNaN(date.getTime())) return '';
+  return date.toLocaleString('en-GB', {
+    day: '2-digit',
+    month: 'short',
+    hour: '2-digit',
+    minute: '2-digit',
+  });
+}
+
+const activityIcons = { teal: 'check', blue: 'user', rose: 'alert', gold: 'bell' };
+
 function Dashboard({ firstName, setActiveTab, canViewReservations }) {
-  const [arrivals, setArrivals] = useState([]);
-  const [arrivalsLoading, setArrivalsLoading] = useState(Boolean(canViewReservations));
-  const [arrivalsError, setArrivalsError] = useState('');
+  const [summary, setSummary] = useState(null);
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState('');
 
   useEffect(() => {
-    if (!canViewReservations) {
-      setArrivals([]);
-      setArrivalsLoading(false);
-      setArrivalsError('');
-      return undefined;
-    }
     let active = true;
-    setArrivalsLoading(true);
-    setArrivalsError('');
-    reservationApi.list()
+    dashboardApi.summary()
       .then((data) => {
-        if (active) setArrivals(data || []);
+        if (active) setSummary(data);
       })
-      .catch((error) => {
-        if (active) setArrivalsError(error.message || 'Unable to load today’s arrivals.');
+      .catch((requestError) => {
+        if (active) setError(requestError.message || 'Unable to load the live overview.');
       })
       .finally(() => {
-        if (active) setArrivalsLoading(false);
+        if (active) setLoading(false);
       });
     return () => {
       active = false;
     };
-  }, [canViewReservations]);
+  }, []);
 
-  const todaysArrivals = useMemo(() => {
-    const today = toDateValue(new Date());
-    const priorities = { PENDING: 0, CONFIRMED: 1, CHECKED_IN: 2 };
-    return arrivals
-      .filter((reservation) => reservation.checkInDate === today
-        && !['CANCELLED', 'NO_SHOW'].includes(reservation.status))
-      .sort((first, second) => {
-        const priority = (priorities[first.status] ?? 3) - (priorities[second.status] ?? 3);
-        return priority || String(first.guestName || '').localeCompare(String(second.guestName || ''));
-      });
-  }, [arrivals]);
+  const data = summary || {
+    arrivalsToday: 0,
+    stillToCheckIn: 0,
+    occupancyRate: 0,
+    occupiedRooms: 0,
+    availableRooms: 0,
+    totalRooms: 0,
+    openTasks: 0,
+    revenueToday: 0,
+    revenueMonth: 0,
+    occupancyWeek: [],
+    recentActivity: [],
+    arrivalsTodayList: [],
+  };
+
+  const stats = [
+    { label: "Today's arrivals", value: String(data.arrivalsToday), detail: `${data.stillToCheckIn} still to check in`, icon: 'calendar', tone: 'wine' },
+    { label: 'Occupancy rate', value: `${data.occupancyRate}%`, detail: `${data.occupiedRooms} of ${data.totalRooms} rooms occupied`, icon: 'chart', tone: 'emerald' },
+    { label: 'Rooms available', value: String(data.availableRooms), detail: `of ${data.totalRooms} rooms`, icon: 'bed', tone: 'navy' },
+    { label: 'Open tasks', value: String(data.openTasks).padStart(2, '0'), detail: 'Housekeeping & maintenance', icon: 'check', tone: 'copper' },
+  ];
 
   return <>
     <div className="page-heading dashboard-heading"><div><h1>Good morning, {firstName}</h1></div></div>
+    {loading ? <p className="data-state dashboard-live-state">Loading live overview…</p> : error ? <p className="data-state dashboard-live-state">{error}</p> : null}
     <section className="stat-grid">{stats.map((stat) => <article className={`stat-card stat-card-${stat.tone}`} key={stat.label}><div className={`stat-icon ${stat.tone}`}><Icon name={stat.icon} size={19} /></div><p>{stat.label}</p><strong>{stat.value}</strong><small className={['rose', 'copper', 'wine'].includes(stat.tone) ? 'stat-change attention' : 'stat-change'}>{stat.detail}</small></article>)}</section>
-    <div className="dashboard-grid"><section className="panel occupancy-panel"><PanelHeading eyebrow="Performance" title="Occupancy overview"><button className="select-button" type="button">This week <span>⌄</span></button></PanelHeading><div className="chart-wrap"><div className="chart-y-axis"><span>100%</span><span>75%</span><span>50%</span><span>25%</span><span>0%</span></div><div className="bar-chart">{[['Mon',62],['Tue',76],['Wed',68],['Thu',84],['Fri',91],['Sat',78],['Sun',64]].map(([day, value]) => <div className="bar-column" key={day}><div className="bar-value">{value}%</div><div className="bar-track"><div className="bar-fill" style={{ height: `${value}%` }} /></div><span>{day}</span></div>)}</div></div></section><section className="panel activity-panel"><PanelHeading eyebrow="Live updates" title="Recent activity"><button className="link-button" type="button">View all <Icon name="arrow" size={13} /></button></PanelHeading><div className="activity-list">{activities.map((activity) => <Activity key={activity.title} {...activity} />)}</div></section></div>
-    <section className="panel arrivals-panel"><PanelHeading eyebrow="Front desk" title="Today’s arrivals">{canViewReservations && <button className="link-button" type="button" onClick={() => setActiveTab('reservations')}>View reservations <Icon name="arrow" size={13} /></button>}</PanelHeading><div className="arrival-table"><div className="table-row table-head"><span>Guest</span><span>Room</span><span>Stay</span><span>Status</span></div>{arrivalsLoading ? <p className="data-state">Loading today’s arrivals…</p> : !canViewReservations ? <p className="data-state">Reservation access is required to view arrivals.</p> : arrivalsError ? <p className="data-state">{arrivalsError}</p> : todaysArrivals.length ? todaysArrivals.map((reservation) => { const nights = nightsBetweenArrival(reservation.checkInDate, reservation.checkOutDate); const guests = (reservation.adultCount || 0) + (reservation.childCount || 0); return <div className="table-row" key={reservation.id}><span className="guest-cell"><span className="avatar avatar-gold">{initialsOf(reservation.guestName)}</span><span><strong>{reservation.guestName}</strong><small>{reservation.reservationCode}</small></span></span><span>{arrivalRoomLabel(reservation)}</span><span>{nights} night{nights === 1 ? '' : 's'} · {guests} guest{guests === 1 ? '' : 's'}</span><span><span className={`pill ${String(reservation.status || '').toLowerCase().replace(/_/g, '-')}`}>{arrivalStatusLabels[reservation.status] || reservation.status}</span></span></div>; }) : <p className="data-state">No arrivals scheduled for today.</p>}</div></section>
+    <div className="dashboard-grid">
+      <section className="panel occupancy-panel">
+        <PanelHeading eyebrow="Performance" title="Occupancy overview">
+          <div className="dashboard-revenue">
+            <span>Today <strong>{formatDashboardCurrency(data.revenueToday)}</strong></span>
+            <small>This month {formatDashboardCurrency(data.revenueMonth)}</small>
+          </div>
+        </PanelHeading>
+        <div className="chart-wrap">
+          <div className="chart-y-axis"><span>100%</span><span>75%</span><span>50%</span><span>25%</span><span>0%</span></div>
+          <div className="bar-chart">
+            {data.occupancyWeek.length ? data.occupancyWeek.map((point) => <div className="bar-column" key={point.date}><div className="bar-value">{point.rate}%</div><div className="bar-track"><div className="bar-fill" style={{ height: `${point.rate}%` }} /></div><span>{point.label}</span></div>) : <p className="data-state">No occupancy data.</p>}
+          </div>
+        </div>
+      </section>
+      <section className="panel activity-panel">
+        <PanelHeading eyebrow="Live updates" title="Recent activity"><button className="link-button" type="button">View all <Icon name="arrow" size={13} /></button></PanelHeading>
+        <div className="activity-list">
+          {data.recentActivity.length
+            ? data.recentActivity.map((activity) => <Activity
+                key={activity.id}
+                icon={activityIcons[activity.tone] || 'bell'}
+                title={activity.title}
+                detail={activity.detail}
+                time={formatActivityTime(activity.time)}
+                tone={activity.tone}
+              />)
+            : <p className="data-state">No recent activity.</p>}
+        </div>
+      </section>
+    </div>
+    <section className="panel arrivals-panel">
+      <PanelHeading eyebrow="Front desk" title="Today’s arrivals">{canViewReservations && <button className="link-button" type="button" onClick={() => setActiveTab('reservations')}>View reservations <Icon name="arrow" size={13} /></button>}</PanelHeading>
+      <div className="arrival-table">
+        <div className="table-row table-head"><span>Guest</span><span>Room</span><span>Stay</span><span>Status</span></div>
+        {data.arrivalsTodayList.length ? data.arrivalsTodayList.map((arrival) => <div className="table-row" key={arrival.id}>
+          <span className="guest-cell"><span className="avatar avatar-gold">{arrival.initials}</span><span><strong>{arrival.guestName}</strong><small>{arrival.reservationCode}</small></span></span>
+          <span>{arrival.roomNumbers}</span>
+          <span>{arrival.nights} night{arrival.nights === 1 ? '' : 's'} · {arrival.guests} guest{arrival.guests === 1 ? '' : 's'}</span>
+          <span><span className={`pill ${String(arrival.status || '').toLowerCase().replace(/_/g, '-')}`}>{arrivalStatusLabels[arrival.status] || arrival.status}</span></span>
+        </div>) : <p className="data-state">No arrivals scheduled for today.</p>}
+      </div>
+    </section>
   </>;
 }
 
@@ -468,8 +497,8 @@ function StaffAvatar({ member }) {
   return <span className={`avatar avatar-${member.color}`}>{source ? <img className="avatar-image" src={source} alt="" /> : member.initials}</span>;
 }
 
-function Accounts({ staff, total, search, setSearch, statusFilter, setStatusFilter, sortOrder, setSortOrder, onCreate, onView, onToggle, statusUpdatingId }) {
-  return <><div className="page-heading accounts-heading"><div><h1>Staff accounts</h1></div><button className="primary-button" type="button" onClick={onCreate}><Icon name="plus" size={17} /> Create account</button></div><section className="panel accounts-panel"><div className="accounts-toolbar"><label className="search-box"><Icon name="search" size={17} /><input value={search} onChange={(event) => setSearch(event.target.value)} placeholder="Search by name, role or email" aria-label="Search staff" /></label><div className="toolbar-actions"><select className="filter-button" value={statusFilter} onChange={(event) => setStatusFilter(event.target.value)} aria-label="Filter by status"><option>All status</option><option>Active</option><option>Pending</option><option>Suspended</option><option>Inactive</option></select><select className="filter-button" value={sortOrder} onChange={(event) => setSortOrder(event.target.value)} aria-label="Sort staff"><option value="newest">Newest first</option><option value="oldest">Oldest first</option><option value="name">Name A–Z</option></select></div></div>{staff.length ? <div className="account-table"><div className="account-row account-head"><span>Staff id</span><span>Team member</span><span>Role & department</span><span>Status</span><span>Last active</span><span /></div>{staff.map((member) => <div className="account-row account-data-row" key={member.id} role="button" tabIndex="0" aria-label={`View account details for ${member.name}`} onClick={() => onView(member)} onKeyDown={(event) => { if (event.target !== event.currentTarget) return; if (event.key === 'Enter' || event.key === ' ') { event.preventDefault(); onView(member); } }}><span className="staff-id">{member.id}</span><span className="guest-cell"><StaffAvatar member={member} /><span><strong>{member.name}</strong><small>{member.email}</small></span></span><span><strong className="role-name">{member.role}</strong><small>{member.department}</small></span><span><span className={`pill ${member.status.toLowerCase()}`}>{member.status}</span></span><span className="last-active">{member.lastActive}</span><span className="row-actions" onClick={(event) => event.stopPropagation()} onKeyDown={(event) => event.stopPropagation()}><button type="button" className="row-action row-action-muted" onClick={() => onToggle(member)} disabled={statusUpdatingId === member.id}>{statusUpdatingId === member.id ? 'Updating…' : member.status === 'Active' ? 'Suspend' : 'Activate'}</button></span></div>)}</div> : <div className="empty-state"><span><Icon name="search" size={20} /></span><h3>No staff accounts found</h3><p>Try a different search or status filter.</p></div>}<p className="table-foot">Showing {staff.length} of {total} staff accounts</p></section></>;
+function Accounts({ staff, total, pageInfo, onPageChange, search, setSearch, statusFilter, setStatusFilter, sortOrder, setSortOrder, onCreate, onView, onToggle, statusUpdatingId }) {
+  return <><div className="page-heading accounts-heading"><div><h1>Staff accounts</h1></div><button className="primary-button" type="button" onClick={onCreate}><Icon name="plus" size={17} /> Create account</button></div><section className="panel accounts-panel"><div className="accounts-toolbar"><label className="search-box"><Icon name="search" size={17} /><input value={search} onChange={(event) => { setSearch(event.target.value); onPageChange(0); }} placeholder="Search by name, role or email" aria-label="Search staff" /></label><div className="toolbar-actions"><select className="filter-button" value={statusFilter} onChange={(event) => { setStatusFilter(event.target.value); onPageChange(0); }} aria-label="Filter by status"><option>All status</option><option>Active</option><option>Pending</option><option>Suspended</option><option>Inactive</option></select><select className="filter-button" value={sortOrder} onChange={(event) => { setSortOrder(event.target.value); onPageChange(0); }} aria-label="Sort staff"><option value="newest">Newest first</option><option value="oldest">Oldest first</option><option value="name">Name A–Z</option></select></div></div>{staff.length ? <div className="account-table"><div className="account-row account-head"><span>Staff id</span><span>Team member</span><span>Role & department</span><span>Status</span><span>Last active</span><span /></div>{staff.map((member) => <div className="account-row account-data-row" key={member.id} role="button" tabIndex="0" aria-label={`View account details for ${member.name}`} onClick={() => onView(member)} onKeyDown={(event) => { if (event.target !== event.currentTarget) return; if (event.key === 'Enter' || event.key === ' ') { event.preventDefault(); onView(member); } }}><span className="staff-id">{member.id}</span><span className="guest-cell"><StaffAvatar member={member} /><span><strong>{member.name}</strong><small>{member.email}</small></span></span><span><strong className="role-name">{member.role}</strong><small>{member.department}</small></span><span><span className={`pill ${member.status.toLowerCase()}`}>{member.status}</span></span><span className="last-active">{member.lastActive}</span><span className="row-actions" onClick={(event) => event.stopPropagation()} onKeyDown={(event) => event.stopPropagation()}><button type="button" className="row-action row-action-muted" onClick={() => onToggle(member)} disabled={statusUpdatingId === member.id}>{statusUpdatingId === member.id ? 'Updating…' : member.status === 'Active' ? 'Suspend' : 'Activate'}</button></span></div>)}</div> : <div className="empty-state"><span><Icon name="search" size={20} /></span><h3>No staff accounts found</h3><p>Try a different search or status filter.</p></div>}<p className="table-foot">Showing {staff.length} of {total} staff accounts</p><Pagination page={pageInfo?.page || 0} totalPages={pageInfo?.totalPages || 0} totalElements={pageInfo?.totalElements || 0} onPageChange={onPageChange} itemLabel="staff accounts" /></section></>;
 }
 
 function AccountModal({ mode, member, onClose, onSubmit, onDelete, canDelete, onAvatarUpdated, onNotice }) {

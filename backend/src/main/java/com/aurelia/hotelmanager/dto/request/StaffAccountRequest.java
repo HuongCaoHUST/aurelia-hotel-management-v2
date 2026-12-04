@@ -8,19 +8,19 @@ import lombok.Data;
 @Data
 public class StaffAccountRequest {
 
-    @NotBlank(message = "Họ tên là bắt buộc")
+    @NotBlank(message = "Full name is required")
     private String fullName;
 
-    @NotBlank(message = "Email là bắt buộc")
-    @Email(message = "Email không hợp lệ")
+    @NotBlank(message = "Email is required")
+    @Email(message = "Email is invalid")
     private String email;
 
     private String department;
 
-    @NotBlank(message = "Vai trò là bắt buộc")
+    @NotBlank(message = "Role is required")
     private String roleName;
 
-    @NotBlank(message = "Mật khẩu là bắt buộc")
-    @Size(min = 8, max = 72, message = "Mật khẩu phải dài từ 8 đến 72 ký tự")
+    @NotBlank(message = "Password is required")
+    @Size(min = 8, max = 72, message = "Password must be 8 to 72 characters")
     private String password;
 }

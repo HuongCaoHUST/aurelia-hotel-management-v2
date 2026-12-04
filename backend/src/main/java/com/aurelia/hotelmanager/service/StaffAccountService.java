@@ -2,6 +2,7 @@ package com.aurelia.hotelmanager.service;
 
 import com.aurelia.hotelmanager.dto.request.StaffAccountRequest;
 import com.aurelia.hotelmanager.dto.request.StaffAccountUpdateRequest;
+import com.aurelia.hotelmanager.dto.response.PageResponse;
 import com.aurelia.hotelmanager.dto.response.StaffAccountResponse;
 import com.aurelia.hotelmanager.mapper.StaffAccountMapper;
 import com.aurelia.hotelmanager.model.AccountStatus;
@@ -21,6 +22,7 @@ import java.util.List;
 import java.util.Locale;
 import java.util.Set;
 import java.util.stream.Collectors;
+import java.util.stream.Stream;
 
 @Service
 @RequiredArgsConstructor
@@ -32,11 +34,55 @@ public class StaffAccountService {
     private final AvatarStorageService avatarStorageService;
     private final StaffAccountMapper staffAccountMapper;
 
-    public List<StaffAccountResponse> list() {
-        return userRepository.findAllByOrderByCreatedAtDesc().stream()
+    public PageResponse<StaffAccountResponse> list(String status,
+                                                   String sort,
+                                                   String query,
+                                                   int page,
+                                                   int size) {
+        String needle = query == null ? "" : query.trim().toLowerCase(Locale.ROOT);
+        AccountStatus statusFilter = null;
+        if (status != null && !status.isBlank() && !status.equalsIgnoreCase("ALL")) {
+            try {
+                statusFilter = AccountStatus.valueOf(status.trim().toUpperCase(Locale.ROOT));
+            } catch (IllegalArgumentException ignored) {
+                statusFilter = null;
+            }
+        }
+        AccountStatus finalStatus = statusFilter;
+
+        List<StaffAccountResponse> staff = userRepository.findAllByOrderByCreatedAtDesc().stream()
                 .filter(this::isManagedStaff)
+                .filter(user -> finalStatus == null || user.getStatus() == finalStatus)
+                .filter(user -> needle.isEmpty() || matchesStaff(user, needle))
+                .sorted(staffComparator(sort))
                 .map(staffAccountMapper::toResponse)
                 .toList();
+        return PageResponse.of(staff, page, size);
+    }
+
+    private boolean matchesStaff(User user, String needle) {
+        String name = (user.getFirstName() + " " + user.getLastName()).trim();
+        String roles = user.getRoles().stream()
+                .map(Role::getName)
+                .collect(Collectors.joining(" "));
+        return Stream.of(name, user.getEmail(), user.getDepartment(), roles)
+                .filter(value -> value != null)
+                .anyMatch(value -> value.toLowerCase(Locale.ROOT).contains(needle));
+    }
+
+    private java.util.Comparator<User> staffComparator(String sort) {
+        String value = sort == null ? "newest" : sort.toLowerCase(Locale.ROOT);
+        if (value.equals("name")) {
+            return java.util.Comparator.comparing(
+                    user -> (user.getFirstName() + " " + user.getLastName()).trim(),
+                    String.CASE_INSENSITIVE_ORDER);
+        }
+        if (value.equals("oldest")) {
+            return java.util.Comparator.comparing(User::getCreatedAt,
+                    java.util.Comparator.nullsLast(java.util.Comparator.naturalOrder()));
+        }
+        return java.util.Comparator.comparing(User::getCreatedAt,
+                java.util.Comparator.nullsLast(java.util.Comparator.reverseOrder()));
     }
 
     public StaffAccountResponse create(StaffAccountRequest request) {
@@ -74,7 +120,7 @@ public class StaffAccountService {
     public StaffAccountResponse update(Long id, StaffAccountUpdateRequest request) {
         User user = userRepository.findById(id)
                 .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND,
-                        "Không tìm thấy tài khoản nhân viên"));
+                        "Staff account not found"));
         String email = normalizeEmail(request.getEmail());
         ensureEmailAvailable(email, id);
         NameParts name = parseName(request.getFullName());
@@ -93,10 +139,10 @@ public class StaffAccountService {
     public void delete(Long id) {
         User user = userRepository.findById(id)
                 .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND,
-                        "Không tìm thấy tài khoản nhân viên"));
+                        "Staff account not found"));
         if (!isManagedStaff(user)) {
             throw new ResponseStatusException(HttpStatus.BAD_REQUEST,
-                    "Không thể xóa tài khoản quản trị viên");
+                    "Cannot delete an administrator account");
         }
         avatarStorageService.delete(user);
         userRepository.delete(user);
@@ -113,7 +159,7 @@ public class StaffAccountService {
         }
         if (request.getStatus() == AccountStatus.INACTIVE) {
             throw new ResponseStatusException(HttpStatus.BAD_REQUEST,
-                    "Không thể đặt tài khoản nhân viên về trạng thái không hoạt động");
+                    "Staff accounts cannot be set to inactive");
         }
         return request.getStatus();
     }
@@ -122,18 +168,18 @@ public class StaffAccountService {
         String normalized = normalizeRole(roleName);
         if ("ADMIN".equals(normalized)) {
             throw new ResponseStatusException(HttpStatus.BAD_REQUEST,
-                    "Không thể gán role ADMIN cho tài khoản nhân viên");
+                    "The ADMIN role cannot be assigned to staff accounts");
         }
         return roleRepository.findByName(normalized)
                 .orElseThrow(() -> new ResponseStatusException(HttpStatus.BAD_REQUEST,
-                        "Role không tồn tại, hãy chọn role từ danh sách"));
+                        "Role not found; choose a role from the list"));
     }
 
     private void ensureEmailAvailable(String email, Long currentId) {
         userRepository.findByEmail(email).ifPresent(existing -> {
             if (currentId == null || !existing.getId().equals(currentId)) {
                 throw new ResponseStatusException(HttpStatus.CONFLICT,
-                        "Email đã được sử dụng bởi tài khoản khác");
+                        "Email is already used by another account");
             }
         });
     }
@@ -143,7 +189,7 @@ public class StaffAccountService {
         String[] parts = normalized.split(" ");
         if (parts.length < 2 || parts[0].isBlank() || parts[parts.length - 1].isBlank()) {
             throw new ResponseStatusException(HttpStatus.BAD_REQUEST,
-                    "Họ tên phải có cả họ và tên");
+                    "Full name must include first and last name");
         }
         String firstName = parts[0];
         String lastName = Arrays.stream(parts).skip(1).collect(Collectors.joining(" "));

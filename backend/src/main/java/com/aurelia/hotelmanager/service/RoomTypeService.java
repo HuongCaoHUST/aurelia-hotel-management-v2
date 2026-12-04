@@ -45,7 +45,7 @@ public class RoomTypeService {
                 .anyMatch(existing -> existing.getName().equalsIgnoreCase(name));
         if (duplicate) {
             throw new ResponseStatusException(HttpStatus.CONFLICT,
-                    "Tên hạng phòng đã tồn tại");
+                    "Room type name already exists");
         }
 
         RoomType roomType = RoomType.builder()

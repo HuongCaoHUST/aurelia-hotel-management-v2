@@ -44,7 +44,7 @@ public class InitUserConfig {
             Role adminRole = roleRepository.findByName("ADMIN")
                     .orElseGet(() -> roleRepository.save(Role.builder()
                             .name("ADMIN")
-                            .description("Quản trị viên hệ thống")
+                            .description("System administrator")
                             .build()));
             Role managerRole = ensureRole(roleRepository, "MANAGER", "Oversees daily hotel performance");
             Role receptionistRole = ensureRole(roleRepository, "RECEPTIONIST", "Reservations and guest arrivals");

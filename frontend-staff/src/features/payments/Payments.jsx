@@ -1,6 +1,7 @@
-import { useEffect, useMemo, useState } from 'react';
+import { useEffect, useState } from 'react';
 import { paymentApi, reservationApi } from '../../app/api.js';
 import { ConfirmDialog } from '../../components/ConfirmDialog.jsx';
+import { Pagination } from '../../components/Pagination.jsx';
 import { Icon } from '../stage/Icon.jsx';
 import { PaymentModal } from './PaymentModal.jsx';
 
@@ -29,7 +30,11 @@ function formatDateTime(value) {
 
 export function Payments({ onNotice, canManage = false }) {
   const [payments, setPayments] = useState([]);
+  const [allPayments, setAllPayments] = useState([]);
   const [reservations, setReservations] = useState([]);
+  const [totals, setTotals] = useState({ paid: 0, pending: 0, refunded: 0 });
+  const [page, setPage] = useState(0);
+  const [pageInfo, setPageInfo] = useState({ page: 0, totalPages: 0, totalElements: 0 });
   const [loading, setLoading] = useState(true);
   const [search, setSearch] = useState('');
   const [statusFilter, setStatusFilter] = useState('ALL');
@@ -39,15 +44,18 @@ export function Payments({ onNotice, canManage = false }) {
   const [actionId, setActionId] = useState(null);
   const [refundTarget, setRefundTarget] = useState(null);
 
-  async function loadAll() {
+  async function loadPayments(nextPage = page, nextSearch = search, nextStatus = statusFilter, nextMethod = methodFilter) {
     setLoading(true);
     try {
-      const [paymentData, reservationData] = await Promise.all([
-        paymentApi.list(),
-        reservationApi.list(),
-      ]);
-      setPayments(paymentData || []);
-      setReservations(reservationData || []);
+      const data = await paymentApi.page({
+        status: nextStatus === 'ALL' ? undefined : nextStatus,
+        method: nextMethod === 'ALL' ? undefined : nextMethod,
+        q: nextSearch.trim(),
+        page: nextPage,
+        size: 20,
+      });
+      setPayments(data?.items || []);
+      setPageInfo(data || { page: nextPage, totalPages: 0, totalElements: 0 });
     } catch (error) {
       onNotice?.(error.message || 'Could not load payments.', 'error');
     } finally {
@@ -55,9 +63,36 @@ export function Payments({ onNotice, canManage = false }) {
     }
   }
 
+  async function loadContext() {
+    try {
+      const [reservationData, paymentData, summaryData] = await Promise.all([
+        reservationApi.list(),
+        paymentApi.list(),
+        paymentApi.summary(),
+      ]);
+      setReservations(reservationData || []);
+      setAllPayments(paymentData || []);
+      setTotals({
+        paid: Number(summaryData?.paid || 0),
+        pending: Number(summaryData?.pending || 0),
+        refunded: Number(summaryData?.refunded || 0),
+      });
+    } catch (error) {
+      onNotice?.(error.message || 'Could not load payment context.', 'error');
+    }
+  }
+
   useEffect(() => {
-    loadAll();
+    loadContext();
   }, []);
+
+  useEffect(() => {
+    const timer = window.setTimeout(
+      () => loadPayments(page, search, statusFilter, methodFilter),
+      250,
+    );
+    return () => window.clearTimeout(timer);
+  }, [page, search, statusFilter, methodFilter]);
 
   useEffect(() => {
     if (!formOpen) return undefined;
@@ -69,37 +104,13 @@ export function Payments({ onNotice, canManage = false }) {
     return () => window.removeEventListener('keydown', handleKeyDown);
   }, [formOpen, saving]);
 
-  const filteredPayments = useMemo(() => {
-    const query = search.trim().toLowerCase();
-    return payments.filter((payment) => {
-      if (statusFilter !== 'ALL' && payment.status !== statusFilter) return false;
-      if (methodFilter !== 'ALL' && payment.method !== methodFilter) return false;
-      if (!query) return true;
-      return [
-        payment.reservationCode,
-        payment.guestName,
-        payment.transactionReference,
-      ].some((value) => value && String(value).toLowerCase().includes(query));
-    });
-  }, [payments, search, statusFilter, methodFilter]);
-
-  const totals = useMemo(() => {
-    const sum = (status) => payments
-      .filter((payment) => payment.status === status)
-      .reduce((total, payment) => total + Number(payment.amount || 0), 0);
-    return {
-      paid: sum('PAID'),
-      pending: sum('PENDING'),
-      refunded: sum('REFUNDED'),
-    };
-  }, [payments]);
-
   async function savePayment(payload) {
     setSaving(true);
     try {
-      const saved = await paymentApi.create(payload);
-      setPayments((current) => [saved, ...current]);
+      await paymentApi.create(payload);
       setFormOpen(false);
+      setPage(0);
+      await Promise.all([loadPayments(0, search, statusFilter, methodFilter), loadContext()]);
       onNotice?.('Payment recorded.');
     } catch (error) {
       onNotice?.(error.message || 'Could not record payment.', 'error');
@@ -114,8 +125,8 @@ export function Payments({ onNotice, canManage = false }) {
     setRefundTarget(null);
     setActionId(payment.id);
     try {
-      const updated = await paymentApi.refund(payment.id);
-      setPayments((current) => current.map((item) => item.id === updated.id ? updated : item));
+      await paymentApi.refund(payment.id);
+      await Promise.all([loadPayments(page, search, statusFilter, methodFilter), loadContext()]);
       onNotice?.('Payment refunded.');
     } catch (error) {
       onNotice?.(error.message || 'Could not refund payment.', 'error');
@@ -127,8 +138,8 @@ export function Payments({ onNotice, canManage = false }) {
   async function markPaid(payment) {
     setActionId(payment.id);
     try {
-      const updated = await paymentApi.markPaid(payment.id);
-      setPayments((current) => current.map((item) => item.id === updated.id ? updated : item));
+      await paymentApi.markPaid(payment.id);
+      await Promise.all([loadPayments(page, search, statusFilter, methodFilter), loadContext()]);
       onNotice?.('Payment marked as paid.');
     } catch (error) {
       onNotice?.(error.message || 'Could not mark payment as paid.', 'error');
@@ -150,32 +161,32 @@ export function Payments({ onNotice, canManage = false }) {
     </div>
 
     <section className="permissions-overview" aria-label="Payment overview">
-      <article className="permissions-stat-card"><span className="permissions-stat-icon teal"><Icon name="receipt" /></span><p>Collected</p><strong>{formatCurrency(totals.paid)}</strong><small>{payments.filter((payment) => payment.status === 'PAID').length} paid payments</small></article>
-      <article className="permissions-stat-card"><span className="permissions-stat-icon gold"><Icon name="calendar" /></span><p>Pending</p><strong>{formatCurrency(totals.pending)}</strong><small>{payments.filter((payment) => payment.status === 'PENDING').length} awaiting collection</small></article>
-      <article className="permissions-stat-card"><span className="permissions-stat-icon blue"><Icon name="arrow" /></span><p>Refunded</p><strong>{formatCurrency(totals.refunded)}</strong><small>{payments.filter((payment) => payment.status === 'REFUNDED').length} refunds</small></article>
+      <article className="permissions-stat-card"><span className="permissions-stat-icon teal"><Icon name="receipt" /></span><p>Collected</p><strong>{formatCurrency(totals.paid)}</strong><small>{allPayments.filter((payment) => payment.status === 'PAID').length} paid payments</small></article>
+      <article className="permissions-stat-card"><span className="permissions-stat-icon gold"><Icon name="calendar" /></span><p>Pending</p><strong>{formatCurrency(totals.pending)}</strong><small>{allPayments.filter((payment) => payment.status === 'PENDING').length} awaiting collection</small></article>
+      <article className="permissions-stat-card"><span className="permissions-stat-icon blue"><Icon name="arrow" /></span><p>Refunded</p><strong>{formatCurrency(totals.refunded)}</strong><small>{allPayments.filter((payment) => payment.status === 'REFUNDED').length} refunds</small></article>
     </section>
 
     <section className="panel data-panel">
       <div className="accounts-toolbar">
         <label className="search-box">
           <Icon name="search" size={16} />
-          <input value={search} onChange={(event) => setSearch(event.target.value)} placeholder="Search by reservation, guest or reference" aria-label="Search payments" />
+          <input value={search} onChange={(event) => { setSearch(event.target.value); setPage(0); }} placeholder="Search by reservation, guest or reference" aria-label="Search payments" />
         </label>
         <div className="toolbar-actions">
-          <select className="filter-button" value={statusFilter} onChange={(event) => setStatusFilter(event.target.value)} aria-label="Filter by status">
+          <select className="filter-button" value={statusFilter} onChange={(event) => { setStatusFilter(event.target.value); setPage(0); }} aria-label="Filter by status">
             <option value="ALL">All status</option>
             {Object.entries(statusLabels).map(([value, label]) => <option value={value} key={value}>{label}</option>)}
           </select>
-          <select className="filter-button" value={methodFilter} onChange={(event) => setMethodFilter(event.target.value)} aria-label="Filter by method">
+          <select className="filter-button" value={methodFilter} onChange={(event) => { setMethodFilter(event.target.value); setPage(0); }} aria-label="Filter by method">
             <option value="ALL">All methods</option>
             {Object.entries(methodLabels).map(([value, label]) => <option value={value} key={value}>{label}</option>)}
           </select>
         </div>
       </div>
 
-      {loading ? <p className="data-state">Loading payments…</p> : filteredPayments.length ? <div className="account-table data-table">
+      {loading ? <p className="data-state">Loading payments…</p> : payments.length ? <div className="account-table data-table">
         <div className="data-row data-head payment-row"><span>Reservation</span><span>Guest</span><span>Amount</span><span>Method</span><span>Status</span><span>Paid at</span><span /></div>
-        {filteredPayments.map((payment) => <div className="data-row payment-row" key={payment.id}>
+        {payments.map((payment) => <div className="data-row payment-row" key={payment.id}>
           <span className="data-stack"><strong>{payment.reservationCode}</strong><small>{payment.transactionReference || 'No reference'}</small></span>
           <span>{payment.guestName}</span>
           <span className="data-stack"><strong>{formatCurrency(payment.amount)}</strong><small>{payment.status === 'REFUNDED' ? 'Refunded' : 'Recorded'}</small></span>
@@ -188,9 +199,10 @@ export function Payments({ onNotice, canManage = false }) {
           </span>
         </div>)}
       </div> : <div className="empty-state"><span><Icon name="receipt" size={20} /></span><h3>No payments found</h3><p>{search || statusFilter !== 'ALL' || methodFilter !== 'ALL' ? 'Try a different search or filter.' : 'Record the first payment for a reservation.'}</p></div>}
+      <Pagination page={pageInfo.page || 0} totalPages={pageInfo.totalPages || 0} totalElements={pageInfo.totalElements || 0} onPageChange={setPage} itemLabel="payments" />
     </section>
 
-    {formOpen && <PaymentModal reservations={reservations} payments={payments} saving={saving} onClose={() => !saving && setFormOpen(false)} onSubmit={savePayment} />}
+    {formOpen && <PaymentModal reservations={reservations} payments={allPayments} saving={saving} onClose={() => !saving && setFormOpen(false)} onSubmit={savePayment} />}
     {refundTarget && <ConfirmDialog
       title="Refund payment?"
       description={`Refund ${formatCurrency(refundTarget.amount)} for reservation ${refundTarget.reservationCode}?`}

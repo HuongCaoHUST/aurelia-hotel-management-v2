@@ -1,5 +1,6 @@
-import { useEffect, useMemo, useState } from 'react';
+import { useEffect, useState } from 'react';
 import { auditApi } from '../../app/api.js';
+import { Pagination } from '../../components/Pagination.jsx';
 import { Icon } from '../stage/Icon.jsx';
 
 const actionLabels = {
@@ -52,17 +53,25 @@ function formatDateTime(value) {
 
 export function AuditLog() {
   const [logs, setLogs] = useState([]);
+  const [page, setPage] = useState(0);
+  const [pageInfo, setPageInfo] = useState({ page: 0, totalPages: 0, totalElements: 0 });
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState('');
   const [search, setSearch] = useState('');
   const [actionFilter, setActionFilter] = useState('ALL');
 
-  async function load() {
+  async function load(nextPage = page, nextSearch = search, nextAction = actionFilter) {
     setLoading(true);
     setError('');
     try {
-      const data = await auditApi.list();
-      setLogs(data || []);
+      const data = await auditApi.page({
+        q: nextSearch.trim(),
+        action: nextAction === 'ALL' ? undefined : nextAction,
+        page: nextPage,
+        size: 20,
+      });
+      setLogs(data?.items || []);
+      setPageInfo(data || { page: nextPage, totalPages: 0, totalElements: 0 });
     } catch (requestError) {
       setError(requestError.message || 'Unable to load the access log.');
     } finally {
@@ -71,22 +80,11 @@ export function AuditLog() {
   }
 
   useEffect(() => {
-    load();
-  }, []);
+    const timer = window.setTimeout(() => load(page, search, actionFilter), 250);
+    return () => window.clearTimeout(timer);
+  }, [page, search, actionFilter]);
 
-  const actionOptions = useMemo(() => (
-    [...new Set(logs.map((log) => log.action).filter(Boolean))].sort()
-  ), [logs]);
-
-  const visibleLogs = useMemo(() => {
-    const query = search.trim().toLowerCase();
-    return logs.filter((log) => {
-      if (actionFilter !== 'ALL' && log.action !== actionFilter) return false;
-      if (!query) return true;
-      return [log.actorName, log.actorRole, log.action, log.entityType, log.entityId, log.description]
-        .some((value) => value && String(value).toLowerCase().includes(query));
-    });
-  }, [logs, search, actionFilter]);
+  const actionOptions = Object.keys(actionLabels).sort();
 
   return <>
     <div className="page-heading">
@@ -94,7 +92,7 @@ export function AuditLog() {
         <h1>Access log</h1>
         <p>Track who changed what across the staff workspace.</p>
       </div>
-      <button className="secondary-button" type="button" onClick={load} disabled={loading}>
+      <button className="secondary-button" type="button" onClick={() => load(page, search, actionFilter)} disabled={loading}>
         <Icon name="refresh" size={16} /> {loading ? 'Refreshing…' : 'Refresh'}
       </button>
     </div>
@@ -105,7 +103,7 @@ export function AuditLog() {
           <Icon name="search" size={17} />
           <input
             value={search}
-            onChange={(event) => setSearch(event.target.value)}
+            onChange={(event) => { setSearch(event.target.value); setPage(0); }}
             placeholder="Search by user, action or target"
             aria-label="Search access log"
           />
@@ -114,7 +112,7 @@ export function AuditLog() {
           <select
             className="filter-button"
             value={actionFilter}
-            onChange={(event) => setActionFilter(event.target.value)}
+            onChange={(event) => { setActionFilter(event.target.value); setPage(0); }}
             aria-label="Filter by action"
           >
             <option value="ALL">All actions</option>
@@ -127,7 +125,7 @@ export function AuditLog() {
 
       {loading ? <p className="data-state">Loading activity…</p>
         : error ? <p className="data-state">{error}</p>
-        : visibleLogs.length ? <div className="data-table">
+        : logs.length ? <div className="data-table">
           <div className="data-row data-head audit-row">
             <span>Time</span>
             <span>User</span>
@@ -135,7 +133,7 @@ export function AuditLog() {
             <span>Target</span>
             <span>Details</span>
           </div>
-          {visibleLogs.map((log) => (
+          {logs.map((log) => (
             <div className="data-row audit-row" key={log.id}>
               <span className="audit-time">{formatDateTime(log.createdAt)}</span>
               <span className="audit-user">
@@ -156,6 +154,7 @@ export function AuditLog() {
           <h3>No activity found</h3>
           <p>{search || actionFilter !== 'ALL' ? 'Try a different search or action filter.' : 'Staff actions will appear here as they happen.'}</p>
         </div>}
+      <Pagination page={pageInfo.page || 0} totalPages={pageInfo.totalPages || 0} totalElements={pageInfo.totalElements || 0} onPageChange={setPage} itemLabel="entries" />
     </section>
   </>;
 }

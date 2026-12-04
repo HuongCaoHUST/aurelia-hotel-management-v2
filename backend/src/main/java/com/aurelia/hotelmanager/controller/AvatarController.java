@@ -64,7 +64,7 @@ public class AvatarController {
     private User currentUser(UserDetails principal) {
         return userRepository.findByEmail(principal.getUsername())
                 .orElseThrow(() -> new org.springframework.web.server.ResponseStatusException(
-                        HttpStatus.NOT_FOUND, "Không tìm thấy tài khoản"));
+                        HttpStatus.NOT_FOUND, "Account not found"));
     }
 
     static ResponseEntity<Resource> toResponse(AvatarStorageService.AvatarFile avatar) {

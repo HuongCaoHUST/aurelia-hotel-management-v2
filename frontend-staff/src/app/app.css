@@ -1594,3 +1594,17 @@ button:focus-visible, input:focus-visible, select:focus-visible { outline: 3px s
 @media (max-width: 900px) {
   .hk-arrival-watch { align-items: flex-start; flex-direction: column; gap: 10px; }
 }
+
+/* Live dashboard */
+.dashboard-revenue { display: grid; gap: 2px; color: var(--muted); font-size: 11px; text-align: right; }
+.dashboard-revenue strong { color: var(--ink); font-family: Georgia, serif; font-size: 17px; font-weight: 400; }
+.dashboard-revenue small { color: var(--muted); font-size: 10.5px; }
+.dashboard-live-state { padding: 0 0 14px; }
+
+/* Pagination */
+.pagination-bar { display: flex; align-items: center; justify-content: space-between; gap: 14px; padding: 16px 26px 4px; color: var(--muted); font-size: 12px; }
+.pagination-summary { white-space: nowrap; }
+.pagination-actions { display: flex; gap: 8px; }
+.pagination-actions button { min-height: 34px; padding: 0 12px; border: 1px solid var(--line); color: var(--gold-dark); background: var(--surface); font-size: 12px; font-weight: 600; }
+.pagination-actions button:hover:not(:disabled) { border-color: var(--gold); background: var(--gold-hover-bg-soft, #FBF4F1); }
+.pagination-actions button:disabled { cursor: not-allowed; opacity: .45; }

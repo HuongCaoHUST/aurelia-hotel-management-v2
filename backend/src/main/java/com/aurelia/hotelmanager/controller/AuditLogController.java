@@ -1,6 +1,7 @@
 package com.aurelia.hotelmanager.controller;
 
 import com.aurelia.hotelmanager.dto.response.AuditLogResponse;
+import com.aurelia.hotelmanager.dto.response.PageResponse;
 import com.aurelia.hotelmanager.service.AuditLogService;
 import lombok.RequiredArgsConstructor;
 import org.springframework.security.access.prepost.PreAuthorize;
@@ -20,8 +21,11 @@ public class AuditLogController {
 
     @GetMapping
     @PreAuthorize("hasAuthority('AUDIT_VIEW')")
-    public List<AuditLogResponse> list(@RequestParam(required = false) String q,
-                                       @RequestParam(required = false) String action) {
-        return auditLogService.list(q, action);
+    public PageResponse<AuditLogResponse> list(
+            @RequestParam(required = false) String q,
+            @RequestParam(required = false) String action,
+            @RequestParam(defaultValue = "0") int page,
+            @RequestParam(defaultValue = "20") int size) {
+        return auditLogService.list(q, action, page, size);
     }
 }

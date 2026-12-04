@@ -1,6 +1,7 @@
 package com.aurelia.hotelmanager.service;
 
 import com.aurelia.hotelmanager.dto.response.AuditLogResponse;
+import com.aurelia.hotelmanager.dto.response.PageResponse;
 import com.aurelia.hotelmanager.model.AuditLog;
 import com.aurelia.hotelmanager.model.User;
 import com.aurelia.hotelmanager.repository.AuditLogRepository;
@@ -48,9 +49,9 @@ public class AuditLogService {
         }
     }
 
-    public List<AuditLogResponse> list(String query, String action) {
+    public PageResponse<AuditLogResponse> list(String query, String action, int page, int size) {
         String needle = query == null ? "" : query.trim().toLowerCase(Locale.ROOT);
-        return auditLogRepository.findTop500ByOrderByCreatedAtDesc().stream()
+        List<AuditLogResponse> logs = auditLogRepository.findTop500ByOrderByCreatedAtDesc().stream()
                 .filter(log -> action == null || action.isBlank()
                         || action.equalsIgnoreCase(log.getAction()))
                 .filter(log -> needle.isEmpty() || Stream.of(
@@ -64,6 +65,7 @@ public class AuditLogService {
                         .anyMatch(value -> value.toLowerCase(Locale.ROOT).contains(needle)))
                 .map(this::toResponse)
                 .toList();
+        return PageResponse.of(logs, page, size);
     }
 
     private void save(String action,

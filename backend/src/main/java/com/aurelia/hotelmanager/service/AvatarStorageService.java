@@ -73,7 +73,7 @@ public class AvatarStorageService {
 
     public AvatarFile open(User user) {
         if (user.getAvatarObjectKey() == null || user.getAvatarObjectKey().isBlank()) {
-            throw new ResponseStatusException(HttpStatus.NOT_FOUND, "Tài khoản chưa có avatar");
+            throw new ResponseStatusException(HttpStatus.NOT_FOUND, "Account has no avatar");
         }
 
         try {
@@ -91,7 +91,7 @@ public class AvatarStorageService {
             return new AvatarFile(stream, contentType, stat.size());
         } catch (Exception exception) {
             throw new ResponseStatusException(HttpStatus.NOT_FOUND,
-                    "Không thể tải avatar từ MinIO", exception);
+                    "Could not load avatar from MinIO", exception);
         }
     }
 
@@ -110,7 +110,7 @@ public class AvatarStorageService {
         }
         if (file.getSize() > maxFileSize) {
             throw new ResponseStatusException(HttpStatus.PAYLOAD_TOO_LARGE,
-                    "Avatar không được vượt quá 5 MB");
+                    "Avatar must not exceed 5 MB");
         }
 
         String contentType = file.getContentType() == null
@@ -127,13 +127,13 @@ public class AvatarStorageService {
         try {
             if (!minioClient.bucketExists(BucketExistsArgs.builder().bucket(bucket).build())) {
                 throw new ResponseStatusException(HttpStatus.SERVICE_UNAVAILABLE,
-                        "MinIO bucket không tồn tại: " + bucket);
+                        "MinIO bucket does not exist: " + bucket);
             }
         } catch (ResponseStatusException exception) {
             throw exception;
         } catch (Exception exception) {
             throw new ResponseStatusException(HttpStatus.SERVICE_UNAVAILABLE,
-                    "Không thể kết nối đến MinIO", exception);
+                    "Could not connect to MinIO", exception);
         }
     }
 
@@ -147,7 +147,7 @@ public class AvatarStorageService {
                     .build());
         } catch (Exception exception) {
             throw new ResponseStatusException(HttpStatus.SERVICE_UNAVAILABLE,
-                    "Không thể upload avatar lên MinIO", exception);
+                    "Could not upload avatar to MinIO", exception);
         }
     }
 
@@ -158,7 +158,7 @@ public class AvatarStorageService {
                     .object(objectKey)
                     .build());
         } catch (Exception exception) {
-            log.warn("Không thể xóa avatar cũ khỏi MinIO: {}", objectKey, exception);
+            log.warn("Could not delete the old avatar from MinIO: {}", objectKey, exception);
         }
     }
 

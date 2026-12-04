@@ -15,7 +15,8 @@ const http = createHttpClient({
 export const authApi = createAuthApi(http);
 export const authService = createAuthService({ api: authApi, storage });
 export const staffApi = {
-  list: () => http.get('/auth/staff'),
+  list: () => http.get('/auth/staff?size=200').then((data) => data?.items || []),
+  page: (params) => http.get(`/auth/staff${toQuery(params)}`),
   create: (data) => http.post('/auth/staff', data),
   update: (id, data) => http.put(`/auth/staff/${id}`, data),
   delete: (id) => http.delete(`/auth/staff/${id}`),
@@ -61,6 +62,10 @@ export const accessApi = {
   replaceRolePermissions: (roleId, permissionIds) => http.put(`/roles/${roleId}/permissions`, { permissionIds }),
 };
 
+export const dashboardApi = {
+  summary: () => http.get('/dashboard/summary'),
+};
+
 export const notificationApi = {
   list: () => http.get('/notifications'),
   markRead: (id) => http.put(`/notifications/${id}/read`, {}),
@@ -78,10 +83,12 @@ export const housekeepingApi = {
 
 export const auditApi = {
   list: (params) => http.get(`/audit-logs${toQuery(params)}`),
+  page: (params) => http.get(`/audit-logs${toQuery(params)}`),
 };
 
 export const guestApi = {
-  list: (q) => http.get(`/guests${toQuery({ q })}`),
+  list: (q) => http.get(`/guests${toQuery({ q, size: 200 })}`).then((data) => data?.items || []),
+  page: (params) => http.get(`/guests${toQuery(params)}`),
   get: (id) => http.get(`/guests/${id}`),
   create: (data) => http.post('/guests', data),
   update: (id, data) => http.put(`/guests/${id}`, data),
@@ -102,7 +109,9 @@ export const reservationApi = {
 };
 
 export const paymentApi = {
-  list: (params) => http.get(`/payments${toQuery(params)}`),
+  list: (params) => http.get(`/payments${toQuery({ ...params, size: 200 })}`).then((data) => data?.items || []),
+  page: (params) => http.get(`/payments${toQuery(params)}`),
+  summary: () => http.get('/payments/summary'),
   byReservation: (reservationId) => http.get(`/payments/reservation/${reservationId}`),
   create: (data) => http.post('/payments', data),
   refund: (id) => http.post(`/payments/${id}/refund`),

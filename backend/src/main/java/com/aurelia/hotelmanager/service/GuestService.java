@@ -2,6 +2,7 @@ package com.aurelia.hotelmanager.service;
 
 import com.aurelia.hotelmanager.dto.request.GuestRequest;
 import com.aurelia.hotelmanager.dto.response.GuestResponse;
+import com.aurelia.hotelmanager.dto.response.PageResponse;
 import com.aurelia.hotelmanager.mapper.GuestMapper;
 import com.aurelia.hotelmanager.model.Guest;
 import com.aurelia.hotelmanager.repository.GuestRepository;
@@ -26,12 +27,13 @@ public class GuestService {
     private final ReservationRepository reservationRepository;
     private final GuestMapper guestMapper;
 
-    public List<GuestResponse> list(String query) {
+    public PageResponse<GuestResponse> list(String query, int page, int size) {
         String needle = normalizeQuery(query);
-        return guestRepository.findAll(Sort.by(Sort.Direction.DESC, "createdAt")).stream()
+        List<GuestResponse> guests = guestRepository.findAll(Sort.by(Sort.Direction.DESC, "createdAt")).stream()
                 .filter(guest -> matches(guest, needle))
                 .map(guest -> guestMapper.toResponse(guest, reservationRepository.countByGuestId(guest.getId())))
                 .toList();
+        return PageResponse.of(guests, page, size);
     }
 
     public GuestResponse get(Long id) {
