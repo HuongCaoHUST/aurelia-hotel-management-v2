@@ -1926,3 +1926,15 @@ header.aurelia-header .aurelia-nav-cta:hover {
     backdrop-filter: none !important;
     background: rgba(255, 255, 255, .05);
 }
+
+/* Performance: remove the heavy blur used by the decorative shape masks */
+.shape-mask-1 {
+    -webkit-backdrop-filter: none !important;
+    backdrop-filter: none !important;
+    background: rgba(255, 255, 255, .04);
+}
+
+/* WOW.js is disabled, so keep its targets visible instead of waiting for scroll */
+.wow {
+    visibility: visible !important;
+}

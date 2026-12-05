@@ -25,3 +25,15 @@ const swiper = new Swiper('.swiper', {
   },
 
 });
+
+// Pause the hero autoplay while it is off-screen to avoid continuous repaints
+// during page scrolling.
+const heroSection = document.querySelector('#section-intro');
+if (heroSection && swiper.autoplay && 'IntersectionObserver' in window) {
+  new IntersectionObserver(function (entries) {
+    entries.forEach(function (entry) {
+      if (entry.isIntersecting) swiper.autoplay.start();
+      else swiper.autoplay.stop();
+    });
+  }, { threshold: 0.01 }).observe(heroSection);
+}

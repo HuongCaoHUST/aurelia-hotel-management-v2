@@ -1771,12 +1771,12 @@
            return $state;
          };
 
-         skrollr.init();
-
-         var s = skrollr.init();
-         if (s.isMobile()) {
-             s.destroy();
-         }
+         // skrollr parallax is not used on this page; it added two scroll listeners for nothing.
+         // skrollr.init();
+         // var s = skrollr.init();
+         // if (s.isMobile()) {
+         //     s.destroy();
+         // }
 
          $('.room-type').select2({
            minimumResultsForSearch: Infinity,
@@ -1861,7 +1861,7 @@
          custom_elements();
          init(); 
          
-         new WOW().init();
+         // new WOW().init(); // disabled: avoids a 20Hz scroll timer and dozens of animations
 
          
          // one page navigation
@@ -1912,11 +1912,17 @@
           * window | on scroll
           * --------------------------------------------------*/
          jQuery(window).on("scroll", function() {
+             if (window.__aureliaScrollFrame) return;
+             window.__aureliaScrollFrame = true;
+             window.requestAnimationFrame(function() {
+             window.__aureliaScrollFrame = false;
              /* functions */
              header_sticky();
              de_counter();
              de_progress();
-             init();
+             if (window.matchMedia("(min-width: 993px)").matches) {
+                 jQuery("header").toggleClass("smaller", window.pageYOffset > 0);
+             }
              backToTop();
              moveItItemNow();
 			 
@@ -1942,26 +1948,7 @@
                  }
              });
 
-             // magic begin
-               if (Array.prototype.some.call($('.section-dark'), function(element) {
-                var h = $(window).innerHeight();
-                var scrollPosition = $(window).scrollTop()+h/2;
-                var elementTop = $(element).offset().top;
-                var elementBottom = $(element).outerHeight() + elementTop;
-                if (scrollPosition > elementTop && scrollPosition < elementBottom) {
-                  return true;
-                }
-                else {
-                  return false;
-                }
-               })) {
-                $('.float-text').addClass('dark');
-                $('.scrollbar-v').addClass('dark');
-               } else {
-                $('.float-text').removeClass('dark');
-                $('.scrollbar-v').removeClass('dark');
-               }
-             // magic close
+             // magic block removed: no .float-text/.scrollbar-v elements on this page
 			 
 			 // acc
 			 $('.toggle').on("click", function(e) {
@@ -1999,23 +1986,16 @@
                  new_scroll_position = last_scroll_position;
             }
 
-            // scroll indicator
-            var pixels = $(document).scrollTop();
-            var pageHeight = $(document).height() - $(window).height();
-            var progress = (100 * pixels) / pageHeight;
-            $("div.scrollbar").css("width", progress + "%");
-            $("div.scrollbar-v").css("height", progress + "px");
-
-
+            // scroll indicator (only when the page actually renders one)
+            if (document.querySelector("div.scrollbar, div.scrollbar-v")) {
+                var pixels = $(document).scrollTop();
+                var pageHeight = $(document).height() - $(window).height();
+                var progress = (100 * pixels) / pageHeight;
+                $("div.scrollbar").css("width", progress + "%");
+                $("div.scrollbar-v").css("height", progress + "px");
+            }
+             });
          });
-         $(function() {
-             "use strict";
-             var x = 0;
-             setInterval(function() {
-                 x -= 1;
-                 $('.bg-loop').css('background-position', x + 'px 0');
-             }, 50);
-         })
 		 
 		
      });
