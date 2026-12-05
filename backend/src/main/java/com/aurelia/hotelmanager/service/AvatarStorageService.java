@@ -4,6 +4,7 @@ import com.aurelia.hotelmanager.dto.response.AvatarResponse;
 import com.aurelia.hotelmanager.model.User;
 import com.aurelia.hotelmanager.repository.UserRepository;
 import io.minio.BucketExistsArgs;
+import io.minio.MakeBucketArgs;
 import io.minio.GetObjectArgs;
 import io.minio.GetObjectResponse;
 import io.minio.MinioClient;
@@ -125,12 +126,16 @@ public class AvatarStorageService {
 
     private void ensureBucketExists() {
         try {
-            if (!minioClient.bucketExists(BucketExistsArgs.builder().bucket(bucket).build())) {
-                throw new ResponseStatusException(HttpStatus.SERVICE_UNAVAILABLE,
-                        "MinIO bucket does not exist: " + bucket);
+            boolean exists = minioClient.bucketExists(BucketExistsArgs.builder().bucket(bucket).build());
+            if (!exists) {
+                try {
+                    minioClient.makeBucket(MakeBucketArgs.builder().bucket(bucket).build());
+                } catch (Exception createException) {
+                    if (!minioClient.bucketExists(BucketExistsArgs.builder().bucket(bucket).build())) {
+                        throw createException;
+                    }
+                }
             }
-        } catch (ResponseStatusException exception) {
-            throw exception;
         } catch (Exception exception) {
             throw new ResponseStatusException(HttpStatus.SERVICE_UNAVAILABLE,
                     "Could not connect to MinIO", exception);
