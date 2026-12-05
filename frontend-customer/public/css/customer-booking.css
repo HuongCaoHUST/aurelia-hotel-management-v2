@@ -157,7 +157,7 @@
 
 .aurelia-search-bar-grid {
     display: grid;
-    grid-template-columns: 1fr 1fr 1.45fr auto;
+    grid-template-columns: minmax(0, 1.65fr) minmax(0, 1.2fr) auto;
     gap: 14px;
     align-items: end;
 }
@@ -1937,4 +1937,257 @@ header.aurelia-header .aurelia-nav-cta:hover {
 /* WOW.js is disabled, so keep its targets visible instead of waiting for scroll */
 .wow {
     visibility: visible !important;
+}
+
+/* Stay dates + calendar range picker (matches the staff Reservations picker) */
+.aurelia-dates-wrap {
+    position: relative;
+}
+
+.aurelia-dates-trigger {
+    display: flex;
+    width: 100%;
+    min-height: 44px;
+    align-items: center;
+    gap: 10px;
+    padding: 8px 12px;
+    border: 1px solid var(--aurelia-border);
+    border-radius: 0;
+    background: #fff;
+    color: var(--aurelia-text);
+    font: inherit;
+    text-align: left;
+    cursor: pointer;
+    transition: border-color .2s ease, box-shadow .2s ease;
+}
+
+.aurelia-dates-trigger:hover,
+.aurelia-dates-trigger[aria-expanded="true"] {
+    border-color: var(--aurelia-primary);
+    box-shadow: 0 0 0 3px rgba(204, 154, 132, .12);
+}
+
+.aurelia-dates-part {
+    display: grid;
+    gap: 1px;
+    min-width: 0;
+}
+
+.aurelia-dates-part small {
+    color: var(--aurelia-muted);
+    font-size: 9px;
+    font-weight: 600;
+    letter-spacing: .06em;
+    text-transform: uppercase;
+}
+
+.aurelia-dates-part strong {
+    color: var(--aurelia-text);
+    font-size: 13px;
+    font-weight: 600;
+    white-space: nowrap;
+}
+
+.aurelia-dates-arrow {
+    color: var(--aurelia-primary);
+    font-size: 15px;
+    flex-shrink: 0;
+}
+
+.aurelia-dates-nights {
+    margin-left: auto;
+    padding: 4px 8px;
+    border-radius: 20px;
+    background: #f4eadc;
+    color: var(--aurelia-primary-dark);
+    font-size: 10px;
+    font-weight: 600;
+    white-space: nowrap;
+}
+
+.aurelia-calendar {
+    position: absolute;
+    z-index: 130;
+    top: calc(100% + 8px);
+    left: 0;
+    width: min(390px, calc(100vw - 40px));
+    padding: 14px;
+    border: 1px solid var(--aurelia-border);
+    border-radius: 0;
+    background: var(--aurelia-surface);
+    box-shadow: 0 16px 40px rgba(37, 35, 33, .14);
+}
+
+.aurelia-calendar[hidden] {
+    display: none !important;
+}
+
+.aurelia-calendar-summary {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    margin-bottom: 10px;
+    padding-bottom: 10px;
+    border-bottom: 1px solid var(--aurelia-border);
+}
+
+.aurelia-calendar-summary > span:not(.aurelia-calendar-arrow):not(.aurelia-calendar-nights) {
+    display: grid;
+    flex: 1;
+    gap: 1px;
+    min-width: 0;
+}
+
+.aurelia-calendar-summary small {
+    color: var(--aurelia-muted);
+    font-size: 9px;
+    letter-spacing: .06em;
+    text-transform: uppercase;
+}
+
+.aurelia-calendar-summary strong {
+    color: var(--aurelia-text);
+    font-size: 12px;
+    font-weight: 600;
+    white-space: nowrap;
+}
+
+.aurelia-calendar-arrow {
+    color: var(--aurelia-primary);
+    font-size: 15px;
+}
+
+.aurelia-calendar-nights {
+    margin-left: auto;
+    padding: 4px 8px;
+    border-radius: 20px;
+    background: #f4eadc;
+    color: var(--aurelia-primary-dark);
+    font-size: 10px;
+    font-weight: 600;
+    white-space: nowrap;
+}
+
+.aurelia-calendar-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    margin-bottom: 8px;
+}
+
+.aurelia-calendar-head strong {
+    color: var(--aurelia-text);
+    font-family: Georgia, 'Times New Roman', serif;
+    font-size: 16px;
+    font-weight: 400;
+}
+
+.aurelia-calendar-nav {
+    display: grid;
+    width: 30px;
+    height: 30px;
+    place-items: center;
+    border: 1px solid var(--aurelia-border);
+    border-radius: 0;
+    background: var(--aurelia-surface);
+    color: var(--aurelia-primary-dark);
+    font-size: 18px;
+    line-height: 1;
+    cursor: pointer;
+}
+
+.aurelia-calendar-nav:hover {
+    border-color: var(--aurelia-primary);
+    background: #fbf6ef;
+}
+
+.aurelia-calendar-weekdays,
+.aurelia-calendar-grid {
+    display: grid;
+    grid-template-columns: repeat(7, 1fr);
+    gap: 4px;
+}
+
+.aurelia-calendar-weekdays {
+    margin-bottom: 4px;
+}
+
+.aurelia-calendar-weekdays span {
+    color: var(--aurelia-muted);
+    font-size: 9px;
+    letter-spacing: .06em;
+    text-align: center;
+    text-transform: uppercase;
+}
+
+.aurelia-calendar-day {
+    display: grid;
+    height: 34px;
+    place-items: center;
+    padding: 0;
+    border: 1px solid transparent;
+    border-radius: 2px;
+    background: transparent;
+    color: var(--aurelia-text);
+    font: inherit;
+    font-size: 12px;
+    cursor: pointer;
+}
+
+.aurelia-calendar-day:hover:not(:disabled) {
+    border-color: #e2d3bf;
+    background: #fbf6ef;
+}
+
+.aurelia-calendar-day.is-outside {
+    color: #c4bcb3;
+}
+
+.aurelia-calendar-day.is-today {
+    box-shadow: inset 0 0 0 1px var(--aurelia-primary);
+}
+
+.aurelia-calendar-day.is-in-range {
+    background: #f4eadc;
+}
+
+.aurelia-calendar-day.is-start,
+.aurelia-calendar-day.is-end {
+    border-color: var(--aurelia-primary);
+    background: var(--aurelia-primary);
+    color: #fff;
+}
+
+.aurelia-calendar-day.is-start:hover,
+.aurelia-calendar-day.is-end:hover {
+    border-color: var(--aurelia-primary-dark);
+    background: var(--aurelia-primary-dark);
+}
+
+.aurelia-calendar-day:disabled {
+    color: #d3ccc4;
+    opacity: .6;
+    cursor: not-allowed;
+}
+
+.aurelia-calendar-hint {
+    margin-top: 8px;
+    color: var(--aurelia-muted);
+    font-size: 11px;
+    text-align: center;
+}
+
+@media (max-width: 575px) {
+    .aurelia-dates-trigger {
+        gap: 8px;
+    }
+
+    .aurelia-dates-part strong {
+        font-size: 12px;
+    }
+
+    .aurelia-dates-nights {
+        font-size: 9px;
+    }
 }

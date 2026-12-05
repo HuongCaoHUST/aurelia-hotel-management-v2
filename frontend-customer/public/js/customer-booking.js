@@ -10,6 +10,12 @@ document.addEventListener("DOMContentLoaded", () => {
     // Search bar elements
     const checkinInput = $("booking-checkin");
     const checkoutInput = $("booking-checkout");
+    const datesWrap = document.querySelector(".aurelia-dates-wrap");
+    const datesTrigger = $("booking-dates-trigger");
+    const calendarEl = $("booking-calendar");
+    const checkinLabel = $("booking-checkin-label");
+    const checkoutLabel = $("booking-checkout-label");
+    const nightsLabelEl = $("booking-nights-label");
     const occupancyTrigger = $("booking-occupancy-trigger");
     const occupancyPopover = $("booking-occupancy-popover");
     const occupancyText = $("booking-occupancy-text");
@@ -100,6 +106,13 @@ document.addEventListener("DOMContentLoaded", () => {
         recommendedPlan: []
     };
 
+    // Calendar range picker state
+    let calendarMonth = new Date(today.getFullYear(), today.getMonth(), 1);
+    let calendarStart = state.checkin;
+    let calendarEnd = state.checkout;
+    let calendarHover = null;
+    let calendarOpen = false;
+
     const totalGuests = () => state.adults + state.children;
 
     const getSelectedRooms = () => {
@@ -135,6 +148,128 @@ document.addEventListener("DOMContentLoaded", () => {
 
         const diff = Math.round((parseDateStr(state.checkout) - parseDateStr(state.checkin)) / 86400000);
         state.nights = Math.max(1, diff);
+    };
+
+    const nightsBetweenDates = (start, end) => {
+        const from = parseDateStr(start);
+        const to = parseDateStr(end);
+        if (!from || !to) return 0;
+        return Math.max(0, Math.round((to - from) / 86400000));
+    };
+
+    const updateDateLabels = () => {
+        const start = calendarOpen ? calendarStart : state.checkin;
+        const end = calendarOpen ? calendarEnd : state.checkout;
+        checkinLabel.textContent = start ? formatDisplayDate(start) : "Select date";
+        checkoutLabel.textContent = end ? formatDisplayDate(end) : "Select date";
+        const nights = nightsBetweenDates(start, end);
+        nightsLabelEl.textContent = end
+            ? pluralize(nights || 1, "night", "nights")
+            : (start ? "Pick check-out" : "Pick check-in");
+    };
+
+    const renderCalendar = () => {
+        const first = new Date(calendarMonth.getFullYear(), calendarMonth.getMonth(), 1);
+        const offset = (first.getDay() + 6) % 7;
+        const start = new Date(first);
+        start.setDate(first.getDate() - offset);
+        const todayIso = toDateStr(today);
+        const previewEnd = calendarEnd || (calendarStart && calendarHover && calendarHover > calendarStart ? calendarHover : null);
+        const nights = nightsBetweenDates(calendarStart, calendarEnd);
+        const monthLabel = first.toLocaleDateString("en-US", { month: "long", year: "numeric" });
+
+        let html = `
+            <div class="aurelia-calendar-summary">
+                <span><small>Check-in</small><strong>${calendarStart ? formatDisplayDate(calendarStart) : "Select date"}</strong></span>
+                <span class="aurelia-calendar-arrow">→</span>
+                <span><small>Check-out</small><strong>${calendarEnd ? formatDisplayDate(calendarEnd) : "Select date"}</strong></span>
+                <span class="aurelia-calendar-nights">${calendarEnd ? pluralize(nights || 1, "night", "nights") : (calendarStart ? "Pick check-out" : "Pick check-in")}</span>
+            </div>
+            <div class="aurelia-calendar-head">
+                <button type="button" class="aurelia-calendar-nav" data-calendar-nav="-1" aria-label="Previous month">‹</button>
+                <strong>${monthLabel}</strong>
+                <button type="button" class="aurelia-calendar-nav" data-calendar-nav="1" aria-label="Next month">›</button>
+            </div>
+            <div class="aurelia-calendar-weekdays">${["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"].map((day) => `<span>${day}</span>`).join("")}</div>
+            <div class="aurelia-calendar-grid">`;
+
+        for (let index = 0; index < 42; index++) {
+            const date = new Date(start);
+            date.setDate(start.getDate() + index);
+            const iso = toDateStr(date);
+            const outside = date.getMonth() !== first.getMonth();
+            const disabled = iso < todayIso;
+            const classes = ["aurelia-calendar-day"];
+            if (outside) classes.push("is-outside");
+            if (iso === calendarStart) classes.push("is-start");
+            if (iso === calendarEnd) classes.push("is-end");
+            if (calendarStart && previewEnd && iso > calendarStart && iso < previewEnd) classes.push("is-in-range");
+            if (iso === todayIso) classes.push("is-today");
+            html += `<button type="button" class="${classes.join(" ")}" data-calendar-date="${iso}" ${disabled ? "disabled" : ""}>${date.getDate()}</button>`;
+        }
+
+        html += `</div>
+            <div class="aurelia-calendar-hint">${
+                !calendarStart ? "Choose a check-in date"
+                    : !calendarEnd ? "Now choose a check-out date"
+                        : `${pluralize(nights || 1, "night", "nights")} selected`
+            }</div>`;
+        calendarEl.innerHTML = html;
+    };
+
+    const applyDateRange = (start, end) => {
+        state.checkin = start;
+        state.checkout = end;
+        checkinInput.value = start;
+        checkoutInput.value = end;
+        syncDates();
+        calendarStart = state.checkin;
+        calendarEnd = state.checkout;
+        updateDateLabels();
+        renderRoomCards();
+        updateSmartRecommendation();
+        updateSummary();
+    };
+
+    const openCalendar = () => {
+        calendarStart = state.checkin;
+        calendarEnd = state.checkout;
+        calendarHover = null;
+        const base = parseDateStr(calendarStart) || today;
+        calendarMonth = new Date(base.getFullYear(), base.getMonth(), 1);
+        calendarOpen = true;
+        renderCalendar();
+        updateDateLabels();
+        calendarEl.hidden = false;
+        datesTrigger.setAttribute("aria-expanded", "true");
+    };
+
+    const closeCalendar = () => {
+        calendarOpen = false;
+        calendarHover = null;
+        calendarEl.hidden = true;
+        datesTrigger.setAttribute("aria-expanded", "false");
+        updateDateLabels();
+    };
+
+    const pickCalendarDate = (iso) => {
+        if (!iso || iso < toDateStr(today)) return;
+        const pickingNewRange = !calendarStart || (calendarStart && calendarEnd);
+        if (pickingNewRange) {
+            calendarStart = iso;
+            calendarEnd = "";
+        } else if (iso <= calendarStart) {
+            calendarStart = iso;
+            calendarEnd = "";
+        } else {
+            calendarEnd = iso;
+            applyDateRange(calendarStart, calendarEnd);
+            closeCalendar();
+            return;
+        }
+        calendarHover = null;
+        renderCalendar();
+        updateDateLabels();
     };
 
     // Update the Guests & Rooms counter
@@ -528,6 +663,9 @@ document.addEventListener("DOMContentLoaded", () => {
             occupancyPopover.hidden = true;
             occupancyTrigger.setAttribute("aria-expanded", "false");
         }
+        if (calendarOpen && datesWrap && !datesWrap.contains(e.target)) {
+            closeCalendar();
+        }
     });
 
     document.querySelectorAll("[data-counter-btn]").forEach((btn) => {
@@ -545,16 +683,41 @@ document.addEventListener("DOMContentLoaded", () => {
         });
     });
 
-    // Automatically adjust the minimum check-out date when check-in changes
-    checkinInput.addEventListener("change", () => {
-        if (!checkinInput.value) return;
-        const d = parseDateStr(checkinInput.value);
-        d.setDate(d.getDate() + 1);
-        const minOut = toDateStr(d);
-        checkoutInput.min = minOut;
-        if (!checkoutInput.value || parseDateStr(checkoutInput.value) <= parseDateStr(checkinInput.value)) {
-            checkoutInput.value = minOut;
+    // Stay dates calendar
+    datesTrigger.addEventListener("click", (event) => {
+        event.stopPropagation();
+        if (calendarOpen) closeCalendar();
+        else openCalendar();
+    });
+
+    calendarEl.addEventListener("click", (event) => {
+        event.stopPropagation();
+        const nav = event.target.closest("[data-calendar-nav]");
+        if (nav) {
+            calendarMonth = new Date(
+                calendarMonth.getFullYear(),
+                calendarMonth.getMonth() + Number(nav.dataset.calendarNav),
+                1
+            );
+            renderCalendar();
+            return;
         }
+        const day = event.target.closest("[data-calendar-date]");
+        if (day && !day.disabled) pickCalendarDate(day.dataset.calendarDate);
+    });
+
+    calendarEl.addEventListener("mouseover", (event) => {
+        const day = event.target.closest("[data-calendar-date]");
+        if (!day || day.disabled) return;
+        if (calendarHover === day.dataset.calendarDate) return;
+        calendarHover = day.dataset.calendarDate;
+        renderCalendar();
+    });
+
+    calendarEl.addEventListener("mouseleave", () => {
+        if (!calendarHover) return;
+        calendarHover = null;
+        renderCalendar();
     });
 
     // Submit the search bar -> call the availability API
@@ -775,6 +938,9 @@ document.addEventListener("DOMContentLoaded", () => {
     // Initialize the page
     (async () => {
         syncDates();
+        calendarStart = state.checkin;
+        calendarEnd = state.checkout;
+        updateDateLabels();
         updateOccupancyUI();
         try {
             await fetchAvailability(state.checkin, state.checkout);

@@ -936,14 +936,23 @@
                     <div class="aurelia-search-panel">
                         <form id="aurelia-search-form">
                             <div class="aurelia-search-bar-grid">
-                                <div class="aurelia-field">
-                                    <label for="booking-checkin">Check-in date</label>
-                                    <input type="date" id="booking-checkin" required>
-                                </div>
-
-                                <div class="aurelia-field">
-                                    <label for="booking-checkout">Check-out date</label>
-                                    <input type="date" id="booking-checkout" required>
+                                <div class="aurelia-field aurelia-dates-wrap">
+                                    <label>Stay dates</label>
+                                    <button type="button" id="booking-dates-trigger" class="aurelia-dates-trigger" aria-expanded="false">
+                                        <span class="aurelia-dates-part">
+                                            <small>Check-in</small>
+                                            <strong id="booking-checkin-label">—</strong>
+                                        </span>
+                                        <span class="aurelia-dates-arrow">→</span>
+                                        <span class="aurelia-dates-part">
+                                            <small>Check-out</small>
+                                            <strong id="booking-checkout-label">—</strong>
+                                        </span>
+                                        <span class="aurelia-dates-nights" id="booking-nights-label"></span>
+                                    </button>
+                                    <input type="hidden" id="booking-checkin">
+                                    <input type="hidden" id="booking-checkout">
+                                    <div id="booking-calendar" class="aurelia-calendar" hidden></div>
                                 </div>
 
                                 <div class="aurelia-field aurelia-occupancy-wrap">
