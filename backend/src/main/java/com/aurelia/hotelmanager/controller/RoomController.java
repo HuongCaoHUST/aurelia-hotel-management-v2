@@ -63,6 +63,17 @@ public class RoomController {
         return roomService.bulkCreate(request);
     }
 
+    @PostMapping(value = "/{id}/images", consumes = MediaType.MULTIPART_FORM_DATA_VALUE)
+    public RoomResponse addImages(@PathVariable Long id,
+                                  @RequestPart(value = "images", required = false) List<MultipartFile> images) {
+        return roomService.addImages(id, images);
+    }
+
+    @DeleteMapping("/{id}/images/{photoId}")
+    public RoomResponse deleteImage(@PathVariable Long id, @PathVariable Long photoId) {
+        return roomService.deleteImage(id, photoId);
+    }
+
     @PutMapping("/{id}")
     public RoomResponse update(@PathVariable Long id,
                                @Valid @RequestBody RoomUpdateRequest request) {

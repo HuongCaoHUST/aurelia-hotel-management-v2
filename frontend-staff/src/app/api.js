@@ -41,6 +41,8 @@ export const roomApi = {
   updateStatus: (id, status) => http.put(`/rooms/${id}/status`, { status }),
   delete: (id) => http.delete(`/rooms/${id}`),
   image: (roomId, photoId) => http.getBlob(`/rooms/${roomId}/images/${photoId}`),
+  addImages: (id, data) => http.post(`/rooms/${id}/images`, data),
+  deleteImage: (id, photoId) => http.delete(`/rooms/${id}/images/${photoId}`),
 };
 export const amenityApi = {
   groups: () => http.get('/amenities/groups'),

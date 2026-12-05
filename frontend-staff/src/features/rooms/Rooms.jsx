@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import { roomApi, roomTypeApi } from '../../app/api.js';
 import { DeleteConfirmModal } from './DeleteConfirmModal.jsx';
 
@@ -198,6 +198,11 @@ export function Rooms({ onNotice }) {
     return saved;
   }
 
+  function applyRoomUpdate(updated) {
+    setRooms((current) => sortRooms(current.map((item) => item.id === updated.id ? updated : item)));
+    setSelectedRoom(updated);
+  }
+
   return <>
     <div className="page-heading rooms-heading">
       <div>
@@ -276,6 +281,7 @@ export function Rooms({ onNotice }) {
       onEdit={() => { setEditingRoom(selectedRoom); setSelectedRoom(null); }}
       onDelete={() => setDeleteConfirmRoom(selectedRoom)}
       onStatusChange={(status) => changeRoomStatus(selectedRoom, status)}
+      onRoomUpdated={applyRoomUpdate}
     />}
     {editingRoom && <RoomEditModal room={editingRoom} roomTypes={roomTypes} saving={saving} onClose={() => !saving && setEditingRoom(null)} onSubmit={updateRoom} />}
     {deleteConfirmRoom && <DeleteConfirmModal entityLabel="Room" itemName={`room ${deleteConfirmRoom.roomNumber}`} itemDetails={`${deleteConfirmRoom.roomTypeName} · Floor ${deleteConfirmRoom.floor}`} description="This action permanently removes this room and cannot be undone." warning="Deletion is blocked when this room is linked to a reservation." dialogId="delete-room" isDeleting={deletingRoomId === deleteConfirmRoom.id} onClose={() => setDeleteConfirmRoom(null)} onConfirm={() => removeRoom(deleteConfirmRoom)} />}
@@ -322,11 +328,14 @@ function RoomImage({ room, photo, className = 'room-card-image', loadingClassNam
   return source ? <img className={className} src={source} alt={`${room.roomNumber} - ${photo.originalFilename || 'room image'}`} /> : <div className={loadingClassName} />;
 }
 
-function RoomDetailsModal({ room, onClose, onEdit, onDelete, onStatusChange }) {
+function RoomDetailsModal({ room, onClose, onEdit, onDelete, onStatusChange, onRoomUpdated }) {
   const photoCount = room.photos?.length || 0;
   const [activeIndex, setActiveIndex] = useState(0);
   const [nextStatus, setNextStatus] = useState(room.status);
   const [isSavingStatus, setSavingStatus] = useState(false);
+  const [isUploading, setUploading] = useState(false);
+  const [uploadError, setUploadError] = useState('');
+  const fileInputRef = useRef(null);
   const activePhoto = room.photos?.[activeIndex];
   const thumbnailStart = Math.min(Math.max(activeIndex - 2, 0), Math.max(photoCount - 5, 0));
   const thumbnails = room.photos?.slice(thumbnailStart, thumbnailStart + 5) || [];
@@ -335,12 +344,48 @@ function RoomDetailsModal({ room, onClose, onEdit, onDelete, onStatusChange }) {
     setNextStatus(room.status);
   }, [room.id, room.status]);
 
+  useEffect(() => {
+    setActiveIndex((current) => Math.min(current, Math.max(photoCount - 1, 0)));
+  }, [photoCount]);
+
   async function saveStatus() {
     setSavingStatus(true);
     try {
       await onStatusChange(nextStatus);
     } finally {
       setSavingStatus(false);
+    }
+  }
+
+  async function handleUpload(event) {
+    const files = Array.from(event.target.files || []);
+    event.target.value = '';
+    if (!files.length) return;
+    setUploading(true);
+    setUploadError('');
+    try {
+      const formData = new FormData();
+      files.forEach((file) => formData.append('images', file));
+      const updated = await roomApi.addImages(room.id, formData);
+      onRoomUpdated?.(updated);
+    } catch (error) {
+      setUploadError(error.message || 'Could not upload room images.');
+    } finally {
+      setUploading(false);
+    }
+  }
+
+  async function handleDeletePhoto() {
+    if (!activePhoto) return;
+    setUploading(true);
+    setUploadError('');
+    try {
+      const updated = await roomApi.deleteImage(room.id, activePhoto.id);
+      onRoomUpdated?.(updated);
+    } catch (error) {
+      setUploadError(error.message || 'Could not delete room image.');
+    } finally {
+      setUploading(false);
     }
   }
 
@@ -379,6 +424,13 @@ function RoomDetailsModal({ room, onClose, onEdit, onDelete, onStatusChange }) {
             </select></label>
             <button className="secondary-button" type="button" onClick={saveStatus} disabled={isSavingStatus || nextStatus === room.status}>{isSavingStatus ? 'Saving…' : 'Update status'}</button>
           </div>
+          <div className="room-status-editor">
+            <label>Room images<span className="field-hint">{photoCount}/10 images</span></label>
+            <input ref={fileInputRef} type="file" accept="image/jpeg,image/png,image/gif,image/webp" multiple hidden onChange={handleUpload} />
+            <button className="secondary-button" type="button" onClick={() => fileInputRef.current?.click()} disabled={isUploading || photoCount >= 10}>{isUploading ? 'Uploading…' : 'Add images'}</button>
+            <button className="secondary-button" type="button" onClick={handleDeletePhoto} disabled={isUploading || !activePhoto}>Delete current</button>
+          </div>
+          {uploadError && <p className="field-hint" style={{ color: '#a7625d' }}>{uploadError}</p>}
           <div className="room-details-actions">
             <button className="secondary-button" type="button" onClick={onEdit}>Edit room</button>
             <button className="danger-button" type="button" onClick={() => onDelete(room)}>Delete room</button>
