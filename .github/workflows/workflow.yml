@@ -1,10 +1,8 @@
-name: Docker Publish
+name: CI / Docker Publish
 
 on:
   push:
-    branches:
-      - master
-      - main
+  pull_request:
   workflow_dispatch:
 
 permissions:
@@ -15,8 +13,68 @@ concurrency:
   cancel-in-progress: true
 
 jobs:
+  backend-test:
+    name: Backend tests (Maven)
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+
+    steps:
+      - name: Checkout source
+        uses: actions/checkout@v4
+
+      - name: Set up JDK 22
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '22'
+          cache: maven
+
+      - name: Run backend tests
+        working-directory: backend
+        run: mvn -B -ntp test
+
+  frontend-build:
+    name: Frontend build (staff + customer)
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+
+    steps:
+      - name: Checkout source
+        uses: actions/checkout@v4
+
+      - name: Set up Node 22
+        uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+          cache: npm
+          cache-dependency-path: |
+            frontend-staff/package-lock.json
+            frontend-customer/package-lock.json
+
+      - name: Test shared package
+        working-directory: packages/shared
+        run: npm test
+
+      - name: Test & build staff UI
+        working-directory: frontend-staff
+        run: |
+          npm ci
+          npm test --if-present
+          npm run build
+
+      - name: Test & build customer UI
+        working-directory: frontend-customer
+        run: |
+          npm ci
+          npm test --if-present
+          npm run build
+
   publish:
     name: Build & push images to Docker Hub
+    if: github.event_name == 'workflow_dispatch' || (github.event_name == 'push' && (github.ref == 'refs/heads/master' || github.ref == 'refs/heads/main'))
+    needs:
+      - backend-test
+      - frontend-build
     runs-on: ubuntu-latest
     timeout-minutes: 40
 
@@ -63,6 +121,7 @@ jobs:
 
   deploy:
     name: Deploy
+    if: github.event_name == 'workflow_dispatch' || (github.event_name == 'push' && (github.ref == 'refs/heads/master' || github.ref == 'refs/heads/main'))
     runs-on: ubuntu-latest
     timeout-minutes: 10
     needs:
