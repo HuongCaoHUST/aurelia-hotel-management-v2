@@ -4,17 +4,17 @@
 ========================================= */
 
 :root {
-    --aurelia-bg: #F7F4EF;
-    --aurelia-surface: #FFFDF9;
-    --aurelia-white: #FFFFFF;
+    --aurelia-bg: #f7f4ef;
+    --aurelia-surface: #fffdf9;
+    --aurelia-white: #ffffff;
     --aurelia-text: #252321;
-    --aurelia-text-secondary: #5F5952;
-    --aurelia-muted: #77716B;
-    --aurelia-primary: #AB8965;
+    --aurelia-text-secondary: #5d554e;
+    --aurelia-muted: #88817a;
+    --aurelia-primary: #CC9A84;
     --aurelia-primary-dark: #876847;
-    --aurelia-border: #E8E0D6;
-    --aurelia-border-input: #DDD5CA;
-    --aurelia-error: #B54747;
+    --aurelia-border: #e4ded6;
+    --aurelia-border-input: #e4ded6;
+    --aurelia-error: #a7625d;
 }
 
 .aurelia-booking-section,
@@ -22,7 +22,7 @@
 .aurelia-booking-section select,
 .aurelia-booking-section textarea,
 .aurelia-booking-section button {
-    font-family: 'Be Vietnam Pro', -apple-system, BlinkMacSystemFont, sans-serif !important;
+    font-family: 'DM Sans', Arial, sans-serif !important;
 }
 
 .aurelia-booking-section h1,
@@ -31,7 +31,7 @@
 .aurelia-booking-section h4,
 .aurelia-booking-section h5,
 .aurelia-modal-body h3 {
-    font-family: 'Playfair Display', Georgia, serif !important;
+    font-family: Georgia, 'Times New Roman', serif !important;
 }
 .aurelia-booking-section [hidden] {
     display: none !important;
@@ -1407,4 +1407,515 @@ header.aurelia-header .aurelia-nav-cta:hover {
         height: 20px !important;
         font-size: 11px !important;
     }
+}
+
+/* =========================================================
+   STAFF DESIGN SYSTEM THEME
+   Matches frontend-staff: cream + gold, DM Sans / Georgia,
+   square edges, thin borders and soft shadows.
+   ========================================================= */
+
+.aurelia-booking-section {
+    background: var(--aurelia-bg);
+    border-top: 1px solid var(--aurelia-border);
+    border-bottom: 1px solid var(--aurelia-border);
+    color: var(--aurelia-text);
+}
+
+.aurelia-booking-heading h2 {
+    margin-bottom: 10px;
+    font-family: Georgia, 'Times New Roman', serif;
+    font-size: clamp(34px, 3.6vw, 48px);
+    font-weight: 400;
+    letter-spacing: -.03em;
+}
+
+.aurelia-booking-heading p {
+    color: var(--aurelia-muted);
+    font-size: 14px;
+}
+
+.aurelia-booking-eyebrow {
+    font-size: 11px;
+    font-weight: 600;
+    letter-spacing: .22em;
+}
+
+/* Stepper — staff navigation chips */
+.aurelia-step-item {
+    padding: 10px 16px;
+    border-radius: 0;
+    font-size: 11px;
+    font-weight: 600;
+    letter-spacing: .08em;
+    text-transform: uppercase;
+}
+
+.aurelia-step-item.is-active {
+    background: var(--aurelia-surface);
+    color: var(--aurelia-text);
+    box-shadow: inset 3px 0 var(--aurelia-primary);
+}
+
+.aurelia-step-item.is-completed {
+    border-color: #cdb99f;
+    color: var(--aurelia-primary-dark);
+}
+
+.aurelia-step-num {
+    border-radius: 50%;
+    background: #f4eadc;
+    color: var(--aurelia-primary-dark);
+    font-size: 11px;
+    font-weight: 600;
+}
+
+.aurelia-step-item.is-active .aurelia-step-num {
+    background: var(--aurelia-primary);
+    color: #fff;
+}
+
+.aurelia-step-item.is-completed .aurelia-step-num {
+    background: #f4eadc;
+    color: var(--aurelia-primary-dark);
+}
+
+.aurelia-step-divider {
+    background: var(--aurelia-border);
+}
+
+/* Search panel & fields */
+.aurelia-search-panel {
+    padding: 22px 24px;
+    border: 1px solid var(--aurelia-border);
+    border-radius: 0;
+    background: var(--aurelia-surface);
+    box-shadow: 0 12px 34px rgba(59, 48, 39, .045);
+}
+
+.aurelia-field label {
+    margin: 0;
+    color: #5d554e;
+    font-size: 11px;
+    font-weight: 600;
+    letter-spacing: .06em;
+    text-transform: uppercase;
+}
+
+.aurelia-field input,
+.aurelia-field textarea,
+.aurelia-field select,
+.aurelia-occupancy-trigger,
+.aurelia-room-select,
+.aurelia-room-modal input,
+.aurelia-room-modal select {
+    border: 1px solid var(--aurelia-border);
+    border-radius: 0;
+    background: #fff;
+    color: var(--aurelia-text);
+    font-size: 13px;
+}
+
+.aurelia-field input,
+.aurelia-field select,
+.aurelia-occupancy-trigger {
+    min-height: 44px;
+}
+
+.aurelia-field input:focus,
+.aurelia-field textarea:focus,
+.aurelia-field select:focus,
+.aurelia-occupancy-trigger:hover,
+.aurelia-occupancy-trigger[aria-expanded="true"] {
+    border-color: var(--aurelia-primary);
+    box-shadow: 0 0 0 3px rgba(204, 154, 132, .12);
+}
+
+.aurelia-occupancy-popover {
+    border: 1px solid var(--aurelia-border);
+    border-radius: 0;
+    background: var(--aurelia-surface);
+    box-shadow: 0 14px 30px rgba(59, 48, 39, .14);
+}
+
+.aurelia-occupancy-row {
+    border-bottom: 1px solid #f0ebe5;
+}
+
+.aurelia-occupancy-label strong {
+    font-size: 13px;
+    font-weight: 600;
+}
+
+.aurelia-occupancy-label small {
+    font-size: 11px;
+    color: var(--aurelia-muted);
+}
+
+.aurelia-counter {
+    border: 1px solid var(--aurelia-border);
+    border-radius: 0;
+    background: #fff;
+}
+
+.aurelia-counter button {
+    background: #fbfaf8;
+    color: var(--aurelia-primary-dark);
+    font-size: 17px;
+}
+
+.aurelia-counter button:hover:not(:disabled) {
+    background: #f4eee7;
+}
+
+.aurelia-occupancy-done {
+    border: 1px solid var(--aurelia-primary);
+    border-radius: 0;
+    background: transparent;
+    color: var(--aurelia-primary-dark);
+    font-size: 11px;
+    font-weight: 600;
+    letter-spacing: .06em;
+    text-transform: uppercase;
+}
+
+.aurelia-occupancy-done:hover {
+    background: var(--aurelia-primary);
+    color: #fff;
+}
+
+/* Buttons — staff primary / secondary */
+.aurelia-primary-button {
+    min-height: 44px;
+    padding: 0 20px;
+    border: 1px solid var(--aurelia-primary);
+    border-radius: 0;
+    background: var(--aurelia-primary);
+    color: #fff;
+    font-size: 12px;
+    font-weight: 600;
+    letter-spacing: .04em;
+    text-transform: uppercase;
+}
+
+.aurelia-primary-button:hover:not(:disabled) {
+    border-color: var(--aurelia-primary-dark);
+    background: var(--aurelia-primary-dark);
+}
+
+.aurelia-outline-button,
+.aurelia-back-button {
+    border: 1px solid var(--aurelia-primary);
+    border-radius: 0;
+    background: transparent;
+    color: var(--aurelia-primary-dark);
+    font-size: 12px;
+    font-weight: 600;
+    letter-spacing: .04em;
+}
+
+.aurelia-outline-button:hover:not(:disabled),
+.aurelia-back-button:hover:not(:disabled) {
+    border-color: var(--aurelia-primary);
+    background: var(--aurelia-primary);
+    color: #fff;
+}
+
+.aurelia-text-link,
+.aurelia-room-detail {
+    color: var(--aurelia-primary-dark);
+    font-size: 12px;
+}
+
+.aurelia-text-link:hover,
+.aurelia-room-detail:hover {
+    color: var(--aurelia-text);
+    text-decoration: underline;
+}
+
+/* Results heading & recommendation */
+.aurelia-results-heading h3 {
+    font-family: Georgia, 'Times New Roman', serif;
+    font-weight: 400;
+    letter-spacing: -.02em;
+}
+
+.aurelia-recommend-box {
+    border: 1px solid var(--aurelia-border);
+    border-radius: 0;
+    background: #fbfaf8;
+    box-shadow: none;
+}
+
+.aurelia-recommend-info > span {
+    color: var(--aurelia-primary-dark);
+    font-size: 10px;
+    font-weight: 600;
+    letter-spacing: .12em;
+    text-transform: uppercase;
+}
+
+/* Room cards — staff room-card language */
+.aurelia-room-card {
+    border: 1px solid var(--aurelia-border);
+    border-radius: 0;
+    background: var(--aurelia-surface);
+    box-shadow: 0 10px 25px rgba(91, 72, 52, .035);
+    transition: transform .18s ease, box-shadow .18s ease, border-color .18s ease;
+}
+
+.aurelia-room-card:hover {
+    border-color: #cdb99f;
+    box-shadow: 0 12px 28px rgba(59, 48, 39, .11);
+    transform: translateY(-2px);
+}
+
+.aurelia-room-card.is-selected {
+    border-color: var(--aurelia-primary);
+    box-shadow: 0 0 0 3px rgba(204, 154, 132, .14);
+}
+
+.aurelia-room-media,
+.aurelia-room-media img {
+    border-radius: 0;
+}
+
+.aurelia-room-tag {
+    color: var(--aurelia-primary);
+    font-size: 10px;
+    font-weight: 600;
+    letter-spacing: .16em;
+}
+
+.aurelia-room-content h4 {
+    font-size: 24px;
+    font-weight: 400;
+    letter-spacing: -.02em;
+}
+
+.aurelia-room-desc {
+    color: var(--aurelia-muted);
+    font-size: 13px;
+    line-height: 1.55;
+}
+
+.aurelia-room-meta span {
+    color: var(--aurelia-muted);
+    font-size: 12px;
+}
+
+.aurelia-room-stock-badge {
+    padding: 5px 9px;
+    border-radius: 20px;
+    background: #e3f1ed;
+    color: #4f7d72;
+    font-size: 10px;
+    font-weight: 600;
+}
+
+.aurelia-perk-badge {
+    padding: 4px 9px;
+    border: 0;
+    border-radius: 20px;
+    background: #f4eadc;
+    color: var(--aurelia-primary-dark);
+    font-size: 10.5px;
+    font-weight: 500;
+}
+
+.aurelia-room-stay-label,
+.aurelia-room-night-rate {
+    color: var(--aurelia-muted);
+    font-size: 11px;
+}
+
+.aurelia-room-price {
+    font-family: Georgia, 'Times New Roman', serif;
+    font-size: 22px;
+    font-weight: 400;
+    color: var(--aurelia-text);
+}
+
+.aurelia-room-select {
+    min-height: 38px;
+    height: 38px;
+    padding: 0 10px;
+}
+
+.aurelia-capacity-hint {
+    border-radius: 0;
+    background: #f7ecd9;
+    color: #9b754c;
+}
+
+/* Sticky summary — staff panel */
+.aurelia-booking-summary {
+    border: 1px solid var(--aurelia-border);
+    border-radius: 0;
+    background: var(--aurelia-surface);
+    box-shadow: 0 12px 34px rgba(59, 48, 39, .045);
+}
+
+.aurelia-booking-summary h4 {
+    font-family: Georgia, 'Times New Roman', serif;
+    font-size: 21px;
+    font-weight: 400;
+    letter-spacing: -.02em;
+}
+
+.aurelia-summary-date-box {
+    border: 1px solid var(--aurelia-border);
+    border-radius: 0;
+    background: #fbfaf8;
+}
+
+.aurelia-summary-row {
+    border-bottom: 1px solid #f0ebe5;
+}
+
+.aurelia-summary-row span {
+    color: var(--aurelia-muted);
+    font-size: 12px;
+}
+
+.aurelia-summary-row strong {
+    color: var(--aurelia-text);
+    font-size: 13px;
+    font-weight: 600;
+}
+
+.aurelia-summary-selected-header {
+    border-bottom: 1px solid #f0ebe5;
+}
+
+.aurelia-summary-room-items li {
+    border-bottom: 1px solid #f0ebe5;
+    font-size: 13px;
+}
+
+.aurelia-summary-total strong {
+    font-family: Georgia, 'Times New Roman', serif;
+    font-size: 24px;
+    font-weight: 400;
+    color: var(--aurelia-text);
+}
+
+.aurelia-summary-note {
+    color: var(--aurelia-muted);
+    font-size: 11px;
+    line-height: 1.6;
+}
+
+/* Guest & confirmation cards */
+.aurelia-guest-card,
+.aurelia-confirm-card {
+    border: 1px solid var(--aurelia-border);
+    border-radius: 0;
+    background: var(--aurelia-surface);
+    box-shadow: 0 12px 34px rgba(59, 48, 39, .045);
+}
+
+.aurelia-guest-header h3,
+.aurelia-confirm-card h3 {
+    font-size: 28px;
+    font-weight: 400;
+    letter-spacing: -.02em;
+}
+
+.aurelia-guest-policy {
+    color: var(--aurelia-muted);
+    font-size: 11px;
+    line-height: 1.6;
+}
+
+.aurelia-confirm-badge {
+    border-radius: 20px;
+    background: #e3f1ed;
+    color: #4f7d72;
+    font-size: 11px;
+    font-weight: 600;
+    letter-spacing: .08em;
+}
+
+.aurelia-confirm-code-box {
+    border: 2px dashed var(--aurelia-border);
+    border-radius: 0;
+    background: #fbfaf8;
+}
+
+.aurelia-confirm-code-box strong {
+    font-family: Georgia, 'Times New Roman', serif;
+    font-weight: 400;
+    color: var(--aurelia-primary-dark);
+}
+
+.aurelia-confirm-block h5 {
+    font-weight: 600;
+}
+
+.aurelia-confirm-block p span {
+    color: var(--aurelia-muted);
+}
+
+/* Room detail modal */
+.aurelia-room-modal-backdrop {
+    background: rgba(37, 35, 33, .48);
+}
+
+.aurelia-room-modal-content {
+    border: 1px solid rgba(255, 255, 255, .45);
+    border-radius: 0;
+    background: var(--aurelia-surface);
+    box-shadow: 0 24px 70px rgba(41, 31, 22, .2);
+}
+
+.aurelia-modal-close {
+    display: grid;
+    width: 34px;
+    height: 34px;
+    place-items: center;
+    border-radius: 0;
+    color: var(--aurelia-muted);
+    font-size: 25px;
+    line-height: 1;
+}
+
+.aurelia-modal-close:hover {
+    color: var(--aurelia-text);
+}
+
+.aurelia-modal-body h3 {
+    font-size: 30px;
+    font-weight: 400;
+    letter-spacing: -.02em;
+}
+
+.aurelia-modal-meta span {
+    color: var(--aurelia-muted);
+    font-size: 12px;
+}
+
+.aurelia-modal-price span,
+.aurelia-modal-price small {
+    color: var(--aurelia-muted);
+    font-size: 11px;
+}
+
+.aurelia-modal-price strong {
+    font-family: Georgia, 'Times New Roman', serif;
+    font-weight: 400;
+    color: var(--aurelia-text);
+}
+
+/* Alerts */
+.aurelia-error {
+    color: #a7625d;
+    font-size: 12px;
+}
+
+.aurelia-capacity-warning {
+    border: 1px solid #efc9c4;
+    border-radius: 0;
+    background: #fff1ef;
+    color: #a45149;
 }
