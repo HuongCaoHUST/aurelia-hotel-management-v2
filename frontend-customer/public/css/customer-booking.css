@@ -1,0 +1,1410 @@
+/* =========================================
+   AURELIA - CUSTOMER BOOKING PAGE
+   (Booking.com UX Flow - Original Aurelia Palette)
+========================================= */
+
+:root {
+    --aurelia-bg: #F7F4EF;
+    --aurelia-surface: #FFFDF9;
+    --aurelia-white: #FFFFFF;
+    --aurelia-text: #252321;
+    --aurelia-text-secondary: #5F5952;
+    --aurelia-muted: #77716B;
+    --aurelia-primary: #AB8965;
+    --aurelia-primary-dark: #876847;
+    --aurelia-border: #E8E0D6;
+    --aurelia-border-input: #DDD5CA;
+    --aurelia-error: #B54747;
+}
+
+.aurelia-booking-section,
+.aurelia-booking-section input,
+.aurelia-booking-section select,
+.aurelia-booking-section textarea,
+.aurelia-booking-section button {
+    font-family: 'Be Vietnam Pro', -apple-system, BlinkMacSystemFont, sans-serif !important;
+}
+
+.aurelia-booking-section h1,
+.aurelia-booking-section h2,
+.aurelia-booking-section h3,
+.aurelia-booking-section h4,
+.aurelia-booking-section h5,
+.aurelia-modal-body h3 {
+    font-family: 'Playfair Display', Georgia, serif !important;
+}
+.aurelia-booking-section [hidden] {
+    display: none !important;
+}
+
+/* =========================================
+   MAIN BOOKING SECTION & STEPPER
+========================================= */
+
+.aurelia-booking-section {
+    padding: 65px 0 90px;
+    position: relative;
+    z-index: 10;
+    background: var(--aurelia-bg);
+    color: var(--aurelia-text);
+    border-bottom: 1px solid var(--aurelia-border);
+}
+
+.aurelia-booking-heading {
+    text-align: center;
+    max-width: 680px;
+    margin: 0 auto 28px;
+}
+
+.aurelia-booking-eyebrow {
+    display: block;
+    color: var(--aurelia-primary);
+    font-size: 11px;
+    font-weight: 700;
+    letter-spacing: 2px;
+    text-transform: uppercase;
+    margin-bottom: 8px;
+}
+
+.aurelia-booking-heading h2 {
+    font-size: 36px;
+    margin-bottom: 8px;
+    color: var(--aurelia-text);
+}
+
+.aurelia-booking-heading p {
+    color: var(--aurelia-muted);
+    margin: 0;
+}
+
+/* Stepper */
+.aurelia-stepper {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 14px;
+    margin-bottom: 28px;
+    flex-wrap: wrap;
+}
+
+.aurelia-step-item {
+    display: inline-flex;
+    align-items: center;
+    gap: 10px;
+    padding: 9px 16px;
+    border-radius: 999px;
+    border: 1px solid var(--aurelia-border);
+    background: var(--aurelia-surface);
+    color: var(--aurelia-muted);
+    font-size: 13px;
+    font-weight: 600;
+    transition: .2s ease;
+}
+
+.aurelia-step-num {
+    width: 24px;
+    height: 24px;
+    border-radius: 50%;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    background: var(--aurelia-bg);
+    color: var(--aurelia-text-secondary);
+    font-size: 12px;
+    font-weight: 700;
+}
+
+.aurelia-step-item.is-active {
+    border-color: var(--aurelia-primary);
+    color: var(--aurelia-text);
+    box-shadow: 0 0 0 3px rgba(171, 137, 101, .12);
+}
+
+.aurelia-step-item.is-active .aurelia-step-num {
+    background: var(--aurelia-primary);
+    color: var(--aurelia-white);
+}
+
+.aurelia-step-item.is-completed {
+    border-color: var(--aurelia-primary-dark);
+    color: var(--aurelia-primary-dark);
+    cursor: pointer;
+}
+
+.aurelia-step-item.is-completed .aurelia-step-num {
+    background: var(--aurelia-primary-dark);
+    color: var(--aurelia-white);
+}
+
+.aurelia-step-divider {
+    width: 28px;
+    height: 1px;
+    background: var(--aurelia-border-input);
+}
+
+/* =========================================
+   SEARCH PANEL & OCCUPANCY POPOVER
+========================================= */
+
+.aurelia-search-panel {
+    background: var(--aurelia-surface);
+    border: 1px solid var(--aurelia-border);
+    border-radius: 12px;
+    padding: 20px 22px;
+    box-shadow: 0 8px 25px rgba(37, 35, 33, .05);
+    margin-bottom: 32px;
+}
+
+.aurelia-search-bar-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr 1.45fr auto;
+    gap: 14px;
+    align-items: end;
+}
+
+.aurelia-field {
+    display: flex;
+    flex-direction: column;
+    gap: 7px;
+    min-width: 0;
+}
+
+.aurelia-field label {
+    font-size: 12px;
+    font-weight: 700;
+    letter-spacing: .4px;
+    color: var(--aurelia-text-secondary);
+    margin: 0;
+}
+
+.aurelia-field input,
+.aurelia-field textarea,
+.aurelia-field select {
+    width: 100%;
+    min-height: 46px;
+    padding: 10px 13px;
+    border: 1px solid var(--aurelia-border-input);
+    border-radius: 7px;
+    background: var(--aurelia-white);
+    color: var(--aurelia-text);
+    font-size: 14px;
+    outline: none;
+    font-family: inherit;
+    box-sizing: border-box;
+    transition: border-color .2s ease, box-shadow .2s ease;
+}
+
+.aurelia-field input:focus,
+.aurelia-field textarea:focus,
+.aurelia-field select:focus {
+    border-color: var(--aurelia-primary);
+    box-shadow: 0 0 0 3px rgba(171, 137, 101, .12);
+}
+
+/* Occupancy Dropdown Trigger & Popover */
+.aurelia-occupancy-wrap {
+    position: relative;
+}
+
+.aurelia-occupancy-trigger {
+    width: 100%;
+    min-height: 46px;
+    padding: 10px 14px;
+    border: 1px solid var(--aurelia-border-input);
+    border-radius: 7px;
+    background: var(--aurelia-white);
+    color: var(--aurelia-text);
+    font-size: 14px;
+    font-weight: 500;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    cursor: pointer;
+    text-align: left;
+    transition: border-color .2s ease, box-shadow .2s ease;
+}
+
+.aurelia-occupancy-trigger:hover,
+.aurelia-occupancy-trigger[aria-expanded="true"] {
+    border-color: var(--aurelia-primary);
+    box-shadow: 0 0 0 3px rgba(171, 137, 101, .12);
+}
+
+.aurelia-occupancy-caret {
+    color: var(--aurelia-primary-dark);
+    font-size: 12px;
+    flex-shrink: 0;
+}
+
+.aurelia-occupancy-popover {
+    position: absolute;
+    top: calc(100% + 8px);
+    left: 0;
+    right: 0;
+    min-width: 280px;
+    z-index: 100;
+    background: var(--aurelia-surface);
+    border: 1px solid var(--aurelia-border);
+    border-radius: 10px;
+    padding: 16px 18px;
+    box-shadow: 0 16px 40px rgba(37, 35, 33, .12);
+}
+
+.aurelia-occupancy-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    padding: 10px 0;
+    border-bottom: 1px solid var(--aurelia-border);
+}
+
+.aurelia-occupancy-row:last-of-type {
+    border-bottom: 0;
+}
+
+.aurelia-occupancy-label strong {
+    display: block;
+    font-size: 14px;
+    color: var(--aurelia-text);
+}
+
+.aurelia-occupancy-label small {
+    display: block;
+    font-size: 12px;
+    color: var(--aurelia-muted);
+}
+
+.aurelia-counter {
+    display: inline-flex;
+    align-items: center;
+    border: 1px solid var(--aurelia-border-input);
+    border-radius: 7px;
+    background: var(--aurelia-white);
+    overflow: hidden;
+}
+
+.aurelia-counter button {
+    width: 34px;
+    height: 34px;
+    border: 0;
+    background: var(--aurelia-bg);
+    color: var(--aurelia-primary-dark);
+    font-size: 18px;
+    line-height: 1;
+    cursor: pointer;
+    transition: background .15s ease;
+}
+
+.aurelia-counter button:hover:not(:disabled) {
+    background: var(--aurelia-border);
+}
+
+.aurelia-counter button:disabled {
+    opacity: .4;
+    cursor: not-allowed;
+}
+
+.aurelia-counter span {
+    min-width: 32px;
+    text-align: center;
+    font-size: 14px;
+    font-weight: 700;
+    color: var(--aurelia-text);
+}
+
+.aurelia-occupancy-done {
+    width: 100%;
+    margin-top: 12px;
+    padding: 9px 14px;
+    border: 1px solid var(--aurelia-primary);
+    border-radius: 6px;
+    background: transparent;
+    color: var(--aurelia-primary-dark);
+    font-size: 13px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: .2s ease;
+}
+
+.aurelia-occupancy-done:hover {
+    background: var(--aurelia-primary);
+    color: var(--aurelia-white);
+}
+
+/* Primary & Secondary Buttons */
+.aurelia-primary-button {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-height: 46px;
+    padding: 11px 24px;
+    border: 1px solid var(--aurelia-primary);
+    border-radius: 7px;
+    background: var(--aurelia-primary);
+    color: var(--aurelia-white);
+    font-size: 14px;
+    font-weight: 600;
+    cursor: pointer;
+    white-space: nowrap;
+    transition: .2s ease;
+}
+
+.aurelia-primary-button:hover:not(:disabled) {
+    background: var(--aurelia-primary-dark);
+    border-color: var(--aurelia-primary-dark);
+}
+
+.aurelia-primary-button:disabled {
+    opacity: .5;
+    cursor: not-allowed;
+}
+
+.aurelia-outline-button {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-height: 40px;
+    padding: 8px 16px;
+    border: 1px solid var(--aurelia-primary);
+    border-radius: 7px;
+    background: transparent;
+    color: var(--aurelia-primary-dark);
+    font-size: 13px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: .2s ease;
+}
+
+.aurelia-outline-button:hover {
+    background: var(--aurelia-primary);
+    color: var(--aurelia-white);
+}
+
+.aurelia-error {
+    color: var(--aurelia-error);
+    font-size: 13px;
+    margin-top: 10px;
+}
+
+.aurelia-error:empty {
+    display: none;
+}
+
+/* =========================================
+   SMART RECOMMENDATION BANNER
+========================================= */
+
+.aurelia-recommend-box {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 18px;
+    flex-wrap: wrap;
+    padding: 18px 22px;
+    margin-bottom: 22px;
+    background: var(--aurelia-surface);
+    border: 1px solid var(--aurelia-primary);
+    border-left-width: 4px;
+    border-radius: 10px;
+}
+
+.aurelia-recommend-info span {
+    display: inline-block;
+    font-size: 11px;
+    font-weight: 700;
+    letter-spacing: 1.2px;
+    text-transform: uppercase;
+    color: var(--aurelia-primary-dark);
+    margin-bottom: 4px;
+}
+
+.aurelia-recommend-info p {
+    margin: 0;
+    font-size: 14px;
+    color: var(--aurelia-text);
+}
+
+/* =========================================
+   TWO-COLUMN BOOKING LAYOUT
+========================================= */
+
+.aurelia-results-heading {
+    display: flex;
+    align-items: flex-end;
+    justify-content: space-between;
+    gap: 16px;
+    flex-wrap: wrap;
+    margin-bottom: 20px;
+}
+
+.aurelia-results-heading h3 {
+    margin: 0 0 4px;
+    font-size: 24px;
+    color: var(--aurelia-text);
+}
+
+.aurelia-results-heading p {
+    margin: 0;
+    font-size: 14px;
+    color: var(--aurelia-muted);
+}
+
+.aurelia-booking-layout {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) 330px;
+    align-items: start;
+    gap: 26px;
+}
+
+/* =========================================
+   ROOM CARDS
+========================================= */
+
+.aurelia-room-list {
+    display: flex;
+    flex-direction: column;
+    gap: 18px;
+}
+
+.aurelia-room-card {
+    display: grid;
+    grid-template-columns: 245px minmax(0, 1fr);
+    background: var(--aurelia-surface);
+    border: 1px solid var(--aurelia-border);
+    border-radius: 12px;
+    overflow: hidden;
+    transition: border-color .2s ease, box-shadow .25s ease;
+}
+
+.aurelia-room-card:hover {
+    border-color: var(--aurelia-primary);
+    box-shadow: 0 10px 28px rgba(37, 35, 33, .07);
+}
+
+.aurelia-room-card.is-selected {
+    border: 1.5px solid var(--aurelia-primary);
+    box-shadow: 0 0 0 3px rgba(171, 137, 101, .12);
+}
+
+.aurelia-room-media {
+    position: relative;
+    min-height: 240px;
+    background: var(--aurelia-bg);
+}
+
+.aurelia-room-media img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    display: block;
+}
+
+.aurelia-room-stock-badge {
+    position: absolute;
+    bottom: 10px;
+    left: 10px;
+    padding: 4px 10px;
+    border-radius: 5px;
+    background: rgba(37, 35, 33, .82);
+    color: var(--aurelia-white);
+    font-size: 11px;
+    font-weight: 600;
+}
+
+.aurelia-room-content {
+    padding: 20px 22px;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+}
+
+.aurelia-room-tag {
+    display: inline-block;
+    margin-bottom: 6px;
+    color: var(--aurelia-primary);
+    font-size: 10px;
+    font-weight: 700;
+    letter-spacing: 1.4px;
+    text-transform: uppercase;
+}
+
+.aurelia-room-content h4 {
+    margin: 0 0 6px;
+    font-size: 20px;
+    color: var(--aurelia-text);
+}
+
+.aurelia-room-desc {
+    color: var(--aurelia-muted);
+    font-size: 13px;
+    line-height: 1.6;
+    margin: 0 0 12px;
+}
+
+.aurelia-room-meta {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 14px;
+    color: var(--aurelia-text-secondary);
+    font-size: 12.5px;
+    margin-bottom: 12px;
+}
+
+.aurelia-room-perks {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin-bottom: 14px;
+}
+
+.aurelia-perk-badge {
+    display: inline-flex;
+    align-items: center;
+    padding: 4px 9px;
+    border-radius: 5px;
+    background: var(--aurelia-bg);
+    border: 1px solid var(--aurelia-border);
+    color: var(--aurelia-primary-dark);
+    font-size: 11.5px;
+    font-weight: 600;
+}
+
+.aurelia-capacity-hint {
+    font-size: 12px;
+    color: var(--aurelia-primary-dark);
+    background: var(--aurelia-bg);
+    padding: 6px 10px;
+    border-radius: 6px;
+    margin-bottom: 12px;
+}
+
+.aurelia-room-footer {
+    display: flex;
+    align-items: flex-end;
+    justify-content: space-between;
+    gap: 16px;
+    flex-wrap: wrap;
+    padding-top: 14px;
+    border-top: 1px solid var(--aurelia-border);
+}
+
+.aurelia-room-detail {
+    border: 0;
+    background: transparent;
+    color: var(--aurelia-primary-dark);
+    padding: 0;
+    font-size: 13px;
+    font-weight: 600;
+    text-decoration: underline;
+    text-underline-offset: 4px;
+    cursor: pointer;
+}
+
+.aurelia-room-detail:hover {
+    color: var(--aurelia-primary);
+}
+
+.aurelia-room-booking-col {
+    display: flex;
+    align-items: center;
+    gap: 16px;
+    flex-wrap: wrap;
+    margin-left: auto;
+}
+
+.aurelia-room-price-block {
+    text-align: right;
+}
+
+.aurelia-room-stay-label {
+    display: block;
+    font-size: 11.5px;
+    color: var(--aurelia-muted);
+}
+
+.aurelia-room-price {
+    display: block;
+    color: var(--aurelia-primary-dark);
+    font-size: 20px;
+    font-weight: 700;
+    line-height: 1.25;
+}
+
+.aurelia-room-night-rate {
+    display: block;
+    font-size: 12px;
+    color: var(--aurelia-muted);
+}
+
+.aurelia-room-select-wrap label {
+    display: block;
+    font-size: 11px;
+    font-weight: 700;
+    color: var(--aurelia-text-secondary);
+    margin-bottom: 4px;
+}
+
+.aurelia-room-select {
+    min-width: 175px;
+    min-height: 40px;
+    padding: 7px 11px;
+    border: 1px solid var(--aurelia-border-input);
+    border-radius: 7px;
+    background: var(--aurelia-white);
+    color: var(--aurelia-text);
+    font-size: 13px;
+    font-weight: 600;
+    cursor: pointer;
+    outline: none;
+}
+
+.aurelia-room-select:focus {
+    border-color: var(--aurelia-primary);
+    box-shadow: 0 0 0 3px rgba(171, 137, 101, .12);
+}
+
+/* =========================================
+   STICKY BOOKING SUMMARY SIDEBAR
+========================================= */
+
+.aurelia-booking-summary {
+    position: sticky;
+    top: 105px;
+    padding: 24px;
+    background: var(--aurelia-surface);
+    border: 1px solid var(--aurelia-border);
+    border-radius: 12px;
+    box-shadow: 0 8px 25px rgba(37, 35, 33, .04);
+}
+
+.aurelia-booking-summary h4 {
+    margin: 0 0 18px;
+    font-size: 18px;
+    color: var(--aurelia-text);
+}
+
+.aurelia-summary-dates {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 12px;
+    padding-bottom: 14px;
+    margin-bottom: 14px;
+    border-bottom: 1px solid var(--aurelia-border);
+}
+
+.aurelia-summary-date-box span {
+    display: block;
+    font-size: 11.5px;
+    color: var(--aurelia-muted);
+    margin-bottom: 3px;
+}
+
+.aurelia-summary-date-box strong {
+    display: block;
+    font-size: 14px;
+    color: var(--aurelia-text);
+}
+
+.aurelia-summary-row {
+    display: flex;
+    justify-content: space-between;
+    align-items: baseline;
+    gap: 12px;
+    margin-bottom: 11px;
+    font-size: 13.5px;
+}
+
+.aurelia-summary-row span {
+    color: var(--aurelia-muted);
+}
+
+.aurelia-summary-row strong {
+    text-align: right;
+    color: var(--aurelia-text);
+}
+
+.aurelia-summary-divider {
+    border: 0;
+    border-top: 1px solid var(--aurelia-border);
+    margin: 16px 0;
+}
+
+.aurelia-summary-selected {
+    margin-bottom: 14px;
+}
+
+.aurelia-summary-selected-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 8px;
+}
+
+.aurelia-summary-selected-header span {
+    font-size: 13px;
+    color: var(--aurelia-muted);
+}
+
+.aurelia-text-link {
+    border: 0;
+    background: transparent;
+    padding: 0;
+    color: var(--aurelia-primary-dark);
+    font-size: 12px;
+    font-weight: 600;
+    text-decoration: underline;
+    cursor: pointer;
+}
+
+.aurelia-summary-room-items {
+    list-style: none;
+    padding: 0;
+    margin: 0;
+    display: flex;
+    flex-direction: column;
+    gap: 7px;
+}
+
+.aurelia-summary-room-items li {
+    display: flex;
+    justify-content: space-between;
+    gap: 10px;
+    font-size: 13px;
+    color: var(--aurelia-text);
+}
+
+.aurelia-summary-room-items li.is-empty {
+    color: var(--aurelia-muted);
+    font-style: italic;
+}
+
+.aurelia-summary-total {
+    margin-top: 14px;
+    padding-top: 14px;
+    border-top: 1px solid var(--aurelia-border);
+    display: flex;
+    justify-content: space-between;
+    align-items: baseline;
+}
+
+.aurelia-summary-total span {
+    font-size: 14px;
+    font-weight: 600;
+    color: var(--aurelia-text);
+}
+
+.aurelia-summary-total strong {
+    color: var(--aurelia-primary-dark);
+    font-size: 22px;
+}
+
+.aurelia-summary-note {
+    font-size: 12px;
+    line-height: 1.55;
+    color: var(--aurelia-muted);
+    margin: 10px 0 16px;
+}
+
+.aurelia-capacity-warning {
+    padding: 10px 12px;
+    border-radius: 7px;
+    background: var(--aurelia-bg);
+    border: 1px solid var(--aurelia-primary);
+    color: var(--aurelia-primary-dark);
+    font-size: 12.5px;
+    line-height: 1.5;
+    margin-bottom: 14px;
+}
+
+.aurelia-booking-summary .aurelia-primary-button,
+.aurelia-booking-summary .aurelia-outline-button {
+    width: 100%;
+}
+
+/* =========================================
+   STEP 2: GUEST DETAILS FORM
+========================================= */
+
+.aurelia-guest-card {
+    background: var(--aurelia-surface);
+    border: 1px solid var(--aurelia-border);
+    border-radius: 12px;
+    padding: 30px;
+}
+
+.aurelia-guest-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+    gap: 16px;
+    flex-wrap: wrap;
+    margin-bottom: 22px;
+}
+
+.aurelia-guest-card h3 {
+    color: var(--aurelia-text);
+    margin: 6px 0 6px;
+    font-size: 24px;
+}
+
+.aurelia-guest-card > p,
+.aurelia-guest-header p {
+    color: var(--aurelia-muted);
+    font-size: 14px;
+    margin: 0;
+}
+
+.aurelia-back-button {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    border: 1px solid var(--aurelia-border);
+    background: var(--aurelia-bg);
+    color: var(--aurelia-primary-dark);
+    padding: 9px 14px;
+    border-radius: 7px;
+    font-size: 13px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: .2s ease;
+}
+
+.aurelia-back-button:hover {
+    border-color: var(--aurelia-primary);
+}
+
+.aurelia-guest-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 18px;
+}
+
+.aurelia-field-full {
+    grid-column: 1 / -1;
+}
+
+.aurelia-guest-grid .aurelia-field textarea {
+    min-height: 95px;
+    resize: vertical;
+}
+
+.aurelia-guest-actions {
+    margin-top: 24px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 16px;
+    flex-wrap: wrap;
+}
+
+.aurelia-guest-policy {
+    font-size: 12.5px;
+    color: var(--aurelia-muted);
+    max-width: 420px;
+}
+
+/* =========================================
+   STEP 3: CONFIRMATION SCREEN
+========================================= */
+
+.aurelia-confirm-card {
+    max-width: 780px;
+    margin: 0 auto;
+    background: var(--aurelia-surface);
+    border: 1px solid var(--aurelia-border);
+    border-radius: 14px;
+    padding: 38px 36px;
+    box-shadow: 0 12px 32px rgba(37, 35, 33, .06);
+}
+
+.aurelia-confirm-badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    padding: 6px 14px;
+    border-radius: 999px;
+    background: var(--aurelia-bg);
+    border: 1px solid var(--aurelia-primary);
+    color: var(--aurelia-primary-dark);
+    font-size: 12px;
+    font-weight: 700;
+    margin-bottom: 14px;
+}
+
+.aurelia-confirm-card h3 {
+    font-size: 28px;
+    color: var(--aurelia-text);
+    margin: 0 0 8px;
+}
+
+.aurelia-confirm-subtitle {
+    color: var(--aurelia-muted);
+    font-size: 14.5px;
+    margin: 0 0 24px;
+}
+
+.aurelia-confirm-code-box {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 12px;
+    padding: 16px 20px;
+    background: var(--aurelia-bg);
+    border: 1px dashed var(--aurelia-primary);
+    border-radius: 9px;
+    margin-bottom: 24px;
+}
+
+.aurelia-confirm-code-box span {
+    font-size: 13px;
+    color: var(--aurelia-text-secondary);
+}
+
+.aurelia-confirm-code-box strong {
+    font-size: 20px;
+    letter-spacing: 1.5px;
+    color: var(--aurelia-primary-dark);
+}
+
+.aurelia-confirm-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 20px;
+    padding: 20px 0;
+    border-top: 1px solid var(--aurelia-border);
+    border-bottom: 1px solid var(--aurelia-border);
+    margin-bottom: 24px;
+}
+
+.aurelia-confirm-block h5 {
+    font-size: 13px;
+    text-transform: uppercase;
+    letter-spacing: 1px;
+    color: var(--aurelia-primary);
+    margin: 0 0 10px;
+}
+
+.aurelia-confirm-block p {
+    margin: 0 0 6px;
+    font-size: 14px;
+    color: var(--aurelia-text);
+}
+
+.aurelia-confirm-block p span {
+    color: var(--aurelia-muted);
+}
+
+.aurelia-confirm-footer {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 16px;
+    flex-wrap: wrap;
+}
+
+/* =========================================
+   ROOM DETAIL MODAL
+========================================= */
+
+.aurelia-room-modal {
+    position: fixed;
+    inset: 0;
+    z-index: 9999;
+    display: none;
+    align-items: center;
+    justify-content: center;
+    padding: 24px;
+}
+
+.aurelia-room-modal.is-open {
+    display: flex;
+}
+
+.aurelia-room-modal-backdrop {
+    position: absolute;
+    inset: 0;
+    background: rgba(25, 23, 21, .68);
+}
+
+.aurelia-room-modal-content {
+    position: relative;
+    z-index: 1;
+    display: grid;
+    grid-template-columns: 1.1fr 1fr;
+    width: min(920px, 100%);
+    max-height: min(650px, 90vh);
+    overflow: auto;
+    background: var(--aurelia-surface);
+    border-radius: 14px;
+    box-shadow: 0 24px 70px rgba(0, 0, 0, .25);
+    animation: aureliaModalIn .25s ease;
+}
+
+@keyframes aureliaModalIn {
+    from {
+        opacity: 0;
+        transform: translateY(12px);
+    }
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}
+
+.aurelia-modal-close {
+    position: absolute;
+    top: 12px;
+    right: 12px;
+    z-index: 2;
+    width: 38px;
+    height: 38px;
+    border: 0;
+    border-radius: 50%;
+    background: rgba(255, 253, 249, .95);
+    color: var(--aurelia-text);
+    font-size: 24px;
+    cursor: pointer;
+}
+
+.aurelia-modal-image {
+    width: 100%;
+    height: 100%;
+    min-height: 430px;
+    object-fit: cover;
+}
+
+.aurelia-modal-body {
+    padding: 36px 32px 32px;
+}
+
+.aurelia-modal-body h3 {
+    margin: 8px 0 10px;
+    color: var(--aurelia-text);
+    font-size: 26px;
+}
+
+.aurelia-modal-body p {
+    color: var(--aurelia-muted);
+    font-size: 14px;
+    line-height: 1.75;
+}
+
+.aurelia-modal-meta {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    padding: 16px 0;
+    margin: 18px 0;
+    border-top: 1px solid var(--aurelia-border);
+    border-bottom: 1px solid var(--aurelia-border);
+    color: var(--aurelia-text-secondary);
+    font-size: 13.5px;
+}
+
+.aurelia-modal-price {
+    margin-bottom: 20px;
+}
+
+.aurelia-modal-price span {
+    display: block;
+    color: var(--aurelia-muted);
+    font-size: 12.5px;
+}
+
+.aurelia-modal-price strong {
+    color: var(--aurelia-primary-dark);
+    font-size: 24px;
+}
+
+.aurelia-modal-price small {
+    color: var(--aurelia-muted);
+}
+
+/* =========================================
+   RESPONSIVE
+========================================= */
+
+/* =========================================
+   HEADER NAVIGATION CLEANUP
+========================================= */
+
+header.aurelia-header {
+    top: 0 !important;
+    margin-top: 0 !important;
+}
+
+header.aurelia-header .de-flex {
+    align-items: center;
+    min-height: 82px;
+}
+
+header.aurelia-header #logo img {
+    max-height: 46px;
+    width: auto;
+}
+
+@media (min-width: 993px) {
+    header.aurelia-header #mainmenu {
+        display: flex;
+        align-items: center;
+        gap: 28px;
+        margin: 0;
+        padding: 0;
+    }
+
+    header.aurelia-header #mainmenu > li {
+        margin: 0;
+        padding: 0;
+    }
+
+    header.aurelia-header #mainmenu > li > a.menu-item {
+        padding: 10px 4px !important;
+        font-size: 14px !important;
+        font-weight: 500 !important;
+        letter-spacing: 0.3px;
+        text-transform: none !important;
+        transition: color 0.2s ease;
+    }
+
+    header.aurelia-header #mainmenu > li > a.menu-item:hover {
+        color: var(--aurelia-primary) !important;
+    }
+}
+
+header.aurelia-header .menu_side_area {
+    display: flex;
+    align-items: center;
+    justify-content: flex-end;
+    gap: 12px;
+}
+
+header.aurelia-header .aurelia-nav-cta {
+    background: var(--aurelia-primary) !important;
+    border: 1px solid var(--aurelia-primary) !important;
+    color: var(--aurelia-white) !important;
+    padding: 10px 20px !important;
+    border-radius: 7px !important;
+    font-size: 13.5px !important;
+    font-weight: 600 !important;
+    letter-spacing: 0.3px !important;
+    text-transform: none !important;
+    line-height: 1.2 !important;
+    transition: background 0.2s ease, border-color 0.2s ease;
+}
+
+header.aurelia-header .aurelia-nav-cta:hover {
+    background: var(--aurelia-primary-dark) !important;
+    border-color: var(--aurelia-primary-dark) !important;
+}
+
+/* =========================================
+   RESPONSIVE — MOBILE HEADER & HERO OVERLAP FIX
+========================================= */
+
+@media (max-width: 992px) {
+    header.aurelia-header.header-mobile {
+        padding-top: 8px;
+        padding-bottom: 8px;
+    }
+
+    header.aurelia-header.header-mobile .sm-pt10 {
+        padding-top: 0 !important;
+    }
+
+    header.aurelia-header.header-mobile .de-flex {
+        min-height: 52px;
+    }
+
+    header.aurelia-header.header-mobile #logo img {
+        max-height: 36px;
+        width: auto;
+    }
+
+    header.aurelia-header.header-mobile .menu_side_area {
+        width: auto;
+        margin-left: 0;
+    }
+
+    header.aurelia-header.header-mobile #menu-btn {
+        float: none;
+        margin-left: 0;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+    }
+
+    header.aurelia-header.header-mobile:not(.menu-open) #mainmenu {
+        display: none;
+    }
+
+    header.aurelia-header.header-mobile.menu-open {
+        overflow-y: auto;
+    }
+
+    header.aurelia-header.header-mobile.menu-open #mainmenu {
+        display: block;
+        position: absolute;
+        top: 68px;
+        left: 0;
+        right: 0;
+        width: 100%;
+        margin: 0;
+        padding: 16px 20px 80px !important;
+        background: var(--title-font-color, #181818);
+    }
+
+    section[id] {
+        scroll-margin-top: 76px;
+    }
+
+}
+
+@media (max-width: 991px) {
+    .aurelia-search-bar-grid {
+        grid-template-columns: 1fr 1fr;
+    }
+
+    .aurelia-search-submit {
+        grid-column: 1 / -1;
+    }
+
+    .aurelia-search-submit .aurelia-primary-button {
+        width: 100%;
+    }
+
+    .aurelia-booking-layout {
+        grid-template-columns: 1fr;
+    }
+
+    .aurelia-booking-summary {
+        position: static;
+    }
+}
+
+@media (max-width: 767px) {
+
+    .aurelia-room-card {
+        grid-template-columns: 1fr;
+    }
+
+    .aurelia-room-media {
+        height: 210px;
+        min-height: 0;
+    }
+
+    .aurelia-room-modal {
+        padding: 12px;
+    }
+
+    .aurelia-room-modal-content {
+        grid-template-columns: 1fr;
+        max-height: 92vh;
+    }
+
+    .aurelia-modal-image {
+        height: 220px;
+        min-height: 220px;
+    }
+
+    .aurelia-modal-body {
+        padding: 24px 20px;
+    }
+
+    .aurelia-confirm-grid {
+        grid-template-columns: 1fr;
+    }
+}
+
+/* Ghi đè triệt để xung đột từ theme lên thanh 3 bước và khung tìm kiếm */
+#section_form .aurelia-stepper {
+    display: flex !important;
+    flex-wrap: wrap !important;
+    align-items: center !important;
+    justify-content: center !important;
+    gap: 8px !important;
+    position: relative !important;
+    top: auto !important;
+    bottom: auto !important;
+    float: none !important;
+    transform: none !important;
+    height: auto !important;
+    min-height: 0 !important;
+    max-height: none !important;
+    overflow: visible !important;
+    margin: 0 0 24px 0 !important;
+    padding: 0 !important;
+    z-index: 2 !important;
+}
+
+#section_form .aurelia-search-panel {
+    position: relative !important;
+    top: auto !important;
+    float: none !important;
+    clear: both !important;
+    transform: none !important;
+    margin-top: 0 !important;
+    z-index: 1 !important;
+}
+
+@media (max-width: 575px) {
+    .aurelia-booking-section {
+        padding: 45px 0 65px;
+    }
+
+    .aurelia-booking-heading h2 {
+        font-size: 28px;
+    }
+
+    .aurelia-search-bar-grid,
+    .aurelia-guest-grid {
+        grid-template-columns: 1fr;
+    }
+
+    .aurelia-occupancy-popover {
+        min-width: 0;
+        width: 100%;
+    }
+
+    .aurelia-guest-card,
+    .aurelia-confirm-card {
+        padding: 20px;
+    }
+
+    .aurelia-step-divider {
+        display: none;
+    }
+
+    .aurelia-room-booking-col {
+        width: 100%;
+        margin-left: 0;
+        justify-content: space-between;
+    }
+
+    .aurelia-room-price-block {
+        text-align: left;
+    }
+
+    .aurelia-room-select-wrap {
+        flex: 1 1 160px;
+    }
+
+    .aurelia-room-select {
+        width: 100%;
+        min-width: 0;
+    }
+
+    #section_form .aurelia-step-item {
+        padding: 6px 11px !important;
+        font-size: 12px !important;
+        gap: 6px !important;
+    }
+
+    #section_form .aurelia-step-num {
+        width: 20px !important;
+        height: 20px !important;
+        font-size: 11px !important;
+    }
+}

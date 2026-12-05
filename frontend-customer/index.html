@@ -18,6 +18,10 @@
     <link href="css/coloring.css" rel="stylesheet" type="text/css" >
     <!-- color scheme -->
     <link id="colors" href="css/colors/scheme-01.css" rel="stylesheet" type="text/css" >
+    <!-- customer booking -->
+    <link href="css/customer-theme.css" rel="stylesheet" type="text/css" >
+    <link href="css/customer-booking.css" rel="stylesheet" type="text/css" >
+    <link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700&family=Playfair+Display:wght@600;700&display=swap" rel="stylesheet">
 
 </head>
 
@@ -900,131 +904,617 @@
                 </div>
             </section>
 
-            <section id="section_form" class="relative">
+            <section id="section_form" class="aurelia-booking-section">
                 <div class="container">
-                    <div class="row g-4">
-                        <div id="booking_form_title" class="col-lg-8 offset-lg-2 text-center">
-                            <div class="subtitle id-color wow fadeInUp mb-3">Make a</div>
-                            <h2 class="wow fadeInUp">Reservation</h2>
+
+                    <!-- Heading -->
+                    <div class="aurelia-booking-heading">
+                        <span class="aurelia-booking-eyebrow">AURELIA RESERVATION</span>
+                        <h2>Book Your Stay</h2>
+                        <p>Check availability, choose the perfect room, and receive instant confirmation.</p>
+                    </div>
+
+                    <!-- 3-Step Booking Progress -->
+                    <div class="aurelia-stepper" aria-label="Booking progress">
+                        <div class="aurelia-step-item is-active" data-step-indicator="1">
+                            <span class="aurelia-step-num">1</span>
+                            <span>Choose room</span>
                         </div>
+                        <span class="aurelia-step-divider"></span>
+                        <div class="aurelia-step-item" data-step-indicator="2">
+                            <span class="aurelia-step-num">2</span>
+                            <span>Your details</span>
+                        </div>
+                        <span class="aurelia-step-divider"></span>
+                        <div class="aurelia-step-item" data-step-indicator="3">
+                            <span class="aurelia-step-num">3</span>
+                            <span>Confirm booking</span>
+                        </div>
+                    </div>
 
-                        <div class="col-lg-6 offset-lg-3">
-                            <div id="success_message" class="text-center">
-                                <h2>Your reservation has been sent successfully.</h2>
-                                <div class="col-lg-8 offset-lg-2">
-                                    <p>We will contact you shortly. Refresh this page if you want to make another reservation.</p>
+                    <!-- Search Bar Attached Directly Above Rooms -->
+                    <div class="aurelia-search-panel">
+                        <form id="aurelia-search-form">
+                            <div class="aurelia-search-bar-grid">
+                                <div class="aurelia-field">
+                                    <label for="booking-checkin">Check-in date</label>
+                                    <input type="date" id="booking-checkin" required>
+                                </div>
 
-                                    <img src="images/misc/2.webp" class="w-100 rounded-up-100" alt="">
+                                <div class="aurelia-field">
+                                    <label for="booking-checkout">Check-out date</label>
+                                    <input type="date" id="booking-checkout" required>
+                                </div>
+
+                                <div class="aurelia-field aurelia-occupancy-wrap">
+                                    <label>Guests &amp; Rooms</label>
+                                    <button type="button" id="booking-occupancy-trigger" class="aurelia-occupancy-trigger" aria-expanded="false">
+                                        <span id="booking-occupancy-text">2 adults · 0 children · 1 room</span>
+                                        <span class="aurelia-occupancy-caret">▼</span>
+                                    </button>
+
+                                    <div id="booking-occupancy-popover" class="aurelia-occupancy-popover" hidden>
+                                        <div class="aurelia-occupancy-row">
+                                            <div class="aurelia-occupancy-label">
+                                                <strong>Adults</strong>
+                                                <small>Ages 18 and above</small>
+                                            </div>
+                                            <div class="aurelia-counter">
+                                                <button type="button" data-counter-btn="adults" data-step="-1">−</button>
+                                                <span data-counter-value="adults">2</span>
+                                                <button type="button" data-counter-btn="adults" data-step="1">+</button>
+                                            </div>
+                                        </div>
+
+                                        <div class="aurelia-occupancy-row">
+                                            <div class="aurelia-occupancy-label">
+                                                <strong>Children</strong>
+                                                <small>Ages 0 – 17</small>
+                                            </div>
+                                            <div class="aurelia-counter">
+                                                <button type="button" data-counter-btn="children" data-step="-1">−</button>
+                                                <span data-counter-value="children">0</span>
+                                                <button type="button" data-counter-btn="children" data-step="1">+</button>
+                                            </div>
+                                        </div>
+
+                                        <div class="aurelia-occupancy-row">
+                                            <div class="aurelia-occupancy-label">
+                                                <strong>Rooms</strong>
+                                                <small>Number of rooms</small>
+                                            </div>
+                                            <div class="aurelia-counter">
+                                                <button type="button" data-counter-btn="rooms" data-step="-1">−</button>
+                                                <span data-counter-value="rooms">1</span>
+                                                <button type="button" data-counter-btn="rooms" data-step="1">+</button>
+                                            </div>
+                                        </div>
+
+                                        <button type="button" id="booking-occupancy-done" class="aurelia-occupancy-done">Done</button>
+                                    </div>
+                                </div>
+
+                                <div class="aurelia-search-submit">
+                                    <button type="submit" class="aurelia-primary-button">Check availability</button>
                                 </div>
                             </div>
+                            <div id="booking-search-error" class="aurelia-error" role="alert"></div>
+                        </form>
+                    </div>
 
-                            <div id="booking_form" class="wow fadeInUp">
-                                <form name="contactForm" id='contact_form' class="form-border" method="post">
-                                    <div class="row">
+                    <!-- Two-Column Layout (Shared Across Step 1 & Step 2) -->
+                    <div id="aurelia-booking-main" class="aurelia-booking-layout">
 
-                                        <div class="col-md-12">
-                                            <h4>Choose Date</h4>                                        
-                                            <input type="text" id="date-picker" class="form-control mb-4" name="date" value="">
+                        <!-- LEFT COLUMN -->
+                        <div>
+                            <!-- STEP 1: ROOM SELECTION -->
+                            <div id="aurelia-step-rooms">
+                                <div class="aurelia-results-heading">
+                                    <div>
+                                        <h3>Choose the room that suits you</h3>
+                                        <p id="booking-stay-info"></p>
+                                    </div>
+                                </div>
 
-                                            <div class="guests-n-rooms mb-4">
-                                                <div class="row g-4">
-                                                    <div class="col-md-4">
-                                                        <div class="text-center border-1 pt-2">
-                                                            <h4>Adult</h4>
-                                                            <div class="de-number">
-                                                                <span class="d-minus">-</span>
-                                                                <input type="text" class="no-border no-bg" value="1">
-                                                                <span class="d-plus">+</span>
-                                                            </div>
-                                                        </div>
+                                <!-- Smart Recommendation Box -->
+                                <div id="aurelia-smart-recommend" class="aurelia-recommend-box" hidden>
+                                    <div class="aurelia-recommend-info">
+                                        <span>Best suggestion for your group</span>
+                                        <p id="aurelia-recommend-text"></p>
+                                    </div>
+                                    <button type="button" id="aurelia-apply-recommend" class="aurelia-outline-button">
+                                        Choose this suggestion
+                                    </button>
+                                </div>
+
+                                <!-- Room Cards -->
+                                <div class="aurelia-room-list">
+
+                                    <article class="aurelia-room-card"
+                                        data-room="Standard Room"
+                                        data-capacity="2"
+                                        data-price="850000"
+                                        data-stock="5"
+                                        data-image="images/form/1.jpg"
+                                        data-bed="1 double bed"
+                                        data-area="25 m²"
+                                        data-description="A cozy retreat with full standard amenities, ideal for business trips or short getaways.">
+                                        <div class="aurelia-room-media">
+                                            <img src="images/form/1.jpg" alt="Standard Room">
+                                            <span class="aurelia-room-stock-badge">5 rooms available</span>
+                                        </div>
+                                        <div class="aurelia-room-content">
+                                            <div>
+                                                <span class="aurelia-room-tag">COMFORT</span>
+                                                <h4>Standard Room</h4>
+                                                <p class="aurelia-room-desc">A cozy retreat, perfect for short getaways.</p>
+                                                <div class="aurelia-room-meta">
+                                                    <span>Up to 2 guests/room</span>
+                                                    <span>· 1 double bed</span>
+                                                    <span>· 25 m²</span>
+                                                </div>
+                                                <div class="aurelia-room-perks">
+                                                    <span class="aurelia-perk-badge">Free cancellation</span>
+                                                    <span class="aurelia-perk-badge">No prepayment needed</span>
+                                                </div>
+                                                <div class="aurelia-capacity-hint" hidden></div>
+                                            </div>
+                                            <div class="aurelia-room-footer">
+                                                <button type="button" class="aurelia-room-detail">View room details</button>
+                                                <div class="aurelia-room-booking-col">
+                                                    <div class="aurelia-room-price-block">
+                                                        <span class="aurelia-room-stay-label">Total for 1 night</span>
+                                                        <strong class="aurelia-room-price">850,000 VND</strong>
+                                                        <span class="aurelia-room-night-rate">850,000 VND / night</span>
                                                     </div>
-                                                    <div class="col-md-4">
-                                                        <div class="text-center border-1 pt-2">
-                                                            <h4>Children</h4>
-                                                            <div class="de-number">
-                                                                <span class="d-minus">-</span>
-                                                                <input type="text" class="no-border no-bg" value="0">
-                                                                <span class="d-plus">+</span>
-                                                            </div>
-                                                        </div>
-                                                    </div>
-                                                    <div class="col-md-4">
-                                                        <div class="text-center border-1 pt-2">
-                                                            <h4>Room</h4>
-                                                            <div id="d-room-count" class="de-number">
-                                                                <span class="d-minus">-</span>
-                                                                <input id="room-count" type="text" class="no-border no-bg" value="1">
-                                                                <span class="d-plus">+</span>
-                                                            </div>
-                                                        </div>
+                                                    <div class="aurelia-room-select-wrap">
+                                                        <label>Select quantity</label>
+                                                        <select class="aurelia-room-select" aria-label="Select quantity of Standard Room"></select>
                                                     </div>
                                                 </div>
                                             </div>
                                         </div>
-                                    </div>
+                                    </article>
 
-                                    <div class="select-room">
-                                        <h4>Select Room</h4>
-
-                                        <select name="Room Type" class="room-type form-control">
-                                          <option value='Standart Room' data-src="images/form/1.jpg">
-                                            Standart Room | $119/night | 2 Guests
-                                          </option>
-                                          <option value='Deluxe Room' data-src="images/form/2.jpg">
-                                            Deluxe Room | $129/night | 2 Guests
-                                          </option>
-                                          <option value='Premier Room' data-src="images/form/3.jpg">
-                                            Premier Room | $139/night | 2 Guests
-                                          </option>
-                                          <option value='Family Suite' data-src="images/form/4.jpg">
-                                            Family Suite | $149/night | 4 Guests
-                                          </option>
-                                          <option value='Luxury Suite' data-src="images/form/5.jpg">
-                                            Luxury Suite | $179/night | 2 Guests
-                                          </option>
-                                          <option value='Presidential Suite' data-src="images/form/6.jpg">
-                                            Presidential Suite | $199/night | 2 Guests
-                                          </option>
-                                        </select>
-                                    </div>
-
-                                    <div id="step-2" class="row">
-                                        <h4>Enter your details</h4>
-
-                                        <div class="col-md-6">
-                                            <div id='name_error' class='error'>Please enter your name.</div>
+                                    <article class="aurelia-room-card"
+                                        data-room="Deluxe Room"
+                                        data-capacity="2"
+                                        data-price="1200000"
+                                        data-stock="4"
+                                        data-image="images/form/2.jpg"
+                                        data-bed="1 large double bed"
+                                        data-area="30 m²"
+                                        data-description="Elegant design with large windows for natural light, offering comfort and privacy.">
+                                        <div class="aurelia-room-media">
+                                            <img src="images/form/2.jpg" alt="Deluxe Room">
+                                            <span class="aurelia-room-stock-badge">4 rooms available</span>
+                                        </div>
+                                        <div class="aurelia-room-content">
                                             <div>
-                                                <input type='text' name='Name' id='name' class="form-control" placeholder="Your Name" required>
+                                                <span class="aurelia-room-tag">DELUXE</span>
+                                                <h4>Deluxe Room</h4>
+                                                <p class="aurelia-room-desc">Elegant design with a cozy, private feel.</p>
+                                                <div class="aurelia-room-meta">
+                                                    <span>Up to 2 guests/room</span>
+                                                    <span>· 1 large double bed</span>
+                                                    <span>· 30 m²</span>
+                                                </div>
+                                                <div class="aurelia-room-perks">
+                                                    <span class="aurelia-perk-badge">Breakfast included</span>
+                                                    <span class="aurelia-perk-badge">Free cancellation</span>
+                                                </div>
+                                                <div class="aurelia-capacity-hint" hidden></div>
                                             </div>
-
-                                            <div id='email_error' class='error'>Please enter your valid E-mail ID.</div>
-                                            <div>
-                                                <input type='email' name='Email' id='email' class="form-control" placeholder="Your Email" required>
-                                            </div>
-
-                                            <div id='phone_error' class='error'>Please enter your phone number.</div>
-                                            <div>
-                                                <input type='text' name='phone' id='phone' class="form-control" placeholder="Your Phone" required>
+                                            <div class="aurelia-room-footer">
+                                                <button type="button" class="aurelia-room-detail">View room details</button>
+                                                <div class="aurelia-room-booking-col">
+                                                    <div class="aurelia-room-price-block">
+                                                        <span class="aurelia-room-stay-label">Total for 1 night</span>
+                                                        <strong class="aurelia-room-price">1,200,000 VND</strong>
+                                                        <span class="aurelia-room-night-rate">1,200,000 VND / night</span>
+                                                    </div>
+                                                    <div class="aurelia-room-select-wrap">
+                                                        <label>Select quantity</label>
+                                                        <select class="aurelia-room-select" aria-label="Select quantity of Deluxe Room"></select>
+                                                    </div>
+                                                </div>
                                             </div>
                                         </div>
-                                        <div class="col-md-6">
-                                            <textarea name='message' id='message' class="form-control" placeholder="Your Message"></textarea>
+                                    </article>
+
+                                    <article class="aurelia-room-card"
+                                        data-room="Premier Room"
+                                        data-capacity="2"
+                                        data-price="1600000"
+                                        data-stock="3"
+                                        data-image="images/form/3.jpg"
+                                        data-bed="1 King bed"
+                                        data-area="35 m²"
+                                        data-description="Spacious room with a city-view balcony and carefully curated premium amenities.">
+                                        <div class="aurelia-room-media">
+                                            <img src="images/form/3.jpg" alt="Premier Room">
+                                            <span class="aurelia-room-stock-badge">Only 3 rooms left</span>
+                                        </div>
+                                        <div class="aurelia-room-content">
+                                            <div>
+                                                <span class="aurelia-room-tag">PREMIER</span>
+                                                <h4>Premier Room</h4>
+                                                <p class="aurelia-room-desc">Spacious room with thoughtfully curated amenities.</p>
+                                                <div class="aurelia-room-meta">
+                                                    <span>Up to 2 guests/room</span>
+                                                    <span>· 1 King bed</span>
+                                                    <span>· 35 m²</span>
+                                                </div>
+                                                <div class="aurelia-room-perks">
+                                                    <span class="aurelia-perk-badge">Breakfast included</span>
+                                                    <span class="aurelia-perk-badge">Free cancellation</span>
+                                                </div>
+                                                <div class="aurelia-capacity-hint" hidden></div>
+                                            </div>
+                                            <div class="aurelia-room-footer">
+                                                <button type="button" class="aurelia-room-detail">View room details</button>
+                                                <div class="aurelia-room-booking-col">
+                                                    <div class="aurelia-room-price-block">
+                                                        <span class="aurelia-room-stay-label">Total for 1 night</span>
+                                                        <strong class="aurelia-room-price">1,600,000 VND</strong>
+                                                        <span class="aurelia-room-night-rate">1,600,000 VND / night</span>
+                                                    </div>
+                                                    <div class="aurelia-room-select-wrap">
+                                                        <label>Select quantity</label>
+                                                        <select class="aurelia-room-select" aria-label="Select quantity of Premier Room"></select>
+                                                    </div>
+                                                </div>
+                                            </div>
+                                        </div>
+                                    </article>
+
+                                    <article class="aurelia-room-card"
+                                        data-room="Family Suite"
+                                        data-capacity="4"
+                                        data-price="2200000"
+                                        data-stock="3"
+                                        data-image="images/form/4.jpg"
+                                        data-bed="2 large double beds"
+                                        data-area="50 m²"
+                                        data-description="The ideal choice for families or groups, featuring a separate living area and generous space.">
+                                        <div class="aurelia-room-media">
+                                            <img src="images/form/4.jpg" alt="Family Suite">
+                                            <span class="aurelia-room-stock-badge">Only 3 rooms left</span>
+                                        </div>
+                                        <div class="aurelia-room-content">
+                                            <div>
+                                                <span class="aurelia-room-tag">FAMILY</span>
+                                                <h4>Family Suite</h4>
+                                                <p class="aurelia-room-desc">The ideal choice for families or groups of up to 4 guests.</p>
+                                                <div class="aurelia-room-meta">
+                                                    <span>Up to 4 guests/room</span>
+                                                    <span>· 2 large double beds</span>
+                                                    <span>· 50 m²</span>
+                                                </div>
+                                                <div class="aurelia-room-perks">
+                                                    <span class="aurelia-perk-badge">Breakfast for 4 guests</span>
+                                                    <span class="aurelia-perk-badge">Free cancellation</span>
+                                                </div>
+                                                <div class="aurelia-capacity-hint" hidden></div>
+                                            </div>
+                                            <div class="aurelia-room-footer">
+                                                <button type="button" class="aurelia-room-detail">View room details</button>
+                                                <div class="aurelia-room-booking-col">
+                                                    <div class="aurelia-room-price-block">
+                                                        <span class="aurelia-room-stay-label">Total for 1 night</span>
+                                                        <strong class="aurelia-room-price">2,200,000 VND</strong>
+                                                        <span class="aurelia-room-night-rate">2,200,000 VND / night</span>
+                                                    </div>
+                                                    <div class="aurelia-room-select-wrap">
+                                                        <label>Select quantity</label>
+                                                        <select class="aurelia-room-select" aria-label="Select quantity of Family Suite"></select>
+                                                    </div>
+                                                </div>
+                                            </div>
+                                        </div>
+                                    </article>
+
+                                    <article class="aurelia-room-card"
+                                        data-room="Luxury Suite"
+                                        data-capacity="2"
+                                        data-price="3000000"
+                                        data-stock="2"
+                                        data-image="images/form/5.jpg"
+                                        data-bed="1 premium King bed"
+                                        data-area="55 m²"
+                                        data-description="A premium resort experience with a separate bathtub, panoramic views, and lounge privileges.">
+                                        <div class="aurelia-room-media">
+                                            <img src="images/form/5.jpg" alt="Luxury Suite">
+                                            <span class="aurelia-room-stock-badge">Only 2 rooms left</span>
+                                        </div>
+                                        <div class="aurelia-room-content">
+                                            <div>
+                                                <span class="aurelia-room-tag">LUXURY</span>
+                                                <h4>Luxury Suite</h4>
+                                                <p class="aurelia-room-desc">A premium resort experience in an elegant setting.</p>
+                                                <div class="aurelia-room-meta">
+                                                    <span>Up to 2 guests/room</span>
+                                                    <span>· 1 premium King bed</span>
+                                                    <span>· 55 m²</span>
+                                                </div>
+                                                <div class="aurelia-room-perks">
+                                                    <span class="aurelia-perk-badge">Breakfast included</span>
+                                                    <span class="aurelia-perk-badge">Airport transfer</span>
+                                                </div>
+                                                <div class="aurelia-capacity-hint" hidden></div>
+                                            </div>
+                                            <div class="aurelia-room-footer">
+                                                <button type="button" class="aurelia-room-detail">View room details</button>
+                                                <div class="aurelia-room-booking-col">
+                                                    <div class="aurelia-room-price-block">
+                                                        <span class="aurelia-room-stay-label">Total for 1 night</span>
+                                                        <strong class="aurelia-room-price">3,000,000 VND</strong>
+                                                        <span class="aurelia-room-night-rate">3,000,000 VND / night</span>
+                                                    </div>
+                                                    <div class="aurelia-room-select-wrap">
+                                                        <label>Select quantity</label>
+                                                        <select class="aurelia-room-select" aria-label="Select quantity of Luxury Suite"></select>
+                                                    </div>
+                                                </div>
+                                            </div>
+                                        </div>
+                                    </article>
+
+                                    <article class="aurelia-room-card"
+                                        data-room="Presidential Suite"
+                                        data-capacity="2"
+                                        data-price="5000000"
+                                        data-stock="1"
+                                        data-image="images/form/6.jpg"
+                                        data-bed="1 luxury King bed"
+                                        data-area="80 m²"
+                                        data-description="An exclusive luxury retreat with a private living room, dining area, and 24/7 butler service.">
+                                        <div class="aurelia-room-media">
+                                            <img src="images/form/6.jpg" alt="Presidential Suite">
+                                            <span class="aurelia-room-stock-badge">Only 1 room left</span>
+                                        </div>
+                                        <div class="aurelia-room-content">
+                                            <div>
+                                                <span class="aurelia-room-tag">EXCLUSIVE</span>
+                                                <h4>Presidential Suite</h4>
+                                                <p class="aurelia-room-desc">A private retreat for an exceptional experience.</p>
+                                                <div class="aurelia-room-meta">
+                                                    <span>Up to 2 guests/room</span>
+                                                    <span>· 1 luxury King bed</span>
+                                                    <span>· 80 m²</span>
+                                                </div>
+                                                <div class="aurelia-room-perks">
+                                                    <span class="aurelia-perk-badge">Private butler 24/7</span>
+                                                    <span class="aurelia-perk-badge">Breakfast &amp; Spa included</span>
+                                                </div>
+                                                <div class="aurelia-capacity-hint" hidden></div>
+                                            </div>
+                                            <div class="aurelia-room-footer">
+                                                <button type="button" class="aurelia-room-detail">View room details</button>
+                                                <div class="aurelia-room-booking-col">
+                                                    <div class="aurelia-room-price-block">
+                                                        <span class="aurelia-room-stay-label">Total for 1 night</span>
+                                                        <strong class="aurelia-room-price">5,000,000 VND</strong>
+                                                        <span class="aurelia-room-night-rate">5,000,000 VND / night</span>
+                                                    </div>
+                                                    <div class="aurelia-room-select-wrap">
+                                                        <label>Select quantity</label>
+                                                        <select class="aurelia-room-select" aria-label="Select quantity of Presidential Suite"></select>
+                                                    </div>
+                                                </div>
+                                            </div>
+                                        </div>
+                                    </article>
+
+                                </div>
+                            </div>
+
+                            <!-- STEP 2: GUEST INFORMATION -->
+                            <div id="aurelia-step-guest" hidden>
+                                <div class="aurelia-guest-card">
+                                    <div class="aurelia-guest-header">
+                                        <div>
+                                            <span class="aurelia-booking-eyebrow">STEP 2 / 3</span>
+                                            <h3>Enter your details</h3>
+                                            <p>Please enter accurate contact information to receive your booking confirmation code.</p>
+                                        </div>
+                                        <button type="button" id="booking-back-to-rooms" class="aurelia-back-button">
+                                            ← Change room selection
+                                        </button>
+                                    </div>
+
+                                    <form id="aurelia-guest-form" novalidate>
+                                        <div class="aurelia-guest-grid">
+                                            <div class="aurelia-field">
+                                                <label for="guest-name">Full name *</label>
+                                                <input type="text" id="guest-name" required placeholder="e.g. John Smith">
+                                            </div>
+
+                                            <div class="aurelia-field">
+                                                <label for="guest-email">Email address *</label>
+                                                <input type="email" id="guest-email" required placeholder="example@email.com">
+                                            </div>
+
+                                            <div class="aurelia-field">
+                                                <label for="guest-phone">Phone number *</label>
+                                                <input type="tel" id="guest-phone" required placeholder="e.g. +84 912 345 678">
+                                            </div>
+
+                                            <div class="aurelia-field">
+                                                <label for="guest-arrival">Estimated arrival time</label>
+                                                <select id="guest-arrival">
+                                                    <option value="Not sure yet">Not sure yet</option>
+                                                    <option value="14:00 – 15:00" selected>14:00 – 15:00 (Standard check-in)</option>
+                                                    <option value="15:00 – 16:00">15:00 – 16:00</option>
+                                                    <option value="16:00 – 18:00">16:00 – 18:00</option>
+                                                    <option value="18:00 – 20:00">18:00 – 20:00</option>
+                                                    <option value="After 20:00 (Late check-in)">After 20:00 (Late check-in)</option>
+                                                </select>
+                                            </div>
+
+                                            <div class="aurelia-field aurelia-field-full">
+                                                <label for="guest-note">Special requests (optional)</label>
+                                                <textarea id="guest-note" rows="3" placeholder="e.g. high floor, non-smoking, baby crib..."></textarea>
+                                            </div>
                                         </div>
 
-                                        <div class="col-md-12">
-                                            <div class="g-recaptcha" data-sitekey="copy-your-sitekey-here"></div>
-                                            <p id='submit' class="mt20">
-                                                <input type='submit' id='send_message' value='Submit Form' class="btn-main">
-                                            </p>
+                                        <div id="booking-submit-error" class="aurelia-error" role="alert"></div>
+
+                                        <div class="aurelia-guest-actions">
+                                            <span class="aurelia-guest-policy">
+                                                No payment needed now. You can cancel free of charge up to 24 hours before check-in.
+                                            </span>
+                                            <button type="submit" id="booking-submit-btn" class="aurelia-primary-button">
+                                                Complete booking
+                                            </button>
                                         </div>
-                                    </div>
-                                </form>
-                                <div id='error_message' class='error'>Sorry, error occured this time sending your message.</div>
+                                    </form>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- RIGHT COLUMN: PERSISTENT STICKY SUMMARY -->
+                        <aside class="aurelia-booking-summary">
+                            <h4>Your booking details</h4>
+
+                            <div class="aurelia-summary-dates">
+                                <div class="aurelia-summary-date-box">
+                                    <span>Check-in</span>
+                                    <strong id="summary-checkin">—</strong>
+                                    <small style="color: var(--aurelia-muted); font-size: 11px;">From 14:00</small>
+                                </div>
+                                <div class="aurelia-summary-date-box">
+                                    <span>Check-out</span>
+                                    <strong id="summary-checkout">—</strong>
+                                    <small style="color: var(--aurelia-muted); font-size: 11px;">Before 12:00</small>
+                                </div>
+                            </div>
+
+                            <div class="aurelia-summary-row">
+                                <span>Total stay</span>
+                                <strong id="summary-nights">1 night</strong>
+                            </div>
+
+                            <div class="aurelia-summary-row">
+                                <span>Guests</span>
+                                <strong id="summary-guests">2 adults</strong>
+                            </div>
+
+                            <div class="aurelia-summary-row">
+                                <span>Rooms selected</span>
+                                <strong id="summary-rooms-count">0 rooms</strong>
+                            </div>
+
+                            <hr class="aurelia-summary-divider">
+
+                            <div class="aurelia-summary-selected">
+                                <div class="aurelia-summary-selected-header">
+                                    <span>Selected rooms</span>
+                                    <button type="button" id="booking-change-rooms" class="aurelia-text-link" hidden>
+                                        Change
+                                    </button>
+                                </div>
+                                <ul id="summary-room-list" class="aurelia-summary-room-items">
+                                    <li class="is-empty">Please select at least 1 room from the list on the left.</li>
+                                </ul>
+                            </div>
+
+                            <div class="aurelia-summary-total">
+                                <span>Total</span>
+                                <strong id="summary-total">0 VND</strong>
+                            </div>
+
+                            <p class="aurelia-summary-note">
+                                Includes VAT and service charges. Pay directly at the hotel upon check-in.
+                            </p>
+
+                            <div id="booking-capacity-warning" class="aurelia-capacity-warning" hidden></div>
+                            <div id="booking-room-error" class="aurelia-error" role="alert"></div>
+
+                            <button type="button" id="booking-continue" class="aurelia-primary-button" disabled>
+                                Continue
+                            </button>
+                        </aside>
+
+                    </div>
+
+                    <!-- STEP 3: BOOKING CONFIRMATION -->
+                    <div id="aurelia-step-confirmation" hidden>
+                        <div class="aurelia-confirm-card">
+                            <span class="aurelia-confirm-badge">✓ BOOKING SUCCESSFUL</span>
+                            <h3>Thank you for choosing Aurelia Hotel!</h3>
+                            <p class="aurelia-confirm-subtitle">
+                                Your booking request has been recorded. Detailed confirmation has been sent to your email.
+                            </p>
+
+                            <div class="aurelia-confirm-code-box">
+                                <span>Your booking confirmation code</span>
+                                <strong id="confirm-booking-code">AUR-000000</strong>
+                            </div>
+
+                            <div class="aurelia-confirm-grid">
+                                <div class="aurelia-confirm-block">
+                                    <h5>Guest information</h5>
+                                    <p><span>Full name:</span> <strong id="confirm-guest-name">—</strong></p>
+                                    <p><span>Contact:</span> <strong id="confirm-guest-contact">—</strong></p>
+                                    <p><span>Estimated arrival:</span> <strong id="confirm-guest-arrival">—</strong></p>
+                                </div>
+
+                                <div class="aurelia-confirm-block">
+                                    <h5>Stay information</h5>
+                                    <p><span>Dates:</span> <strong id="confirm-stay-dates">—</strong></p>
+                                    <p><span>Room type:</span> <strong id="confirm-stay-rooms">—</strong></p>
+                                    <p><span>Total payment:</span> <strong id="confirm-stay-total">—</strong></p>
+                                </div>
+                            </div>
+
+                            <div class="aurelia-confirm-footer">
+                                <span style="font-size: 13px; color: var(--aurelia-muted);">
+                                    Need to change your plans? Contact our 24/7 front desk: <strong>0203448556</strong>
+                                </span>
+                                <button type="button" id="booking-new-btn" class="aurelia-outline-button">
+                                    Book another room
+                                </button>
                             </div>
                         </div>
                     </div>
+
                 </div>
             </section>
+
+            <!-- Room detail modal -->
+            <div id="aurelia-room-modal" class="aurelia-room-modal" aria-hidden="true">
+                <div class="aurelia-room-modal-backdrop" data-modal-close></div>
+
+                <div class="aurelia-room-modal-content" role="dialog" aria-modal="true" aria-labelledby="aurelia-modal-title">
+                    <button type="button" class="aurelia-modal-close" data-modal-close aria-label="Close">×</button>
+
+                    <img id="aurelia-modal-image" src="" alt="Room preview" class="aurelia-modal-image">
+
+                    <div class="aurelia-modal-body">
+                        <span class="aurelia-booking-eyebrow">ROOM DETAILS</span>
+                        <h3 id="aurelia-modal-title"></h3>
+                        <p id="aurelia-modal-description"></p>
+
+                        <div class="aurelia-modal-meta">
+                            <span id="aurelia-modal-capacity"></span>
+                            <span id="aurelia-modal-bed"></span>
+                            <span id="aurelia-modal-area"></span>
+                            <span>Amenities: Free high-speed Wi-Fi, Air conditioning, Flat-screen TV, In-room safe, Complimentary tea &amp; coffee</span>
+                        </div>
+
+                        <div class="aurelia-modal-price">
+                            <span>Price per night (taxes &amp; fees included)</span>
+                            <strong id="aurelia-modal-price"></strong>
+                            <small>/ night</small>
+                        </div>
+
+                        <button type="button" id="aurelia-modal-select" class="aurelia-primary-button">
+                            + Add 1 room to booking
+                        </button>
+                    </div>
+                </div>
+            </div>
 
             <section id="section-facilities" class="relative bg-light">
                 <div class="container-fluid relative z-2">
@@ -1249,8 +1739,7 @@
     <script src="js/swiper.js"></script>
     <script src="js/custom-marquee.js"></script>
     <script src="js/custom-swiper-2.js"></script>
-    <script src='https://www.google.com/recaptcha/api.js' async defer></script>
-    <script src="form.js"></script>
+    <script src="js/customer-booking.js"></script>
 
 </body>
 
