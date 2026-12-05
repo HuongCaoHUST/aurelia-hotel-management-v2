@@ -1919,3 +1919,10 @@ header.aurelia-header .aurelia-nav-cta:hover {
     background: #fff1ef;
     color: #a45149;
 }
+
+/* Performance: the frosted circle uses a costly backdrop blur on every scroll frame */
+.box-slider-decor {
+    -webkit-backdrop-filter: none !important;
+    backdrop-filter: none !important;
+    background: rgba(255, 255, 255, .05);
+}

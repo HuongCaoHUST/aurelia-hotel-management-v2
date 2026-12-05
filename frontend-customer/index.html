@@ -1040,7 +1040,7 @@
                                         data-area="25 m²"
                                         data-description="A cozy retreat with full standard amenities, ideal for business trips or short getaways.">
                                         <div class="aurelia-room-media">
-                                            <img src="images/form/1.jpg" alt="Standard Room">
+                                            <img src="images/form/1.jpg" alt="Standard Room" loading="lazy" decoding="async">
                                             <span class="aurelia-room-stock-badge">5 rooms available</span>
                                         </div>
                                         <div class="aurelia-room-content">
@@ -1086,7 +1086,7 @@
                                         data-area="30 m²"
                                         data-description="Elegant design with large windows for natural light, offering comfort and privacy.">
                                         <div class="aurelia-room-media">
-                                            <img src="images/form/2.jpg" alt="Deluxe Room">
+                                            <img src="images/form/2.jpg" alt="Deluxe Room" loading="lazy" decoding="async">
                                             <span class="aurelia-room-stock-badge">4 rooms available</span>
                                         </div>
                                         <div class="aurelia-room-content">
@@ -1132,7 +1132,7 @@
                                         data-area="35 m²"
                                         data-description="Spacious room with a city-view balcony and carefully curated premium amenities.">
                                         <div class="aurelia-room-media">
-                                            <img src="images/form/3.jpg" alt="Premier Room">
+                                            <img src="images/form/3.jpg" alt="Premier Room" loading="lazy" decoding="async">
                                             <span class="aurelia-room-stock-badge">Only 3 rooms left</span>
                                         </div>
                                         <div class="aurelia-room-content">
@@ -1178,7 +1178,7 @@
                                         data-area="50 m²"
                                         data-description="The ideal choice for families or groups, featuring a separate living area and generous space.">
                                         <div class="aurelia-room-media">
-                                            <img src="images/form/4.jpg" alt="Family Suite">
+                                            <img src="images/form/4.jpg" alt="Family Suite" loading="lazy" decoding="async">
                                             <span class="aurelia-room-stock-badge">Only 3 rooms left</span>
                                         </div>
                                         <div class="aurelia-room-content">
@@ -1224,7 +1224,7 @@
                                         data-area="55 m²"
                                         data-description="A premium resort experience with a separate bathtub, panoramic views, and lounge privileges.">
                                         <div class="aurelia-room-media">
-                                            <img src="images/form/5.jpg" alt="Luxury Suite">
+                                            <img src="images/form/5.jpg" alt="Luxury Suite" loading="lazy" decoding="async">
                                             <span class="aurelia-room-stock-badge">Only 2 rooms left</span>
                                         </div>
                                         <div class="aurelia-room-content">
@@ -1270,7 +1270,7 @@
                                         data-area="80 m²"
                                         data-description="An exclusive luxury retreat with a private living room, dining area, and 24/7 butler service.">
                                         <div class="aurelia-room-media">
-                                            <img src="images/form/6.jpg" alt="Presidential Suite">
+                                            <img src="images/form/6.jpg" alt="Presidential Suite" loading="lazy" decoding="async">
                                             <span class="aurelia-room-stock-badge">Only 1 room left</span>
                                         </div>
                                         <div class="aurelia-room-content">
@@ -1590,7 +1590,7 @@
 
             <section class="no-top no-bottom section-dark">
                 <div class="relative overflow-hidden" style="aspect-ratio:21/9">
-                    <video class="w-100 h-100" autoplay muted loop playsinline style="object-fit:cover">
+                    <video class="w-100 h-100" muted loop playsinline preload="none" poster="images/background/1.webp" style="object-fit:cover" data-lazy-video>
                         <source src="images/video-halong.mp4" type="video/mp4">
                     </video>
                     <div class="absolute w-100 h-100 top-0 bg-dark hover-op-05"></div>
@@ -1739,6 +1739,7 @@
     <script src="js/swiper.js"></script>
     <script src="js/custom-marquee.js"></script>
     <script src="js/custom-swiper-2.js"></script>
+    <script src="js/perf.js"></script>
     <script src="js/customer-booking.js"></script>
 
 </body>

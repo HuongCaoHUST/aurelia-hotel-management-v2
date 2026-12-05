@@ -1502,7 +1502,7 @@
          de_sidebar();
          de_share();         
          load_owl();  
-         $(".jarallax").jarallax();
+         $(".jarallax").jarallax({ disableParallax: true });
          //skrollr.init();
 
         $(function() {
