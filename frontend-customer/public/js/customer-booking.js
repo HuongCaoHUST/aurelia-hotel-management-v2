@@ -67,24 +67,15 @@ document.addEventListener("DOMContentLoaded", () => {
     const roomsLabel = (n) => pluralize(n, "room", "rooms");
     const guestsLabel = (n) => pluralize(n, "guest", "guests");
 
-    const toDateStr = (date) => {
-        const y = date.getFullYear();
-        const m = String(date.getMonth() + 1).padStart(2, "0");
-        const d = String(date.getDate()).padStart(2, "0");
-        return `${y}-${m}-${d}`;
-    };
-
-    const parseDateStr = (str) => {
-        if (!str) return null;
-        const [y, m, d] = str.split("-").map(Number);
-        return new Date(y, m - 1, d);
-    };
-
-    const formatDisplayDate = (str) => {
-        const d = parseDateStr(str);
-        if (!d) return "—";
-        return d.toLocaleDateString("en-US", { day: "2-digit", month: "short", year: "numeric" });
-    };
+    // Pure date helpers (also covered by node:test in test/date-utils.test.js)
+    const {
+        toDateStr,
+        parseDateStr,
+        formatDisplayDate,
+        nightsBetween,
+        buildMonthGrid,
+        pickRange
+    } = window.AureliaDateUtils;
 
     const today = new Date();
     today.setHours(0, 0, 0, 0);
@@ -150,19 +141,12 @@ document.addEventListener("DOMContentLoaded", () => {
         state.nights = Math.max(1, diff);
     };
 
-    const nightsBetweenDates = (start, end) => {
-        const from = parseDateStr(start);
-        const to = parseDateStr(end);
-        if (!from || !to) return 0;
-        return Math.max(0, Math.round((to - from) / 86400000));
-    };
-
     const updateDateLabels = () => {
         const start = calendarOpen ? calendarStart : state.checkin;
         const end = calendarOpen ? calendarEnd : state.checkout;
         checkinLabel.textContent = start ? formatDisplayDate(start) : "Select date";
         checkoutLabel.textContent = end ? formatDisplayDate(end) : "Select date";
-        const nights = nightsBetweenDates(start, end);
+        const nights = nightsBetween(start, end);
         nightsLabelEl.textContent = end
             ? pluralize(nights || 1, "night", "nights")
             : (start ? "Pick check-out" : "Pick check-in");
@@ -170,12 +154,9 @@ document.addEventListener("DOMContentLoaded", () => {
 
     const renderCalendar = () => {
         const first = new Date(calendarMonth.getFullYear(), calendarMonth.getMonth(), 1);
-        const offset = (first.getDay() + 6) % 7;
-        const start = new Date(first);
-        start.setDate(first.getDate() - offset);
         const todayIso = toDateStr(today);
         const previewEnd = calendarEnd || (calendarStart && calendarHover && calendarHover > calendarStart ? calendarHover : null);
-        const nights = nightsBetweenDates(calendarStart, calendarEnd);
+        const nights = nightsBetween(calendarStart, calendarEnd);
         const monthLabel = first.toLocaleDateString("en-US", { month: "long", year: "numeric" });
 
         let html = `
@@ -193,9 +174,7 @@ document.addEventListener("DOMContentLoaded", () => {
             <div class="aurelia-calendar-weekdays">${["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"].map((day) => `<span>${day}</span>`).join("")}</div>
             <div class="aurelia-calendar-grid">`;
 
-        for (let index = 0; index < 42; index++) {
-            const date = new Date(start);
-            date.setDate(start.getDate() + index);
+        buildMonthGrid(calendarMonth).forEach((date) => {
             const iso = toDateStr(date);
             const outside = date.getMonth() !== first.getMonth();
             const disabled = iso < todayIso;
@@ -206,7 +185,7 @@ document.addEventListener("DOMContentLoaded", () => {
             if (calendarStart && previewEnd && iso > calendarStart && iso < previewEnd) classes.push("is-in-range");
             if (iso === todayIso) classes.push("is-today");
             html += `<button type="button" class="${classes.join(" ")}" data-calendar-date="${iso}" ${disabled ? "disabled" : ""}>${date.getDate()}</button>`;
-        }
+        });
 
         html += `</div>
             <div class="aurelia-calendar-hint">${
@@ -254,15 +233,10 @@ document.addEventListener("DOMContentLoaded", () => {
 
     const pickCalendarDate = (iso) => {
         if (!iso || iso < toDateStr(today)) return;
-        const pickingNewRange = !calendarStart || (calendarStart && calendarEnd);
-        if (pickingNewRange) {
-            calendarStart = iso;
-            calendarEnd = "";
-        } else if (iso <= calendarStart) {
-            calendarStart = iso;
-            calendarEnd = "";
-        } else {
-            calendarEnd = iso;
+        const next = pickRange(calendarStart, calendarEnd, iso);
+        calendarStart = next.start;
+        calendarEnd = next.end;
+        if (calendarStart && calendarEnd) {
             applyDateRange(calendarStart, calendarEnd);
             closeCalendar();
             return;
