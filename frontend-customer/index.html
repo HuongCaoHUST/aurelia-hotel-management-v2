@@ -1,63 +1,65 @@
 <!DOCTYPE html>
-<html lang="zxx">
+<html lang="vi">
 
 <head>
-    <title>Aurelia — Hotel Website Template</title>
+    <title>Aurelia — Hotel &amp; Resort</title>
     <link rel="icon" href="images/icon.webp" type="image/gif" sizes="16x16">
     <meta content="text/html;charset=utf-8" http-equiv="Content-Type">
-    <meta content="width=device-width, initial-scale=1.0" name="viewport" >
-    <meta content="Aurelia — Hotel Website Template" name="description" >
-    <meta content="" name="keywords" >
-    <meta content="" name="author" >
+    <meta content="width=device-width, initial-scale=1.0" name="viewport">
+    <meta content="Aurelia — Hotel Website Template" name="description">
+    <meta content="" name="keywords">
+    <meta content="" name="author">
     <!-- CSS Files
     ================================================== -->
     <link href="css/bootstrap.min.css" rel="stylesheet" type="text/css" id="bootstrap">
-    <link href="css/plugins.css" rel="stylesheet" type="text/css" >
-    <link href="css/swiper.css" rel="stylesheet" type="text/css" >
-    <link href="css/style.css" rel="stylesheet" type="text/css" >
-    <link href="css/coloring.css" rel="stylesheet" type="text/css" >
+    <link href="css/plugins.css" rel="stylesheet" type="text/css">
+    <link href="css/swiper.css" rel="stylesheet" type="text/css">
+    <link href="css/style.css" rel="stylesheet" type="text/css">
+    <link href="css/coloring.css" rel="stylesheet" type="text/css">
     <!-- color scheme -->
-    <link id="colors" href="css/colors/scheme-01.css" rel="stylesheet" type="text/css" >
-
+    <link id="colors" href="css/colors/scheme-01.css" rel="stylesheet" type="text/css">
+    <link href="css/customer-theme.css" rel="stylesheet" type="text/css">
+    <link href="css/customer-booking.css?v=4" rel="stylesheet" type="text/css">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700&family=Playfair+Display:wght@600;700&display=swap" rel="stylesheet">
 </head>
 
 <body>
     <div id="wrapper">
         <a href="#" id="back-to-top"></a>
-        
+
         <!-- page preloader begin -->
         <div id="de-loader"></div>
         <!-- page preloader close -->
 
         <!-- header begin -->
-        <header class="transparent has-topbar">
+        <!-- header begin -->
+        <header class="aurelia-header">
             <div class="container">
                 <div class="row">
                     <div class="col-md-12">
                         <div class="de-flex sm-pt10">
                             <div class="de-flex-col">
-                                <!-- logo begin -->
                                 <div id="logo">
                                     <a href="#section-intro">
-                                        <img class="logo-main" src="images/aurelia-logo-white.webp" alt="" >
-                                        <img class="logo-scroll" src="images/aurelia-logo-black.webp" alt="" >
-                                        <img class="logo-mobile" src="images/aurelia-logo-white.webp" alt="" >
+                                        <img class="logo-main" src="images/aurelia-logo-white.webp" alt="Aurelia Hotel">
+                                        <img class="logo-scroll" src="images/aurelia-logo-black.webp" alt="Aurelia Hotel">
+                                        <img class="logo-mobile" src="images/aurelia-logo-white.webp" alt="Aurelia Hotel">
                                     </a>
                                 </div>
-                                <!-- logo close -->
                             </div>
                             <div class="de-flex-col header-col-mid">
                                 <ul id="mainmenu">
-                                    <li><a class="menu-item" href="#section-intro">Home</a></li>
-                                    <li><a class="menu-item" href="#section-about">About Us</a></li>
-                                    <li><a class="menu-item" href="#section-rooms">Accomodation</a></li>
-                                    <li><a class="menu-item" href="#section_form">Reservation</a></li>
-                                    <li><a class="menu-item" href="#section-facilities">Facilities</a></li>
+                                    <li><a class="menu-item" href="#section-intro">Trang chủ</a></li>
+                                    <li><a class="menu-item" href="#section-about">Giới thiệu</a></li>
+                                    <li><a class="menu-item" href="#section-rooms">Hạng phòng</a></li>
+                                    <li><a class="menu-item" href="#section-facilities">Tiện ích</a></li>
                                 </ul>
                             </div>
                             <div class="de-flex-col">
-                                <div class="menu_side_area">          
-                                    <a href="#section_form" class="btn-main btn-line">Reservation</a>
+                                <div class="menu_side_area">
+                                    <a href="#section_form" class="btn-main aurelia-nav-cta">Đặt phòng ngay</a>
                                     <span id="menu-btn"></span>
                                 </div>
                             </div>
@@ -67,119 +69,716 @@
             </div>
         </header>
         <!-- header close -->
+        <!-- header close -->
+
         <!-- content begin -->
         <div class="no-bottom no-top" id="content">
-
             <div id="top"></div>
 
-            <section id="section-intro" class="section-dark text-light no-top no-bottom position-relative overflow-hidden z-1000">
+            <!-- HERO SLIDER -->
+            <section id="section-intro" class="section-dark text-light no-top no-bottom position-relative overflow-hidden z-1">
                 <div class="v-center">
                     <div class="swiper">
-                      <!-- Additional required wrapper -->
-                      <div class="swiper-wrapper">
-                        <!-- Slides -->
-                        <div class="swiper-slide">
-                            <div class="swiper-inner" data-bgimage="url(images/slider/1.jpg)">
-                                <div class="sw-caption z-1000">
-                                    <div class="container">
-                                        <div class="row g-4 align-items-center">
-
-                                            <div class="spacer-double"></div>
-
-                                            <div class="col-lg-8 offset-lg-2 text-center">     
-                                                <div class="spacer-single"></div>
-                                                <div class="sw-text-wrapper">
-                                                    <div class="slider-extra mb-3">
-                                                        <span class="d-stars">
-                                                            <i class="icofont-star"></i>
-                                                            <i class="icofont-star"></i>
-                                                            <i class="icofont-star"></i>
-                                                            <i class="icofont-star"></i>
-                                                            <i class="icofont-star"></i>
-                                                        </span>
+                        <div class="swiper-wrapper">
+                            <div class="swiper-slide">
+                                <div class="swiper-inner" data-bgimage="url(images/slider/1.jpg)">
+                                    <div class="sw-caption z-1000">
+                                        <div class="container">
+                                            <div class="row g-4 align-items-center">
+                                                <div class="spacer-double"></div>
+                                                <div class="col-lg-8 offset-lg-2 text-center">
+                                                    <div class="spacer-single"></div>
+                                                    <div class="sw-text-wrapper">
+                                                        <div class="slider-extra mb-3">
+                                                            <span class="d-stars">
+                                                                <i class="icofont-star"></i>
+                                                                <i class="icofont-star"></i>
+                                                                <i class="icofont-star"></i>
+                                                                <i class="icofont-star"></i>
+                                                                <i class="icofont-star"></i>
+                                                            </span>
+                                                        </div>
+                                                        <h1 class="slider-title mb-4">Where Every Stay is Extraordinary</h1>
+                                                        <p class="col-lg-8 offset-lg-2 slider-teaser px-4 mb-0">Discover the perfect blend of luxury, comfort, and convenience at Aurelia. Nestled in the heart of Brooklyn, our hotel is your gateway to an unforgettable experience.</p>
+                                                        <div class="spacer-30"></div>
+                                                        <a class="btn-main mb10 mb-3" href="#section_form">Đặt phòng ngay</a>
                                                     </div>
-                                                    <h1 class="slider-title mb-4">Where Every Stay is Extraordinary</h1>
-                                                    <p class="col-lg-8 offset-lg-2 slider-teaser px-4 mb-0">Discover the perfect blend of luxury, comfort, and convenience at Aurelia. Nestled in the heart of Brooklyn, our hotel is your gateway to an unforgettable experience.</p>
-                                                    <div class="spacer-30"></div>
-                                                    <a class="btn-main mb10 mb-3" href="#section-rooms">Our Accomodation</a>
                                                 </div>
+                                                <div class="spacer-single"></div>
                                             </div>
-
-                                            <div class="spacer-single"></div>
                                         </div>
-                                        
                                     </div>
+                                    <div class="abs abs-centered w-40">
+                                        <div class="box-slider-decor"></div>
+                                    </div>
+                                    <div class="sw-overlay op-2"></div>
                                 </div>
+                            </div>
 
-                                <div class="abs abs-centered w-40">
-                                    <div class="box-slider-decor"></div>
+                            <div class="swiper-slide">
+                                <div class="swiper-inner" data-bgimage="url(images/slider/2.jpg)">
+                                    <div class="sw-caption z-1000">
+                                        <div class="container">
+                                            <div class="row g-4 align-items-center">
+                                                <div class="spacer-double"></div>
+                                                <div class="col-lg-8 offset-lg-2 text-center">
+                                                    <div class="spacer-single"></div>
+                                                    <div class="sw-text-wrapper">
+                                                        <div class="slider-extra mb-3">
+                                                            <span class="d-stars">
+                                                                <i class="icofont-star"></i>
+                                                                <i class="icofont-star"></i>
+                                                                <i class="icofont-star"></i>
+                                                                <i class="icofont-star"></i>
+                                                                <i class="icofont-star"></i>
+                                                            </span>
+                                                        </div>
+                                                        <h1 class="slider-title mb-4">Experience Hospitality Like Never Before</h1>
+                                                        <p class="col-lg-8 offset-lg-2 slider-teaser px-4 mb-0">Discover the perfect blend of luxury, comfort, and convenience at Aurelia. Nestled in the heart of Brooklyn, our hotel is your gateway to an unforgettable experience.</p>
+                                                        <div class="spacer-30"></div>
+                                                        <a class="btn-main mb10 mb-3" href="#section_form">Đặt phòng ngay</a>
+                                                    </div>
+                                                </div>
+                                                <div class="spacer-single"></div>
+                                            </div>
+                                        </div>
+                                    </div>
+                                    <div class="abs abs-centered w-40">
+                                        <div class="box-slider-decor"></div>
+                                    </div>
+                                    <div class="sw-overlay op-2"></div>
                                 </div>
-                                <div class="sw-overlay op-2"></div>
                             </div>
                         </div>
-                        <!-- Slides -->
-
-                        <!-- Slides -->
-                        <div class="swiper-slide">
-                            <div class="swiper-inner" data-bgimage="url(images/slider/2.jpg)">
-                                <div class="sw-caption z-1000">
-                                    <div class="container">
-                                        <div class="row g-4 align-items-center">
-
-                                            <div class="spacer-double"></div>
-
-                                            <div class="col-lg-8 offset-lg-2 text-center">     
-                                                <div class="spacer-single"></div>
-                                                <div class="sw-text-wrapper">
-                                                    <div class="slider-extra mb-3">
-                                                        <span class="d-stars">
-                                                            <i class="icofont-star"></i>
-                                                            <i class="icofont-star"></i>
-                                                            <i class="icofont-star"></i>
-                                                            <i class="icofont-star"></i>
-                                                            <i class="icofont-star"></i>
-                                                        </span>
-                                                    </div>
-                                                    <h1 class="slider-title mb-4">Experience Hospitality Like Never Before</h1>
-                                                    <p class="col-lg-8 offset-lg-2 slider-teaser px-4 mb-0">Discover the perfect blend of luxury, comfort, and convenience at Aurelia. Nestled in the heart of Brooklyn, our hotel is your gateway to an unforgettable experience.</p>
-                                                    <div class="spacer-30"></div>
-                                                    <a class="btn-main mb10 mb-3" href="#section-rooms">Our Accomodation</a>
-                                                </div>
-                                            </div>
-
-                                            <div class="spacer-single"></div>
-                                        </div>
-                                        
-                                    </div>
-                                </div>
-
-                                <div class="abs abs-centered w-40">
-                                    <div class="box-slider-decor"></div>
-                                </div>
-                                <div class="sw-overlay op-2"></div>
-                            </div>
-                        </div>                        
-                        <!-- Slides -->
-
-                      </div>
-                      <!-- If we need pagination -->
-                      <div class="swiper-pagination"></div>
-
-                      <!-- If we need navigation buttons -->
-                      <div class="swiper-button-prev"></div>
-                      <div class="swiper-button-next"></div>
-
-                      <!-- If we need scrollbar -->
-                      <div class="swiper-scrollbar"></div>
+                        <div class="swiper-pagination"></div>
+                        <div class="swiper-button-prev"></div>
+                        <div class="swiper-button-next"></div>
+                        <div class="swiper-scrollbar"></div>
                     </div>
                 </div>
             </section>
 
+            <!-- =========================================================
+                 BOOKING.COM STYLE RESERVATION SECTION (MOVED TO TOP)
+            ========================================================= -->
+            <section id="section_form" class="aurelia-booking-section">
+                <div class="container">
+
+                    <!-- Heading -->
+                    <div class="aurelia-booking-heading">
+                        <span class="aurelia-booking-eyebrow">AURELIA RESERVATION</span>
+                        <h2>Đặt phòng nghỉ dưỡng</h2>
+                        <p>Kiểm tra phòng trống, chọn hạng phòng phù hợp và nhận xác nhận tức thì.</p>
+                    </div>
+
+                    <!-- 3-Step Booking Progress -->
+                    <div class="aurelia-stepper" aria-label="Tiến trình đặt phòng">
+                        <div class="aurelia-step-item is-active" data-step-indicator="1">
+                            <span class="aurelia-step-num">1</span>
+                            <span>Chọn phòng</span>
+                        </div>
+                        <span class="aurelia-step-divider"></span>
+                        <div class="aurelia-step-item" data-step-indicator="2">
+                            <span class="aurelia-step-num">2</span>
+                            <span>Chi tiết của bạn</span>
+                        </div>
+                        <span class="aurelia-step-divider"></span>
+                        <div class="aurelia-step-item" data-step-indicator="3">
+                            <span class="aurelia-step-num">3</span>
+                            <span>Xác nhận đặt phòng</span>
+                        </div>
+                    </div>
+
+                    <!-- Search Bar Attached Directly Above Rooms -->
+                    <div class="aurelia-search-panel">
+                        <form id="aurelia-search-form">
+                            <div class="aurelia-search-bar-grid">
+                                <div class="aurelia-field">
+                                    <label for="booking-checkin">Ngày nhận phòng</label>
+                                    <input type="date" id="booking-checkin" required>
+                                </div>
+
+                                <div class="aurelia-field">
+                                    <label for="booking-checkout">Ngày trả phòng</label>
+                                    <input type="date" id="booking-checkout" required>
+                                </div>
+
+                                <div class="aurelia-field aurelia-occupancy-wrap">
+                                    <label>Khách &amp; Phòng</label>
+                                    <button type="button" id="booking-occupancy-trigger" class="aurelia-occupancy-trigger" aria-expanded="false">
+                                        <span id="booking-occupancy-text">2 người lớn · 0 trẻ em · 1 phòng</span>
+                                        <span class="aurelia-occupancy-caret">▼</span>
+                                    </button>
+
+                                    <div id="booking-occupancy-popover" class="aurelia-occupancy-popover" hidden>
+                                        <div class="aurelia-occupancy-row">
+                                            <div class="aurelia-occupancy-label">
+                                                <strong>Người lớn</strong>
+                                                <small>Từ 18 tuổi trở lên</small>
+                                            </div>
+                                            <div class="aurelia-counter">
+                                                <button type="button" data-counter-btn="adults" data-step="-1">−</button>
+                                                <span data-counter-value="adults">2</span>
+                                                <button type="button" data-counter-btn="adults" data-step="1">+</button>
+                                            </div>
+                                        </div>
+
+                                        <div class="aurelia-occupancy-row">
+                                            <div class="aurelia-occupancy-label">
+                                                <strong>Trẻ em</strong>
+                                                <small>Từ 0 – 17 tuổi</small>
+                                            </div>
+                                            <div class="aurelia-counter">
+                                                <button type="button" data-counter-btn="children" data-step="-1">−</button>
+                                                <span data-counter-value="children">0</span>
+                                                <button type="button" data-counter-btn="children" data-step="1">+</button>
+                                            </div>
+                                        </div>
+
+                                        <div class="aurelia-occupancy-row">
+                                            <div class="aurelia-occupancy-label">
+                                                <strong>Số phòng</strong>
+                                                <small>Số phòng dự kiến</small>
+                                            </div>
+                                            <div class="aurelia-counter">
+                                                <button type="button" data-counter-btn="rooms" data-step="-1">−</button>
+                                                <span data-counter-value="rooms">1</span>
+                                                <button type="button" data-counter-btn="rooms" data-step="1">+</button>
+                                            </div>
+                                        </div>
+
+                                        <button type="button" id="booking-occupancy-done" class="aurelia-occupancy-done">Xong</button>
+                                    </div>
+                                </div>
+
+                                <div class="aurelia-search-submit">
+                                    <button type="submit" class="aurelia-primary-button">Tìm phòng trống</button>
+                                </div>
+                            </div>
+                            <div id="booking-search-error" class="aurelia-error" role="alert"></div>
+                        </form>
+                    </div>
+
+                    <!-- Two-Column Layout (Shared Across Step 1 & Step 2) -->
+                    <div id="aurelia-booking-main" class="aurelia-booking-layout">
+
+                        <!-- LEFT COLUMN -->
+                        <div>
+                            <!-- STEP 1: ROOM SELECTION -->
+                            <div id="aurelia-step-rooms">
+                                <div class="aurelia-results-heading">
+                                    <div>
+                                        <h3>Chọn phòng phù hợp với bạn</h3>
+                                        <p id="booking-stay-info"></p>
+                                    </div>
+                                </div>
+
+                                <!-- Smart Recommendation Box -->
+                                <div id="aurelia-smart-recommend" class="aurelia-recommend-box" hidden>
+                                    <div class="aurelia-recommend-info">
+                                        <span>Gợi ý tối ưu cho đoàn của bạn</span>
+                                        <p id="aurelia-recommend-text"></p>
+                                    </div>
+                                    <button type="button" id="aurelia-apply-recommend" class="aurelia-outline-button">
+                                        Chọn đề xuất này
+                                    </button>
+                                </div>
+
+                                <!-- Room Cards -->
+                                <div class="aurelia-room-list">
+
+                                    <article class="aurelia-room-card"
+                                        data-room="Standard Room"
+                                        data-capacity="2"
+                                        data-price="850000"
+                                        data-stock="5"
+                                        data-image="images/form/1.jpg"
+                                        data-bed="1 giường đôi"
+                                        data-area="25 m²"
+                                        data-description="Không gian nghỉ ngơi ấm cúng, đầy đủ tiện nghi tiêu chuẩn, phù hợp cho chuyến công tác hoặc kỳ nghỉ ngắn ngày.">
+                                        <div class="aurelia-room-media">
+                                            <img src="images/form/1.jpg" alt="Standard Room">
+                                            <span class="aurelia-room-stock-badge">Còn 5 phòng trống</span>
+                                        </div>
+                                        <div class="aurelia-room-content">
+                                            <div>
+                                                <span class="aurelia-room-tag">COMFORT</span>
+                                                <h4>Standard Room</h4>
+                                                <p class="aurelia-room-desc">Không gian nghỉ ngơi ấm cúng, phù hợp cho chuyến đi ngắn ngày.</p>
+                                                <div class="aurelia-room-meta">
+                                                    <span>Tối đa 2 khách/phòng</span>
+                                                    <span>· 1 giường đôi</span>
+                                                    <span>· 25 m²</span>
+                                                </div>
+                                                <div class="aurelia-room-perks">
+                                                    <span class="aurelia-perk-badge">Miễn phí hủy phòng</span>
+                                                    <span class="aurelia-perk-badge">Không cần thanh toán trước</span>
+                                                </div>
+                                                <div class="aurelia-capacity-hint" hidden></div>
+                                            </div>
+                                            <div class="aurelia-room-footer">
+                                                <button type="button" class="aurelia-room-detail">Xem chi tiết phòng</button>
+                                                <div class="aurelia-room-booking-col">
+                                                    <div class="aurelia-room-price-block">
+                                                        <span class="aurelia-room-stay-label">Tổng cho 1 đêm</span>
+                                                        <strong class="aurelia-room-price">850.000đ</strong>
+                                                        <span class="aurelia-room-night-rate">850.000đ / đêm</span>
+                                                    </div>
+                                                    <div class="aurelia-room-select-wrap">
+                                                        <label>Chọn số lượng</label>
+                                                        <select class="aurelia-room-select" aria-label="Chọn số lượng Standard Room"></select>
+                                                    </div>
+                                                </div>
+                                            </div>
+                                        </div>
+                                    </article>
+
+                                    <article class="aurelia-room-card"
+                                        data-room="Deluxe Room"
+                                        data-capacity="2"
+                                        data-price="1200000"
+                                        data-stock="4"
+                                        data-image="images/form/2.jpg"
+                                        data-bed="1 giường đôi lớn"
+                                        data-area="30 m²"
+                                        data-description="Thiết kế thanh lịch với cửa sổ lớn đón ánh sáng tự nhiên, mang lại cảm giác thoải mái và riêng tư.">
+                                        <div class="aurelia-room-media">
+                                            <img src="images/form/2.jpg" alt="Deluxe Room">
+                                            <span class="aurelia-room-stock-badge">Còn 4 phòng trống</span>
+                                        </div>
+                                        <div class="aurelia-room-content">
+                                            <div>
+                                                <span class="aurelia-room-tag">DELUXE</span>
+                                                <h4>Deluxe Room</h4>
+                                                <p class="aurelia-room-desc">Thiết kế thanh lịch, mang lại cảm giác thoải mái và riêng tư.</p>
+                                                <div class="aurelia-room-meta">
+                                                    <span>Tối đa 2 khách/phòng</span>
+                                                    <span>· 1 giường đôi lớn</span>
+                                                    <span>· 30 m²</span>
+                                                </div>
+                                                <div class="aurelia-room-perks">
+                                                    <span class="aurelia-perk-badge">Bao gồm bữa sáng</span>
+                                                    <span class="aurelia-perk-badge">Miễn phí hủy phòng</span>
+                                                </div>
+                                                <div class="aurelia-capacity-hint" hidden></div>
+                                            </div>
+                                            <div class="aurelia-room-footer">
+                                                <button type="button" class="aurelia-room-detail">Xem chi tiết phòng</button>
+                                                <div class="aurelia-room-booking-col">
+                                                    <div class="aurelia-room-price-block">
+                                                        <span class="aurelia-room-stay-label">Tổng cho 1 đêm</span>
+                                                        <strong class="aurelia-room-price">1.200.000đ</strong>
+                                                        <span class="aurelia-room-night-rate">1.200.000đ / đêm</span>
+                                                    </div>
+                                                    <div class="aurelia-room-select-wrap">
+                                                        <label>Chọn số lượng</label>
+                                                        <select class="aurelia-room-select" aria-label="Chọn số lượng Deluxe Room"></select>
+                                                    </div>
+                                                </div>
+                                            </div>
+                                        </div>
+                                    </article>
+
+                                    <article class="aurelia-room-card"
+                                        data-room="Premier Room"
+                                        data-capacity="2"
+                                        data-price="1600000"
+                                        data-stock="3"
+                                        data-image="images/form/3.jpg"
+                                        data-bed="1 giường King"
+                                        data-area="35 m²"
+                                        data-description="Không gian rộng rãi với ban công hướng phố và tiện nghi cao cấp được chăm chút tỉ mỉ.">
+                                        <div class="aurelia-room-media">
+                                            <img src="images/form/3.jpg" alt="Premier Room">
+                                            <span class="aurelia-room-stock-badge">Chỉ còn 3 phòng</span>
+                                        </div>
+                                        <div class="aurelia-room-content">
+                                            <div>
+                                                <span class="aurelia-room-tag">PREMIER</span>
+                                                <h4>Premier Room</h4>
+                                                <p class="aurelia-room-desc">Không gian rộng rãi với tiện nghi được chăm chút.</p>
+                                                <div class="aurelia-room-meta">
+                                                    <span>Tối đa 2 khách/phòng</span>
+                                                    <span>· 1 giường King</span>
+                                                    <span>· 35 m²</span>
+                                                </div>
+                                                <div class="aurelia-room-perks">
+                                                    <span class="aurelia-perk-badge">Bao gồm bữa sáng</span>
+                                                    <span class="aurelia-perk-badge">Miễn phí hủy phòng</span>
+                                                </div>
+                                                <div class="aurelia-capacity-hint" hidden></div>
+                                            </div>
+                                            <div class="aurelia-room-footer">
+                                                <button type="button" class="aurelia-room-detail">Xem chi tiết phòng</button>
+                                                <div class="aurelia-room-booking-col">
+                                                    <div class="aurelia-room-price-block">
+                                                        <span class="aurelia-room-stay-label">Tổng cho 1 đêm</span>
+                                                        <strong class="aurelia-room-price">1.600.000đ</strong>
+                                                        <span class="aurelia-room-night-rate">1.600.000đ / đêm</span>
+                                                    </div>
+                                                    <div class="aurelia-room-select-wrap">
+                                                        <label>Chọn số lượng</label>
+                                                        <select class="aurelia-room-select" aria-label="Chọn số lượng Premier Room"></select>
+                                                    </div>
+                                                </div>
+                                            </div>
+                                        </div>
+                                    </article>
+
+                                    <article class="aurelia-room-card"
+                                        data-room="Family Suite"
+                                        data-capacity="4"
+                                        data-price="2200000"
+                                        data-stock="3"
+                                        data-image="images/form/4.jpg"
+                                        data-bed="2 giường đôi lớn"
+                                        data-area="50 m²"
+                                        data-description="Lựa chọn lý tưởng cho gia đình hoặc nhóm bạn, sở hữu khu vực tiếp khách tách biệt và không gian sinh hoạt rộng rãi.">
+                                        <div class="aurelia-room-media">
+                                            <img src="images/form/4.jpg" alt="Family Suite">
+                                            <span class="aurelia-room-stock-badge">Chỉ còn 3 phòng</span>
+                                        </div>
+                                        <div class="aurelia-room-content">
+                                            <div>
+                                                <span class="aurelia-room-tag">FAMILY</span>
+                                                <h4>Family Suite</h4>
+                                                <p class="aurelia-room-desc">Lựa chọn lý tưởng cho gia đình hoặc nhóm bạn lên đến 4 người.</p>
+                                                <div class="aurelia-room-meta">
+                                                    <span>Tối đa 4 khách/phòng</span>
+                                                    <span>· 2 giường đôi lớn</span>
+                                                    <span>· 50 m²</span>
+                                                </div>
+                                                <div class="aurelia-room-perks">
+                                                    <span class="aurelia-perk-badge">Bao gồm bữa sáng cho 4 khách</span>
+                                                    <span class="aurelia-perk-badge">Miễn phí hủy phòng</span>
+                                                </div>
+                                                <div class="aurelia-capacity-hint" hidden></div>
+                                            </div>
+                                            <div class="aurelia-room-footer">
+                                                <button type="button" class="aurelia-room-detail">Xem chi tiết phòng</button>
+                                                <div class="aurelia-room-booking-col">
+                                                    <div class="aurelia-room-price-block">
+                                                        <span class="aurelia-room-stay-label">Tổng cho 1 đêm</span>
+                                                        <strong class="aurelia-room-price">2.200.000đ</strong>
+                                                        <span class="aurelia-room-night-rate">2.200.000đ / đêm</span>
+                                                    </div>
+                                                    <div class="aurelia-room-select-wrap">
+                                                        <label>Chọn số lượng</label>
+                                                        <select class="aurelia-room-select" aria-label="Chọn số lượng Family Suite"></select>
+                                                    </div>
+                                                </div>
+                                            </div>
+                                        </div>
+                                    </article>
+
+                                    <article class="aurelia-room-card"
+                                        data-room="Luxury Suite"
+                                        data-capacity="2"
+                                        data-price="3000000"
+                                        data-stock="2"
+                                        data-image="images/form/5.jpg"
+                                        data-bed="1 giường King cao cấp"
+                                        data-area="55 m²"
+                                        data-description="Trải nghiệm nghỉ dưỡng cao cấp với phòng tắm bồn nằm riêng biệt, tầm nhìn toàn cảnh và đặc quyền lounge.">
+                                        <div class="aurelia-room-media">
+                                            <img src="images/form/5.jpg" alt="Luxury Suite">
+                                            <span class="aurelia-room-stock-badge">Chỉ còn 2 phòng</span>
+                                        </div>
+                                        <div class="aurelia-room-content">
+                                            <div>
+                                                <span class="aurelia-room-tag">LUXURY</span>
+                                                <h4>Luxury Suite</h4>
+                                                <p class="aurelia-room-desc">Trải nghiệm nghỉ dưỡng cao cấp trong không gian sang trọng.</p>
+                                                <div class="aurelia-room-meta">
+                                                    <span>Tối đa 2 khách/phòng</span>
+                                                    <span>· 1 giường King cao cấp</span>
+                                                    <span>· 55 m²</span>
+                                                </div>
+                                                <div class="aurelia-room-perks">
+                                                    <span class="aurelia-perk-badge">Bao gồm bữa sáng</span>
+                                                    <span class="aurelia-perk-badge">Đưa đón sân bay</span>
+                                                </div>
+                                                <div class="aurelia-capacity-hint" hidden></div>
+                                            </div>
+                                            <div class="aurelia-room-footer">
+                                                <button type="button" class="aurelia-room-detail">Xem chi tiết phòng</button>
+                                                <div class="aurelia-room-booking-col">
+                                                    <div class="aurelia-room-price-block">
+                                                        <span class="aurelia-room-stay-label">Tổng cho 1 đêm</span>
+                                                        <strong class="aurelia-room-price">3.000.000đ</strong>
+                                                        <span class="aurelia-room-night-rate">3.000.000đ / đêm</span>
+                                                    </div>
+                                                    <div class="aurelia-room-select-wrap">
+                                                        <label>Chọn số lượng</label>
+                                                        <select class="aurelia-room-select" aria-label="Chọn số lượng Luxury Suite"></select>
+                                                    </div>
+                                                </div>
+                                            </div>
+                                        </div>
+                                    </article>
+
+                                    <article class="aurelia-room-card"
+                                        data-room="Presidential Suite"
+                                        data-capacity="2"
+                                        data-price="5000000"
+                                        data-stock="1"
+                                        data-image="images/form/6.jpg"
+                                        data-bed="1 giường King hạng sang"
+                                        data-area="80 m²"
+                                        data-description="Không gian nghỉ dưỡng thượng lưu độc bản với phòng khách riêng, phòng ăn và dịch vụ quản gia 24/7.">
+                                        <div class="aurelia-room-media">
+                                            <img src="images/form/6.jpg" alt="Presidential Suite">
+                                            <span class="aurelia-room-stock-badge">Chỉ còn 1 phòng duy nhất</span>
+                                        </div>
+                                        <div class="aurelia-room-content">
+                                            <div>
+                                                <span class="aurelia-room-tag">EXCLUSIVE</span>
+                                                <h4>Presidential Suite</h4>
+                                                <p class="aurelia-room-desc">Không gian nghỉ dưỡng riêng biệt dành cho trải nghiệm đặc biệt.</p>
+                                                <div class="aurelia-room-meta">
+                                                    <span>Tối đa 2 khách/phòng</span>
+                                                    <span>· 1 giường King hạng sang</span>
+                                                    <span>· 80 m²</span>
+                                                </div>
+                                                <div class="aurelia-room-perks">
+                                                    <span class="aurelia-perk-badge">Quản gia riêng 24/7</span>
+                                                    <span class="aurelia-perk-badge">Bao gồm bữa sáng &amp; Spa</span>
+                                                </div>
+                                                <div class="aurelia-capacity-hint" hidden></div>
+                                            </div>
+                                            <div class="aurelia-room-footer">
+                                                <button type="button" class="aurelia-room-detail">Xem chi tiết phòng</button>
+                                                <div class="aurelia-room-booking-col">
+                                                    <div class="aurelia-room-price-block">
+                                                        <span class="aurelia-room-stay-label">Tổng cho 1 đêm</span>
+                                                        <strong class="aurelia-room-price">5.000.000đ</strong>
+                                                        <span class="aurelia-room-night-rate">5.000.000đ / đêm</span>
+                                                    </div>
+                                                    <div class="aurelia-room-select-wrap">
+                                                        <label>Chọn số lượng</label>
+                                                        <select class="aurelia-room-select" aria-label="Chọn số lượng Presidential Suite"></select>
+                                                    </div>
+                                                </div>
+                                            </div>
+                                        </div>
+                                    </article>
+
+                                </div>
+                            </div>
+
+                            <!-- STEP 2: GUEST INFORMATION -->
+                            <div id="aurelia-step-guest" hidden>
+                                <div class="aurelia-guest-card">
+                                    <div class="aurelia-guest-header">
+                                        <div>
+                                            <span class="aurelia-booking-eyebrow">BƯỚC 2 / 3</span>
+                                            <h3>Nhập thông tin chi tiết của bạn</h3>
+                                            <p>Vui lòng điền chính xác thông tin liên hệ để nhận mã xác nhận đặt phòng.</p>
+                                        </div>
+                                        <button type="button" id="booking-back-to-rooms" class="aurelia-back-button">
+                                            ← Đổi lựa chọn phòng
+                                        </button>
+                                    </div>
+
+                                    <form id="aurelia-guest-form" novalidate>
+                                        <div class="aurelia-guest-grid">
+                                            <div class="aurelia-field">
+                                                <label for="guest-name">Họ và tên *</label>
+                                                <input type="text" id="guest-name" required placeholder="Ví dụ: Nguyễn Văn An">
+                                            </div>
+
+                                            <div class="aurelia-field">
+                                                <label for="guest-email">Địa chỉ email *</label>
+                                                <input type="email" id="guest-email" required placeholder="example@email.com">
+                                            </div>
+
+                                            <div class="aurelia-field">
+                                                <label for="guest-phone">Số điện thoại *</label>
+                                                <input type="tel" id="guest-phone" required placeholder="Ví dụ: 0912 345 678">
+                                            </div>
+
+                                            <div class="aurelia-field">
+                                                <label for="guest-arrival">Thời gian nhận phòng dự kiến</label>
+                                                <select id="guest-arrival">
+                                                    <option value="Tôi chưa biết">Tôi chưa biết</option>
+                                                    <option value="14:00 – 15:00" selected>14:00 – 15:00 (Giờ tiêu chuẩn)</option>
+                                                    <option value="15:00 – 16:00">15:00 – 16:00</option>
+                                                    <option value="16:00 – 18:00">16:00 – 18:00</option>
+                                                    <option value="18:00 – 20:00">18:00 – 20:00</option>
+                                                    <option value="Sau 20:00 (Nhận phòng muộn)">Sau 20:00 (Nhận phòng muộn)</option>
+                                                </select>
+                                            </div>
+
+                                            <div class="aurelia-field aurelia-field-full">
+                                                <label for="guest-note">Yêu cầu đặc biệt (không bắt buộc)</label>
+                                                <textarea id="guest-note" rows="3" placeholder="Ví dụ: phòng tầng cao, không hút thuốc, chuẩn bị nôi trẻ em..."></textarea>
+                                            </div>
+                                        </div>
+
+                                        <div id="booking-submit-error" class="aurelia-error" role="alert"></div>
+
+                                        <div class="aurelia-guest-actions">
+                                            <span class="aurelia-guest-policy">
+                                                Không cần thanh toán ngay. Bạn có thể hủy miễn phí trước 24 giờ so với ngày nhận phòng.
+                                            </span>
+                                            <button type="submit" id="booking-submit-btn" class="aurelia-primary-button">
+                                                Hoàn tất đặt phòng
+                                            </button>
+                                        </div>
+                                    </form>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- RIGHT COLUMN: PERSISTENT STICKY SUMMARY -->
+                        <aside class="aurelia-booking-summary">
+                            <h4>Chi tiết đặt phòng của bạn</h4>
+
+                            <div class="aurelia-summary-dates">
+                                <div class="aurelia-summary-date-box">
+                                    <span>Nhận phòng</span>
+                                    <strong id="summary-checkin">—</strong>
+                                    <small style="color: var(--aurelia-muted); font-size: 11px;">Từ 14:00</small>
+                                </div>
+                                <div class="aurelia-summary-date-box">
+                                    <span>Trả phòng</span>
+                                    <strong id="summary-checkout">—</strong>
+                                    <small style="color: var(--aurelia-muted); font-size: 11px;">Trước 12:00</small>
+                                </div>
+                            </div>
+
+                            <div class="aurelia-summary-row">
+                                <span>Tổng thời gian lưu trú</span>
+                                <strong id="summary-nights">1 đêm</strong>
+                            </div>
+
+                            <div class="aurelia-summary-row">
+                                <span>Số lượng khách</span>
+                                <strong id="summary-guests">2 người lớn</strong>
+                            </div>
+
+                            <div class="aurelia-summary-row">
+                                <span>Tổng số phòng đã chọn</span>
+                                <strong id="summary-rooms-count">0 phòng</strong>
+                            </div>
+
+                            <hr class="aurelia-summary-divider">
+
+                            <div class="aurelia-summary-selected">
+                                <div class="aurelia-summary-selected-header">
+                                    <span>Danh sách phòng</span>
+                                    <button type="button" id="booking-change-rooms" class="aurelia-text-link" hidden>
+                                        Thay đổi
+                                    </button>
+                                </div>
+                                <ul id="summary-room-list" class="aurelia-summary-room-items">
+                                    <li class="is-empty">Vui lòng chọn ít nhất 1 phòng ở danh sách bên trái.</li>
+                                </ul>
+                            </div>
+
+                            <div class="aurelia-summary-total">
+                                <span>Tổng cộng</span>
+                                <strong id="summary-total">0đ</strong>
+                            </div>
+
+                            <p class="aurelia-summary-note">
+                                Đã bao gồm thuế GTGT và phí dịch vụ. Thanh toán trực tiếp tại khách sạn khi nhận phòng.
+                            </p>
+
+                            <div id="booking-capacity-warning" class="aurelia-capacity-warning" hidden></div>
+                            <div id="booking-room-error" class="aurelia-error" role="alert"></div>
+
+                            <button type="button" id="booking-continue" class="aurelia-primary-button" disabled>
+                                Tôi sẽ đặt
+                            </button>
+                        </aside>
+
+                    </div>
+
+                    <!-- STEP 3: BOOKING CONFIRMATION -->
+                    <div id="aurelia-step-confirmation" hidden>
+                        <div class="aurelia-confirm-card">
+                            <span class="aurelia-confirm-badge">✓ ĐẶT PHÒNG THÀNH CÔNG</span>
+                            <h3>Cảm ơn bạn đã lựa chọn Aurelia Hotel!</h3>
+                            <p class="aurelia-confirm-subtitle">
+                                Yêu cầu đặt phòng của bạn đã được ghi nhận. Thông tin xác nhận chi tiết đã được gửi tới email của bạn.
+                            </p>
+
+                            <div class="aurelia-confirm-code-box">
+                                <span>Mã xác nhận đặt phòng của bạn</span>
+                                <strong id="confirm-booking-code">AUR-000000</strong>
+                            </div>
+
+                            <div class="aurelia-confirm-grid">
+                                <div class="aurelia-confirm-block">
+                                    <h5>Thông tin khách hàng</h5>
+                                    <p><span>Họ tên:</span> <strong id="confirm-guest-name">—</strong></p>
+                                    <p><span>Liên hệ:</span> <strong id="confirm-guest-contact">—</strong></p>
+                                    <p><span>Giờ đến dự kiến:</span> <strong id="confirm-guest-arrival">—</strong></p>
+                                </div>
+
+                                <div class="aurelia-confirm-block">
+                                    <h5>Thông tin lưu trú</h5>
+                                    <p><span>Thời gian:</span> <strong id="confirm-stay-dates">—</strong></p>
+                                    <p><span>Hạng phòng:</span> <strong id="confirm-stay-rooms">—</strong></p>
+                                    <p><span>Tổng thanh toán:</span> <strong id="confirm-stay-total">—</strong></p>
+                                </div>
+                            </div>
+
+                            <div class="aurelia-confirm-footer">
+                                <span style="font-size: 13px; color: var(--aurelia-muted);">
+                                    Cần hỗ trợ thay đổi lịch trình? Liên hệ lễ tân 24/7: <strong>0203448556</strong>
+                                </span>
+                                <button type="button" id="booking-new-btn" class="aurelia-outline-button">
+                                    Đặt thêm phòng mới
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+
+                </div>
+            </section>
+
+            <!-- Room detail modal -->
+            <div id="aurelia-room-modal" class="aurelia-room-modal" aria-hidden="true">
+                <div class="aurelia-room-modal-backdrop" data-modal-close></div>
+
+                <div class="aurelia-room-modal-content" role="dialog" aria-modal="true" aria-labelledby="aurelia-modal-title">
+                    <button type="button" class="aurelia-modal-close" data-modal-close aria-label="Đóng">×</button>
+
+                    <img id="aurelia-modal-image" src="" alt="Room preview" class="aurelia-modal-image">
+
+                    <div class="aurelia-modal-body">
+                        <span class="aurelia-booking-eyebrow">ROOM DETAILS</span>
+                        <h3 id="aurelia-modal-title"></h3>
+                        <p id="aurelia-modal-description"></p>
+
+                        <div class="aurelia-modal-meta">
+                            <span id="aurelia-modal-capacity"></span>
+                            <span id="aurelia-modal-bed"></span>
+                            <span id="aurelia-modal-area"></span>
+                            <span>Tiện nghi: Wi-Fi tốc độ cao miễn phí, Điều hòa, TV màn hình phẳng, Két an toàn, Trà &amp; Cà phê miễn phí</span>
+                        </div>
+
+                        <div class="aurelia-modal-price">
+                            <span>Giá mỗi đêm (đã gồm thuế &amp; phí)</span>
+                            <strong id="aurelia-modal-price"></strong>
+                            <small>/ đêm</small>
+                        </div>
+
+                        <button type="button" id="aurelia-modal-select" class="aurelia-primary-button">
+                            + Thêm 1 phòng này vào đơn
+                        </button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- ABOUT US -->
             <section id="section-about" class="relative">
                 <div class="container">
                     <div class="row g-4">
                         <div class="col-lg-4 sm-hide">
-                            <div class="relative wow fadeInUp" data-wow-delay=".3s">   
+                            <div class="relative wow fadeInUp" data-wow-delay=".3s">
                                 <div class="abs top-0 w-100">
                                     <div class="shape-mask-1 jarallax">
                                         <img src="images/misc/2.webp" class="jarallax-img" alt="">
@@ -208,9 +807,9 @@
                                 </div>
                             </div>
                         </div>
-                        
+
                         <div class="col-lg-4 sm-hide">
-                            <div class="relative wow fadeInUp" data-wow-delay=".3s">                                
+                            <div class="relative wow fadeInUp" data-wow-delay=".3s">
                                 <div class="abs top-0 w-100">
                                     <div class="shape-mask-1 jarallax">
                                         <img src="images/misc/3.webp" class="jarallax-img" alt="">
@@ -234,7 +833,7 @@
                                 </div>
                             </div>
                         </div>
-                    
+
                         <div class="col-lg-4 col-md-6 wow fadeInUp" data-wow-delay=".4s">
                             <div class="relative p-4 bg-white border-grey">
                                 <span class="abs top-= w-70px p-3 rounded-up-100 bg-color d-block">
@@ -271,7 +870,7 @@
                             </div>
                         </div>
 
-                        <div class="col-lg-4 col-md-6 wow fadeInUp" data-wow-delay=".7s" >
+                        <div class="col-lg-4 col-md-6 wow fadeInUp" data-wow-delay=".7s">
                             <div class="relative p-4 bg-white border-grey">
                                 <span class="abs top-= w-70px p-3 rounded-up-100 bg-color d-block">
                                     <img src="images/svg/meeting-explain-svgrepo-com.svg" class="w-100" alt="">
@@ -294,13 +893,11 @@
                                 </div>
                             </div>
                         </div>
-                        
-                        
                     </div>
                 </div>
-
             </section>
 
+            <!-- TESTIMONIALS -->
             <section class="jarallax relative overflow-hidden text-light section-dark">
                 <div class="abs abs-centered w-30">
                     <div class="box-slider-decor"></div>
@@ -315,19 +912,6 @@
                                     <h3 class="mb-4 wow fadeInUp fs-36">Experience unparalleled luxury and personalized service at Aurelia Hotel, where every stay is a journey into sophistication, comfort, and unforgettable memories.</h3>
                                     <span class="wow fadeInUp">Donette Fondren</span>
                                 </div>
-
-                                <div class="item">
-                                    <i class="icofont-quote-left id-color fs-40 mb-4 wow fadeInUp"></i>
-                                    <h3 class="mb-4 wow fadeInUp fs-36">Experience unparalleled luxury and personalized service at Aurelia Hotel, where every stay is a journey into sophistication, comfort, and unforgettable memories.</h3>
-                                    <span class="wow fadeInUp">Donette Fondren</span>
-                                </div>
-
-                                <div class="item">
-                                    <i class="icofont-quote-left id-color fs-40 mb-4 wow fadeInUp"></i>
-                                    <h3 class="mb-4 wow fadeInUp fs-36">Experience unparalleled luxury and personalized service at Aurelia Hotel, where every stay is a journey into sophistication, comfort, and unforgettable memories.</h3>
-                                    <span class="wow fadeInUp">Donette Fondren</span>
-                                </div>
-
                                 <div class="item">
                                     <i class="icofont-quote-left id-color fs-40 mb-4 wow fadeInUp"></i>
                                     <h3 class="mb-4 wow fadeInUp fs-36">Experience unparalleled luxury and personalized service at Aurelia Hotel, where every stay is a journey into sophistication, comfort, and unforgettable memories.</h3>
@@ -339,6 +923,7 @@
                 </div>
             </section>
 
+            <!-- ACCOMMODATION SHOWCASE -->
             <section id="section-rooms" class="relative bg-light">
                 <div class="container-fluid relative z-2">
                     <div class="row g-4">
@@ -346,686 +931,152 @@
                             <div class="subtitle id-color wow fadeInUp mb-3">Luxury</div>
                             <h2 class="wow fadeInUp">Accomodation</h2>
                         </div>
-                        
+
                         <div class="col-lg-12">
                             <div class="owl-custom-nav menu-float px-5" data-target="#room-carousel">
                                 <a class="btn-next"></a>
-                                <a class="btn-prev"></a>                                
+                                <a class="btn-prev"></a>
 
                                 <div id="room-carousel" class="owl-3-cols owl-carousel owl-theme">
-                                    <!-- room begin -->
                                     <div class="item">
                                         <div class="hover relative text-light text-center wow fadeInUp" data-wow-delay=".3s">
                                             <img src="images/room/1.webp" class="w-100 rounded-up-100" alt="">
                                             <div class="abs hover-op-1 z-4 hover-mt-40 abs-centered">
-                                                <div class="fs-14">From</div>
-                                                <h3 class="fs-40 lh-1 mb-4">$129</h3>
+                                                <div class="fs-14">Từ</div>
+                                                <h3 class="fs-36 lh-1 mb-4">850.000đ</h3>
                                             </div>
                                             <div class="abs bg-color z-2 top-0 w-100 h-100 hover-op-1 rounded-up-100"></div>
                                             <div class="abs z-2 bottom-0 mb-3 w-100 text-center hover-op-0">
                                                 <h3 class="mb-0">Standard Room</h3>
                                                 <div class="text-center fs-14">
-                                                    <span class="mx-2">
-                                                        2 Guests
-                                                    </span>
-                                                    <span class="mx-2">
-                                                        30 ft
-                                                    </span>
+                                                    <span class="mx-2">2 Khách</span>
+                                                    <span class="mx-2">25 m²</span>
                                                 </div>
                                             </div>
                                             <div class="gradient-trans-color-bottom abs w-100 h-40 bottom-0"></div>
                                         </div>
                                         <div class="mt-3">
-                                            <p>Step into our luxurious hotel rooms, where sophistication meets comfort. Nestled in the heart of the city, our rooms offer a serene escape from the hustle and bustle.</p>
-                                        
-                                            <div class="d-inline">
-                                                    <div class="d-tagline-s2">
-                                                        <img src="images/icons/guests.png" alt="">
-                                                        <div class="text">2 Guests</div>
-                                                    </div>
-                                                
-                                                    <div class="d-tagline-s2">
-                                                        <img src="images/icons/size.png" alt="">
-                                                        <div class="text">30 Feets Size</div>
-                                                    </div>
-                                                
-                                                    <div class="d-tagline-s2">
-                                                        <img src="images/icons/door.png" alt="">
-                                                        <div class="text">Connecting Rooms</div>
-                                                    </div>
-                                                
-                                                    <div class="d-tagline-s2">
-                                                        <img src="images/icons/bed.png" alt="">
-                                                        <div class="text">1 King Bed</div>
-                                                    </div>
-                                                
-                                                    <div class="d-tagline-s2">
-                                                        <img src="images/icons/tv.png" alt="">
-                                                        <div class="text">Cable TV</div>
-                                                    </div>
-                                                
-                                                    <div class="d-tagline-s2">
-                                                        <img src="images/icons/shower.png" alt="">
-                                                        <div class="text">Shower</div>
-                                                    </div>
-                                                
-                                                    <div class="d-tagline-s2">
-                                                        <img src="images/icons/safebox.png" alt="">
-                                                        <div class="text">Safebox</div>
-                                                    </div>
-                                                
-                                                    <div class="d-tagline-s2">
-                                                        <img src="images/icons/wifi.png" alt="">
-                                                        <div class="text">Free WiFi</div>
-                                                    </div>
-                                                
-                                                    <div class="d-tagline-s2">
-                                                        <img src="images/icons/desk.png" alt="">
-                                                        <div class="text">Work Desk</div>
-                                                    </div>
-                                                
-                                                    <div class="d-tagline-s2">
-                                                        <img src="images/icons/balcony.png" alt="">
-                                                        <div class="text">Balcony</div>
-                                                    </div>
-                                                
-                                                    <div class="d-tagline-s2">
-                                                        <img src="images/icons/bathub.png" alt="">
-                                                        <div class="text">Bathub</div>
-                                                    </div>
-                                                
-                                                    <div class="d-tagline-s2">
-                                                        <img src="images/icons/city.png" alt="">
-                                                        <div class="text">City View</div>
-                                                    </div>
-                                                </div>
+                                            <p>Không gian nghỉ ngơi ấm cúng, phù hợp cho chuyến đi ngắn ngày hoặc những kỳ nghỉ đơn giản.</p>
                                         </div>
                                     </div>
-                                    <!-- room end -->
-                                                            
-                                    <!-- room begin -->
+
                                     <div class="item">
                                         <div class="hover relative text-light text-center wow fadeInUp" data-wow-delay=".4s">
                                             <img src="images/room/2.webp" class="w-100 rounded-up-100" alt="">
                                             <div class="abs hover-op-1 z-4 hover-mt-40 abs-centered">
-                                                <div class="fs-14">From</div>
-                                                <h3 class="fs-40 lh-1 mb-4">$129</h3>
+                                                <div class="fs-14">Từ</div>
+                                                <h3 class="fs-36 lh-1 mb-4">1.200.000đ</h3>
                                             </div>
                                             <div class="abs bg-color z-2 top-0 w-100 h-100 hover-op-1 rounded-up-100"></div>
                                             <div class="abs z-2 bottom-0 mb-3 w-100 text-center hover-op-0">
                                                 <h3 class="mb-0">Deluxe Room</h3>
                                                 <div class="text-center fs-14">
-                                                    <span class="mx-2">
-                                                        2 Guests
-                                                    </span>
-                                                    <span class="mx-2">
-                                                        35 ft
-                                                    </span>
+                                                    <span class="mx-2">2 Khách</span>
+                                                    <span class="mx-2">30 m²</span>
                                                 </div>
                                             </div>
                                             <div class="gradient-trans-color-bottom abs w-100 h-40 bottom-0"></div>
                                         </div>
                                         <div class="mt-3">
-                                            <p>Step into our luxurious hotel rooms, where sophistication meets comfort. Nestled in the heart of the city, our rooms offer a serene escape from the hustle and bustle.</p>
-                                        
-                                            <div class="d-inline">
-                                                    <div class="d-tagline-s2">
-                                                        <img src="images/icons/guests.png" alt="">
-                                                        <div class="text">2 Guests</div>
-                                                    </div>
-                                                
-                                                    <div class="d-tagline-s2">
-                                                        <img src="images/icons/size.png" alt="">
-                                                        <div class="text">35 Feets Size</div>
-                                                    </div>
-                                                
-                                                    <div class="d-tagline-s2">
-                                                        <img src="images/icons/door.png" alt="">
-                                                        <div class="text">Connecting Rooms</div>
-                                                    </div>
-                                                
-                                                    <div class="d-tagline-s2">
-                                                        <img src="images/icons/bed.png" alt="">
-                                                        <div class="text">1 King Bed</div>
-                                                    </div>
-                                                
-                                                    <div class="d-tagline-s2">
-                                                        <img src="images/icons/tv.png" alt="">
-                                                        <div class="text">Cable TV</div>
-                                                    </div>
-                                                
-                                                    <div class="d-tagline-s2">
-                                                        <img src="images/icons/shower.png" alt="">
-                                                        <div class="text">Shower</div>
-                                                    </div>
-                                                
-                                                    <div class="d-tagline-s2">
-                                                        <img src="images/icons/safebox.png" alt="">
-                                                        <div class="text">Safebox</div>
-                                                    </div>
-                                                
-                                                    <div class="d-tagline-s2">
-                                                        <img src="images/icons/wifi.png" alt="">
-                                                        <div class="text">Free WiFi</div>
-                                                    </div>
-                                                
-                                                    <div class="d-tagline-s2">
-                                                        <img src="images/icons/desk.png" alt="">
-                                                        <div class="text">Work Desk</div>
-                                                    </div>
-                                                
-                                                    <div class="d-tagline-s2">
-                                                        <img src="images/icons/balcony.png" alt="">
-                                                        <div class="text">Balcony</div>
-                                                    </div>
-                                                
-                                                    <div class="d-tagline-s2">
-                                                        <img src="images/icons/bathub.png" alt="">
-                                                        <div class="text">Bathub</div>
-                                                    </div>
-                                                
-                                                    <div class="d-tagline-s2">
-                                                        <img src="images/icons/city.png" alt="">
-                                                        <div class="text">City View</div>
-                                                    </div>
-                                                </div>
+                                            <p>Thiết kế thanh lịch, mang lại cảm giác thoải mái và riêng tư với các tiện nghi được bố trí hợp lý.</p>
                                         </div>
                                     </div>
-                                    <!-- room end -->
-                                    
-                                    <!-- room begin -->
+
                                     <div class="item">
                                         <div class="hover relative text-light text-center wow fadeInUp" data-wow-delay=".5s">
                                             <img src="images/room/3.webp" class="w-100 rounded-up-100" alt="">
                                             <div class="abs hover-op-1 z-4 hover-mt-40 abs-centered">
-                                                <div class="fs-14">From</div>
-                                                <h3 class="fs-40 lh-1 mb-4">$139</h3>
+                                                <div class="fs-14">Từ</div>
+                                                <h3 class="fs-36 lh-1 mb-4">1.600.000đ</h3>
                                             </div>
                                             <div class="abs bg-color z-2 top-0 w-100 h-100 hover-op-1 rounded-up-100"></div>
                                             <div class="abs z-2 bottom-0 mb-3 w-100 text-center hover-op-0">
                                                 <h3 class="mb-0">Premier Room</h3>
                                                 <div class="text-center fs-14">
-                                                    <span class="mx-2">
-                                                        2 Guests
-                                                    </span>
-                                                    <span class="mx-2">
-                                                        35 ft
-                                                    </span>
+                                                    <span class="mx-2">2 Khách</span>
+                                                    <span class="mx-2">35 m²</span>
                                                 </div>
                                             </div>
                                             <div class="gradient-trans-color-bottom abs w-100 h-40 bottom-0"></div>
                                         </div>
                                         <div class="mt-3">
-                                            <p>Step into our luxurious hotel rooms, where sophistication meets comfort. Nestled in the heart of the city, our rooms offer a serene escape from the hustle and bustle.</p>
-                                        
-                                            <div class="d-inline">
-                                                    <div class="d-tagline-s2">
-                                                        <img src="images/icons/guests.png" alt="">
-                                                        <div class="text">2 Guests</div>
-                                                    </div>
-                                                
-                                                    <div class="d-tagline-s2">
-                                                        <img src="images/icons/size.png" alt="">
-                                                        <div class="text">35 Feets Size</div>
-                                                    </div>
-                                                
-                                                    <div class="d-tagline-s2">
-                                                        <img src="images/icons/door.png" alt="">
-                                                        <div class="text">Connecting Rooms</div>
-                                                    </div>
-                                                
-                                                    <div class="d-tagline-s2">
-                                                        <img src="images/icons/bed.png" alt="">
-                                                        <div class="text">1 King Bed</div>
-                                                    </div>
-                                                
-                                                    <div class="d-tagline-s2">
-                                                        <img src="images/icons/tv.png" alt="">
-                                                        <div class="text">Cable TV</div>
-                                                    </div>
-                                                
-                                                    <div class="d-tagline-s2">
-                                                        <img src="images/icons/shower.png" alt="">
-                                                        <div class="text">Shower</div>
-                                                    </div>
-                                                
-                                                    <div class="d-tagline-s2">
-                                                        <img src="images/icons/safebox.png" alt="">
-                                                        <div class="text">Safebox</div>
-                                                    </div>
-                                                
-                                                    <div class="d-tagline-s2">
-                                                        <img src="images/icons/wifi.png" alt="">
-                                                        <div class="text">Free WiFi</div>
-                                                    </div>
-                                                
-                                                    <div class="d-tagline-s2">
-                                                        <img src="images/icons/desk.png" alt="">
-                                                        <div class="text">Work Desk</div>
-                                                    </div>
-                                                
-                                                    <div class="d-tagline-s2">
-                                                        <img src="images/icons/balcony.png" alt="">
-                                                        <div class="text">Balcony</div>
-                                                    </div>
-                                                
-                                                    <div class="d-tagline-s2">
-                                                        <img src="images/icons/bathub.png" alt="">
-                                                        <div class="text">Bathub</div>
-                                                    </div>
-                                                
-                                                    <div class="d-tagline-s2">
-                                                        <img src="images/icons/city.png" alt="">
-                                                        <div class="text">City View</div>
-                                                    </div>
-                                                </div>
+                                            <p>Không gian rộng rãi với tiện nghi được chăm chút, thích hợp cho kỳ nghỉ thoải mái và thư giãn.</p>
                                         </div>
                                     </div>
-                                    <!-- room end -->
 
-                                    <!-- room begin -->
                                     <div class="item">
-                                        <div class="hover relative text-light text-center wow fadeInUp" data-wow-delay=".7s">
+                                        <div class="hover relative text-light text-center wow fadeInUp" data-wow-delay=".6s">
                                             <img src="images/room/4.webp" class="w-100 rounded-up-100" alt="">
                                             <div class="abs hover-op-1 z-4 hover-mt-40 abs-centered">
-                                                <div class="fs-14">From</div>
-                                                <h3 class="fs-40 lh-1 mb-4">$149</h3>
+                                                <div class="fs-14">Từ</div>
+                                                <h3 class="fs-36 lh-1 mb-4">2.200.000đ</h3>
                                             </div>
                                             <div class="abs bg-color z-2 top-0 w-100 h-100 hover-op-1 rounded-up-100"></div>
                                             <div class="abs z-2 bottom-0 mb-3 w-100 text-center hover-op-0">
                                                 <h3 class="mb-0">Family Suite</h3>
                                                 <div class="text-center fs-14">
-                                                    <span class="mx-2">
-                                                        4 Guests
-                                                    </span>
-                                                    <span class="mx-2">
-                                                        60 ft
-                                                    </span>
+                                                    <span class="mx-2">4 Khách</span>
+                                                    <span class="mx-2">50 m²</span>
                                                 </div>
                                             </div>
                                             <div class="gradient-trans-color-bottom abs w-100 h-40 bottom-0"></div>
                                         </div>
                                         <div class="mt-3">
-                                            <p>Step into our luxurious hotel rooms, where sophistication meets comfort. Nestled in the heart of the city, our rooms offer a serene escape from the hustle and bustle.</p>
-                                        
-                                            <div class="d-inline">
-                                                    <div class="d-tagline-s2">
-                                                        <img src="images/icons/guests.png" alt="">
-                                                        <div class="text">4 Guests</div>
-                                                    </div>
-                                                
-                                                    <div class="d-tagline-s2">
-                                                        <img src="images/icons/size.png" alt="">
-                                                        <div class="text">60 Feets Size</div>
-                                                    </div>
-                                                
-                                                    <div class="d-tagline-s2">
-                                                        <img src="images/icons/door.png" alt="">
-                                                        <div class="text">Connecting Rooms</div>
-                                                    </div>
-                                                
-                                                    <div class="d-tagline-s2">
-                                                        <img src="images/icons/bed.png" alt="">
-                                                        <div class="text">1 King Bed</div>
-                                                    </div>
-                                                
-                                                    <div class="d-tagline-s2">
-                                                        <img src="images/icons/tv.png" alt="">
-                                                        <div class="text">Cable TV</div>
-                                                    </div>
-                                                
-                                                    <div class="d-tagline-s2">
-                                                        <img src="images/icons/shower.png" alt="">
-                                                        <div class="text">Shower</div>
-                                                    </div>
-                                                
-                                                    <div class="d-tagline-s2">
-                                                        <img src="images/icons/safebox.png" alt="">
-                                                        <div class="text">Safebox</div>
-                                                    </div>
-                                                
-                                                    <div class="d-tagline-s2">
-                                                        <img src="images/icons/wifi.png" alt="">
-                                                        <div class="text">Free WiFi</div>
-                                                    </div>
-                                                
-                                                    <div class="d-tagline-s2">
-                                                        <img src="images/icons/desk.png" alt="">
-                                                        <div class="text">Work Desk</div>
-                                                    </div>
-                                                
-                                                    <div class="d-tagline-s2">
-                                                        <img src="images/icons/balcony.png" alt="">
-                                                        <div class="text">Balcony</div>
-                                                    </div>
-                                                
-                                                    <div class="d-tagline-s2">
-                                                        <img src="images/icons/bathub.png" alt="">
-                                                        <div class="text">Bathub</div>
-                                                    </div>
-                                                
-                                                    <div class="d-tagline-s2">
-                                                        <img src="images/icons/city.png" alt="">
-                                                        <div class="text">City View</div>
-                                                    </div>
-                                                </div>
+                                            <p>Lựa chọn lý tưởng cho gia đình hoặc nhóm bạn, với không gian sinh hoạt rộng rãi và tiện nghi.</p>
                                         </div>
                                     </div>
-                                    <!-- room end -->
 
-                                    <!-- room begin -->
                                     <div class="item">
                                         <div class="hover relative text-light text-center wow fadeInUp" data-wow-delay=".7s">
                                             <img src="images/room/5.webp" class="w-100 rounded-up-100" alt="">
                                             <div class="abs hover-op-1 z-4 hover-mt-40 abs-centered">
-                                                <div class="fs-14">From</div>
-                                                <h3 class="fs-40 lh-1 mb-4">$179</h3>
+                                                <div class="fs-14">Từ</div>
+                                                <h3 class="fs-36 lh-1 mb-4">3.000.000đ</h3>
                                             </div>
                                             <div class="abs bg-color z-2 top-0 w-100 h-100 hover-op-1 rounded-up-100"></div>
                                             <div class="abs z-2 bottom-0 mb-3 w-100 text-center hover-op-0">
                                                 <h3 class="mb-0">Luxury Suite</h3>
                                                 <div class="text-center fs-14">
-                                                    <span class="mx-2">
-                                                        4 Guests
-                                                    </span>
-                                                    <span class="mx-2">
-                                                        60 ft
-                                                    </span>
+                                                    <span class="mx-2">2 Khách</span>
+                                                    <span class="mx-2">55 m²</span>
                                                 </div>
                                             </div>
                                             <div class="gradient-trans-color-bottom abs w-100 h-40 bottom-0"></div>
                                         </div>
                                         <div class="mt-3">
-                                            <p>Step into our luxurious hotel rooms, where sophistication meets comfort. Nestled in the heart of the city, our rooms offer a serene escape from the hustle and bustle.</p>
-                                        
-                                            <div class="d-inline">
-                                                    <div class="d-tagline-s2">
-                                                        <img src="images/icons/guests.png" alt="">
-                                                        <div class="text">4 Guests</div>
-                                                    </div>
-                                                
-                                                    <div class="d-tagline-s2">
-                                                        <img src="images/icons/size.png" alt="">
-                                                        <div class="text">60 Feets Size</div>
-                                                    </div>
-                                                
-                                                    <div class="d-tagline-s2">
-                                                        <img src="images/icons/door.png" alt="">
-                                                        <div class="text">Connecting Rooms</div>
-                                                    </div>
-                                                
-                                                    <div class="d-tagline-s2">
-                                                        <img src="images/icons/bed.png" alt="">
-                                                        <div class="text">1 King Bed</div>
-                                                    </div>
-                                                
-                                                    <div class="d-tagline-s2">
-                                                        <img src="images/icons/tv.png" alt="">
-                                                        <div class="text">Cable TV</div>
-                                                    </div>
-                                                
-                                                    <div class="d-tagline-s2">
-                                                        <img src="images/icons/shower.png" alt="">
-                                                        <div class="text">Shower</div>
-                                                    </div>
-                                                
-                                                    <div class="d-tagline-s2">
-                                                        <img src="images/icons/safebox.png" alt="">
-                                                        <div class="text">Safebox</div>
-                                                    </div>
-                                                
-                                                    <div class="d-tagline-s2">
-                                                        <img src="images/icons/wifi.png" alt="">
-                                                        <div class="text">Free WiFi</div>
-                                                    </div>
-                                                
-                                                    <div class="d-tagline-s2">
-                                                        <img src="images/icons/desk.png" alt="">
-                                                        <div class="text">Work Desk</div>
-                                                    </div>
-                                                
-                                                    <div class="d-tagline-s2">
-                                                        <img src="images/icons/balcony.png" alt="">
-                                                        <div class="text">Balcony</div>
-                                                    </div>
-                                                
-                                                    <div class="d-tagline-s2">
-                                                        <img src="images/icons/bathub.png" alt="">
-                                                        <div class="text">Bathub</div>
-                                                    </div>
-                                                
-                                                    <div class="d-tagline-s2">
-                                                        <img src="images/icons/city.png" alt="">
-                                                        <div class="text">City View</div>
-                                                    </div>
-                                                </div>
+                                            <p>Trải nghiệm nghỉ dưỡng cao cấp trong không gian sang trọng, riêng tư và tiện nghi.</p>
                                         </div>
                                     </div>
-                                    <!-- room end -->
 
-                                    <!-- room begin -->
                                     <div class="item">
-                                        <div class="hover relative text-light text-center wow fadeInUp" data-wow-delay=".7s">
+                                        <div class="hover relative text-light text-center wow fadeInUp" data-wow-delay=".8s">
                                             <img src="images/room/6.webp" class="w-100 rounded-up-100" alt="">
                                             <div class="abs hover-op-1 z-4 hover-mt-40 abs-centered">
-                                                <div class="fs-14">From</div>
-                                                <h3 class="fs-40 lh-1 mb-4">$199</h3>
+                                                <div class="fs-14">Từ</div>
+                                                <h3 class="fs-36 lh-1 mb-4">5.000.000đ</h3>
                                             </div>
                                             <div class="abs bg-color z-2 top-0 w-100 h-100 hover-op-1 rounded-up-100"></div>
                                             <div class="abs z-2 bottom-0 mb-3 w-100 text-center hover-op-0">
                                                 <h3 class="mb-0">Presidential Suite</h3>
                                                 <div class="text-center fs-14">
-                                                    <span class="mx-2">
-                                                        4 Guests
-                                                    </span>
-                                                    <span class="mx-2">
-                                                        60 ft
-                                                    </span>
+                                                    <span class="mx-2">2 Khách</span>
+                                                    <span class="mx-2">80 m²</span>
                                                 </div>
                                             </div>
                                             <div class="gradient-trans-color-bottom abs w-100 h-40 bottom-0"></div>
                                         </div>
                                         <div class="mt-3">
-                                            <p>Step into our luxurious hotel rooms, where sophistication meets comfort. Nestled in the heart of the city, our rooms offer a serene escape from the hustle and bustle.</p>
-                                        
-                                            <div class="d-inline">
-                                                    <div class="d-tagline-s2">
-                                                        <img src="images/icons/guests.png" alt="">
-                                                        <div class="text">4 Guests</div>
-                                                    </div>
-                                                
-                                                    <div class="d-tagline-s2">
-                                                        <img src="images/icons/size.png" alt="">
-                                                        <div class="text">60 Feets Size</div>
-                                                    </div>
-                                                
-                                                    <div class="d-tagline-s2">
-                                                        <img src="images/icons/door.png" alt="">
-                                                        <div class="text">Connecting Rooms</div>
-                                                    </div>
-                                                
-                                                    <div class="d-tagline-s2">
-                                                        <img src="images/icons/bed.png" alt="">
-                                                        <div class="text">1 King Bed</div>
-                                                    </div>
-                                                
-                                                    <div class="d-tagline-s2">
-                                                        <img src="images/icons/tv.png" alt="">
-                                                        <div class="text">Cable TV</div>
-                                                    </div>
-                                                
-                                                    <div class="d-tagline-s2">
-                                                        <img src="images/icons/shower.png" alt="">
-                                                        <div class="text">Shower</div>
-                                                    </div>
-                                                
-                                                    <div class="d-tagline-s2">
-                                                        <img src="images/icons/safebox.png" alt="">
-                                                        <div class="text">Safebox</div>
-                                                    </div>
-                                                
-                                                    <div class="d-tagline-s2">
-                                                        <img src="images/icons/wifi.png" alt="">
-                                                        <div class="text">Free WiFi</div>
-                                                    </div>
-                                                
-                                                    <div class="d-tagline-s2">
-                                                        <img src="images/icons/desk.png" alt="">
-                                                        <div class="text">Work Desk</div>
-                                                    </div>
-                                                
-                                                    <div class="d-tagline-s2">
-                                                        <img src="images/icons/balcony.png" alt="">
-                                                        <div class="text">Balcony</div>
-                                                    </div>
-                                                
-                                                    <div class="d-tagline-s2">
-                                                        <img src="images/icons/bathub.png" alt="">
-                                                        <div class="text">Bathub</div>
-                                                    </div>
-                                                
-                                                    <div class="d-tagline-s2">
-                                                        <img src="images/icons/city.png" alt="">
-                                                        <div class="text">City View</div>
-                                                    </div>
-                                                </div>
+                                            <p>Không gian nghỉ dưỡng riêng biệt dành cho trải nghiệm đặc biệt, với thiết kế sang trọng và diện tích rộng rãi.</p>
                                         </div>
                                     </div>
-                                    <!-- room end -->
                                 </div>
-                            </div>
-                        </div>
-                        
-                    </div>
-                </div>
-            </section>
-
-            <section id="section_form" class="relative">
-                <div class="container">
-                    <div class="row g-4">
-                        <div id="booking_form_title" class="col-lg-8 offset-lg-2 text-center">
-                            <div class="subtitle id-color wow fadeInUp mb-3">Make a</div>
-                            <h2 class="wow fadeInUp">Reservation</h2>
-                        </div>
-
-                        <div class="col-lg-6 offset-lg-3">
-                            <div id="success_message" class="text-center">
-                                <h2>Your reservation has been sent successfully.</h2>
-                                <div class="col-lg-8 offset-lg-2">
-                                    <p>We will contact you shortly. Refresh this page if you want to make another reservation.</p>
-
-                                    <img src="images/misc/2.webp" class="w-100 rounded-up-100" alt="">
-                                </div>
-                            </div>
-
-                            <div id="booking_form" class="wow fadeInUp">
-                                <form name="contactForm" id='contact_form' class="form-border" method="post">
-                                    <div class="row">
-
-                                        <div class="col-md-12">
-                                            <h4>Choose Date</h4>                                        
-                                            <input type="text" id="date-picker" class="form-control mb-4" name="date" value="">
-
-                                            <div class="guests-n-rooms mb-4">
-                                                <div class="row g-4">
-                                                    <div class="col-md-4">
-                                                        <div class="text-center border-1 pt-2">
-                                                            <h4>Adult</h4>
-                                                            <div class="de-number">
-                                                                <span class="d-minus">-</span>
-                                                                <input type="text" class="no-border no-bg" value="1">
-                                                                <span class="d-plus">+</span>
-                                                            </div>
-                                                        </div>
-                                                    </div>
-                                                    <div class="col-md-4">
-                                                        <div class="text-center border-1 pt-2">
-                                                            <h4>Children</h4>
-                                                            <div class="de-number">
-                                                                <span class="d-minus">-</span>
-                                                                <input type="text" class="no-border no-bg" value="0">
-                                                                <span class="d-plus">+</span>
-                                                            </div>
-                                                        </div>
-                                                    </div>
-                                                    <div class="col-md-4">
-                                                        <div class="text-center border-1 pt-2">
-                                                            <h4>Room</h4>
-                                                            <div id="d-room-count" class="de-number">
-                                                                <span class="d-minus">-</span>
-                                                                <input id="room-count" type="text" class="no-border no-bg" value="1">
-                                                                <span class="d-plus">+</span>
-                                                            </div>
-                                                        </div>
-                                                    </div>
-                                                </div>
-                                            </div>
-                                        </div>
-                                    </div>
-
-                                    <div class="select-room">
-                                        <h4>Select Room</h4>
-
-                                        <select name="Room Type" class="room-type form-control">
-                                          <option value='Standart Room' data-src="images/form/1.jpg">
-                                            Standart Room | $119/night | 2 Guests
-                                          </option>
-                                          <option value='Deluxe Room' data-src="images/form/2.jpg">
-                                            Deluxe Room | $129/night | 2 Guests
-                                          </option>
-                                          <option value='Premier Room' data-src="images/form/3.jpg">
-                                            Premier Room | $139/night | 2 Guests
-                                          </option>
-                                          <option value='Family Suite' data-src="images/form/4.jpg">
-                                            Family Suite | $149/night | 4 Guests
-                                          </option>
-                                          <option value='Luxury Suite' data-src="images/form/5.jpg">
-                                            Luxury Suite | $179/night | 2 Guests
-                                          </option>
-                                          <option value='Presidential Suite' data-src="images/form/6.jpg">
-                                            Presidential Suite | $199/night | 2 Guests
-                                          </option>
-                                        </select>
-                                    </div>
-
-                                    <div id="step-2" class="row">
-                                        <h4>Enter your details</h4>
-
-                                        <div class="col-md-6">
-                                            <div id='name_error' class='error'>Please enter your name.</div>
-                                            <div>
-                                                <input type='text' name='Name' id='name' class="form-control" placeholder="Your Name" required>
-                                            </div>
-
-                                            <div id='email_error' class='error'>Please enter your valid E-mail ID.</div>
-                                            <div>
-                                                <input type='email' name='Email' id='email' class="form-control" placeholder="Your Email" required>
-                                            </div>
-
-                                            <div id='phone_error' class='error'>Please enter your phone number.</div>
-                                            <div>
-                                                <input type='text' name='phone' id='phone' class="form-control" placeholder="Your Phone" required>
-                                            </div>
-                                        </div>
-                                        <div class="col-md-6">
-                                            <textarea name='message' id='message' class="form-control" placeholder="Your Message"></textarea>
-                                        </div>
-
-                                        <div class="col-md-12">
-                                            <div class="g-recaptcha" data-sitekey="copy-your-sitekey-here"></div>
-                                            <p id='submit' class="mt20">
-                                                <input type='submit' id='send_message' value='Submit Form' class="btn-main">
-                                            </p>
-                                        </div>
-                                    </div>
-                                </form>
-                                <div id='error_message' class='error'>Sorry, error occured this time sending your message.</div>
                             </div>
                         </div>
                     </div>
                 </div>
             </section>
 
+            <!-- FACILITIES -->
             <section id="section-facilities" class="relative bg-light">
                 <div class="container-fluid relative z-2">
                     <div class="row g-4">
@@ -1033,56 +1084,45 @@
                             <div class="subtitle id-color wow fadeInUp mb-3">Rooms &amp; Suites</div>
                             <h2 class="wow fadeInUp">Our Facilites</h2>
                         </div>
-                        
+
                         <div class="col-lg-12 wow fadeInUp">
                             <div class="owl-custom-nav menu-float px-5" data-target="#facilities-carousel">
                                 <a class="btn-next"></a>
-                                <a class="btn-prev"></a>                                
+                                <a class="btn-prev"></a>
 
                                 <div id="facilities-carousel" class="owl-3-cols owl-carousel owl-theme">
                                     <div class="item">
                                         <img src="images/facilities/1.webp" class="w-100 rounded-up-100" alt="">
-
                                         <div class="mt-3 text-center">
                                             <h4>Cafe and Restaurant</h4>
                                         </div>
                                     </div>
-
                                     <div class="item">
                                         <img src="images/facilities/2.webp" class="w-100 rounded-up-100" alt="">
-
                                         <div class="mt-3 text-center">
                                             <h4>Swimming Pool</h4>
                                         </div>
                                     </div>
-
                                     <div class="item">
                                         <img src="images/facilities/3.webp" class="w-100 rounded-up-100" alt="">
-
                                         <div class="mt-3 text-center">
                                             <h4>Fitness Center</h4>
                                         </div>
                                     </div>
-
                                     <div class="item">
                                         <img src="images/facilities/4.webp" class="w-100 rounded-up-100" alt="">
-
                                         <div class="mt-3 text-center">
                                             <h4>Meeting Room</h4>
                                         </div>
                                     </div>
-
                                     <div class="item">
                                         <img src="images/facilities/5.webp" class="w-100 rounded-up-100" alt="">
-
                                         <div class="mt-3 text-center">
                                             <h4>Spa &amp; Massage</h4>
                                         </div>
                                     </div>
-
                                     <div class="item">
                                         <img src="images/facilities/6.webp" class="w-100 rounded-up-100" alt="">
-
                                         <div class="mt-3 text-center">
                                             <h4>Laundry Services</h4>
                                         </div>
@@ -1090,23 +1130,12 @@
                                 </div>
                             </div>
                         </div>
-                        
                     </div>
                 </div>
-
                 <div class="spacer-single"></div>
-
             </section>
 
-            <section class="no-top no-bottom section-dark">
-                <div class="relative overflow-hidden" style="aspect-ratio:21/9">
-                    <video class="w-100 h-100" autoplay muted loop playsinline style="object-fit:cover">
-                        <source src="images/video-halong.mp4" type="video/mp4">
-                    </video>
-                    <div class="absolute w-100 h-100 top-0 bg-dark hover-op-05"></div>
-                </div>
-            </section>
-
+            <!-- INSTAGRAM GALLERY -->
             <section class="bg-light relative pt50 no-bottom">
                 <div class="container relative z-2">
                     <div class="row g-4">
@@ -1124,33 +1153,21 @@
                                 <div class="col-3">
                                     <a href="#" class="d-block hover relative overflow-hidden text-light">
                                         <img src="images/gallery-square/1.webp" class="w-100 hover-scale-1-1" alt="">
-                                        <div class="abs abs-centered fs-24 text-white hover-op-0">
-                                            <i class="fa-brands fa-instagram"></i>
-                                        </div>
                                     </a>
                                 </div>
                                 <div class="col-3">
                                     <a href="#" class="d-block hover relative overflow-hidden text-light">
                                         <img src="images/gallery-square/2.webp" class="w-100 hover-scale-1-1" alt="">
-                                        <div class="abs abs-centered fs-24 text-white hover-op-0">
-                                            <i class="fa-brands fa-instagram"></i>
-                                        </div>
                                     </a>
                                 </div>
                                 <div class="col-3">
                                     <a href="#" class="d-block hover relative overflow-hidden text-light">
                                         <img src="images/gallery-square/3.webp" class="w-100 hover-scale-1-1" alt="">
-                                        <div class="abs abs-centered fs-24 text-white hover-op-0">
-                                            <i class="fa-brands fa-instagram"></i>
-                                        </div>
                                     </a>
                                 </div>
                                 <div class="col-3">
                                     <a href="#" class="d-block hover relative overflow-hidden text-light">
                                         <img src="images/gallery-square/4.webp" class="w-100 hover-scale-1-1" alt="">
-                                        <div class="abs abs-centered fs-24 text-white hover-op-0">
-                                            <i class="fa-brands fa-instagram"></i>
-                                        </div>
                                     </a>
                                 </div>
                             </div>
@@ -1160,33 +1177,21 @@
                                 <div class="col-3">
                                     <a href="#" class="d-block hover relative overflow-hidden text-light">
                                         <img src="images/gallery-square/5.webp" class="w-100 hover-scale-1-1" alt="">
-                                        <div class="abs abs-centered fs-24 text-white hover-op-0">
-                                            <i class="fa-brands fa-instagram"></i>
-                                        </div>
                                     </a>
                                 </div>
                                 <div class="col-3">
                                     <a href="#" class="d-block hover relative overflow-hidden text-light">
                                         <img src="images/gallery-square/6.webp" class="w-100 hover-scale-1-1" alt="">
-                                        <div class="abs abs-centered fs-24 text-white hover-op-0">
-                                            <i class="fa-brands fa-instagram"></i>
-                                        </div>
                                     </a>
                                 </div>
                                 <div class="col-3">
                                     <a href="#" class="d-block hover relative overflow-hidden text-light">
                                         <img src="images/gallery-square/7.webp" class="w-100 hover-scale-1-1" alt="">
-                                        <div class="abs abs-centered fs-24 text-white hover-op-0">
-                                            <i class="fa-brands fa-instagram"></i>
-                                        </div>
                                     </a>
                                 </div>
                                 <div class="col-3">
                                     <a href="#" class="d-block hover relative overflow-hidden text-light">
                                         <img src="images/gallery-square/8.webp" class="w-100 hover-scale-1-1" alt="">
-                                        <div class="abs abs-centered fs-24 text-white hover-op-0">
-                                            <i class="fa-brands fa-instagram"></i>
-                                        </div>
                                     </a>
                                 </div>
                             </div>
@@ -1194,10 +1199,9 @@
                     </div>
                 </div>
             </section>
-
         </div>
         <!-- content close -->
-        
+
         <!-- footer begin -->
         <footer class="text-light section-dark">
             <div class="container">
@@ -1217,15 +1221,14 @@
                                     <a href="#"><i class="fa-brands fa-twitter"></i></a>
                                     <a href="#"><i class="fa-brands fa-youtube"></i></a>
                                 </div>
-
                             </div>
                             <div>
                                 <h3 class="fs-20">Contact Us</h3>
-                                T. +929 333 9296<br>
+                                T. 0203448556<br>
                                 M. contact@Aurelia.com
                             </div>
                         </div>
-                    </div>                    
+                    </div>
                 </div>
             </div>
             <div class="subfooter">
@@ -1241,7 +1244,7 @@
         </footer>
         <!-- footer close -->
     </div>
-    
+
     <!-- Javascript Files
     ================================================== -->
     <script src="js/plugins.js"></script>
@@ -1249,9 +1252,7 @@
     <script src="js/swiper.js"></script>
     <script src="js/custom-marquee.js"></script>
     <script src="js/custom-swiper-2.js"></script>
-    <script src='https://www.google.com/recaptcha/api.js' async defer></script>
-    <script src="form.js"></script>
-
+    <script src="js/customer-booking.js"></script>
 </body>
 
 </html>
