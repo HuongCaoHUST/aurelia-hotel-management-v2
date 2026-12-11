@@ -1,9 +1,7 @@
 import React from 'react';
-import { StatusBar } from 'expo-status-bar';
 import { ScrollView, Text, View } from 'react-native';
 import Ionicons from '@expo/vector-icons/Ionicons';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
-import AppHeader from '../components/AppHeader';
 import { OutlineButton, PrimaryButton } from '../components/ui';
 import { COLORS } from '../theme';
 import { styles } from '../styles';
@@ -14,8 +12,6 @@ export default function AccountScreen() {
 
   return (
     <View style={styles.root}>
-      <StatusBar style="light" />
-      <AppHeader topInset={insets.top} />
       <ScrollView contentContainerStyle={[styles.accountPage, { paddingTop: headerHeight + 28 }]}>
         <View style={styles.accountHero}>
           <View style={styles.accountIcon}>

@@ -1,8 +1,6 @@
 import React, { useMemo, useRef, useState } from 'react';
-import { StatusBar } from 'expo-status-bar';
 import { KeyboardAvoidingView, Platform, Pressable, ScrollView, Text, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
-import AppHeader from '../components/AppHeader';
 import IntroBanner from '../components/IntroBanner';
 import Calendar from '../components/Calendar';
 import OccupancyPanel from '../components/OccupancyPanel';
@@ -159,8 +157,6 @@ export default function BookingScreen() {
 
   return (
     <View style={styles.root}>
-      <StatusBar style="light" />
-      <AppHeader topInset={insets.top} />
       <KeyboardAvoidingView
         style={styles.root}
         behavior={Platform.OS === 'ios' ? 'padding' : undefined}

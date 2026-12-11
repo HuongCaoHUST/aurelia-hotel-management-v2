@@ -6,6 +6,7 @@ export const styles = StyleSheet.create({
   page: { backgroundColor: COLORS.bg, paddingBottom: 0 },
 
   appShell: { flex: 1, backgroundColor: COLORS.bg },
+  appBody: { flex: 1 },
   appScreen: { flex: 1 },
   appScreenHidden: { display: 'none' },
 

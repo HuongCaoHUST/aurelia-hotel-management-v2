@@ -1,6 +1,8 @@
-import React, { useCallback, useRef, useState } from 'react';
-import { Animated, View } from 'react-native';
-import { SafeAreaProvider } from 'react-native-safe-area-context';
+import React, { useState } from 'react';
+import { View } from 'react-native';
+import { StatusBar } from 'expo-status-bar';
+import { SafeAreaProvider, useSafeAreaInsets } from 'react-native-safe-area-context';
+import AppHeader from './src/components/AppHeader';
 import BookingScreen from './src/screens/BookingScreen';
 import BookingsScreen from './src/screens/BookingsScreen';
 import AccountScreen from './src/screens/AccountScreen';
@@ -13,51 +15,30 @@ const SCREENS = {
   account: AccountScreen,
 };
 
-export default function App() {
+function AppContent() {
+  const insets = useSafeAreaInsets();
   const [tab, setTab] = useState('search');
-  const transition = useRef(new Animated.Value(1)).current;
-
-  const changeTab = useCallback(
-    (next) => {
-      if (next === tab) {
-        return;
-      }
-      transition.setValue(0);
-      setTab(next);
-      Animated.timing(transition, {
-        toValue: 1,
-        duration: 260,
-        useNativeDriver: true,
-      }).start();
-    },
-    [tab, transition],
-  );
-
-  const screenTransition = {
-    opacity: transition,
-    transform: [
-      {
-        translateY: transition.interpolate({ inputRange: [0, 1], outputRange: [10, 0] }),
-      },
-    ],
-  };
 
   return (
-    <SafeAreaProvider>
-      <View style={styles.appShell}>
-        {Object.entries(SCREENS).map(([key, Screen]) => {
-          const active = tab === key;
-          return (
-            <Animated.View
-              key={key}
-              style={[styles.appScreen, !active && styles.appScreenHidden, active && screenTransition]}
-            >
-              <Screen />
-            </Animated.View>
-          );
-        })}
-        <BottomTabs active={tab} onChange={changeTab} />
+    <View style={styles.appShell}>
+      <StatusBar style="light" />
+      <View style={styles.appBody}>
+        {Object.entries(SCREENS).map(([key, Screen]) => (
+          <View key={key} style={[styles.appScreen, tab !== key && styles.appScreenHidden]}>
+            <Screen />
+          </View>
+        ))}
       </View>
+      <AppHeader topInset={insets.top} />
+      <BottomTabs active={tab} onChange={setTab} />
+    </View>
+  );
+}
+
+export default function App() {
+  return (
+    <SafeAreaProvider>
+      <AppContent />
     </SafeAreaProvider>
   );
 }
