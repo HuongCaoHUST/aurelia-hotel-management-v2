@@ -71,6 +71,30 @@ services:
       args:
         VITE_BASE_PATH: /staff/
 
+  mobile:
+    build:
+      context: ./mobile-app
+    image: aurelia-mobile:dev
+    init: true
+    # Keep the Expo CLI interactive so the QR code is printed to the logs.
+    # Read it on a server with: docker compose logs mobile
+    stdin_open: true
+    tty: true
+    ports:
+      - "${EXPO_PORT:-8081}:8081"
+    environment:
+      EXPO_NO_TELEMETRY: "1"
+      # Optional: lets the tunnel start on a headless server without an
+      # interactive Expo login. Create one at https://expo.dev/settings/access-tokens
+      EXPO_TOKEN: ${EXPO_TOKEN:-}
+    volumes:
+      # Live source for Metro / Fast Refresh.
+      - ./mobile-app:/app
+      # Dependencies installed in the image, not written to the host.
+      - mobile_node_modules:/app/node_modules
+      # Persist the Expo login used to create the tunnel URL.
+      - mobile_expo:/home/node/.expo
+
   nginx:
     image: nginx:1.27-alpine
     depends_on:
@@ -88,3 +112,5 @@ services:
 volumes:
   mysql_data:
   minio_data:
+  mobile_node_modules:
+  mobile_expo:

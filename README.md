@@ -48,6 +48,7 @@ Services:
 | Customer website | http://localhost/ |
 | Staff portal | http://localhost/staff/ |
 | Backend API | http://localhost:8080 |
+| Mobile app (Expo tunnel) | QR code / `exps://...on.expo.app` in `docker compose logs mobile` |
 | MySQL | localhost:3307 |
 | MinIO API | http://localhost:9000 |
 | MinIO console | http://localhost:9001 |
@@ -135,6 +136,7 @@ Most list endpoints support `page` and `size` query parameters.
 backend/                 Spring Boot API
 frontend-staff/          Staff portal (React + Vite)
 frontend-customer/       Customer website template
+mobile-app/              Expo mobile app (Expo Go)
 infra/nginx/             Nginx reverse proxy config
 packages/shared/         Shared frontend HTTP/auth helpers
 ```

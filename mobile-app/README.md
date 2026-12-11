@@ -31,35 +31,37 @@ rồi quét lại mã QR.
 
 ## Chạy bằng Docker (chế độ tunnel)
 
-Yêu cầu: Docker và tài khoản Expo đã đăng nhập trên máy host (`npx expo login`). Compose sẽ mount `~/.expo` vào container để dùng lại phiên đăng nhập đó.
+Service `mobile` đã được tích hợp vào `docker-compose.yml` ở thư mục gốc dự án. Tunnel cho phép điện thoại kết nối từ bất kỳ mạng nào (Wi-Fi khác, 4G...), nên rất phù hợp khi chạy trên server.
+
+Đăng nhập Expo một lần trên server (phiên được lưu vào volume `mobile_expo`), hoặc đặt `EXPO_TOKEN` trong `.env`:
 
 ```bash
-cd mobile-app
-docker compose up --build
+docker compose build mobile
+docker compose run --rm mobile npx expo login
 ```
 
-Sau khi Metro khởi động, mã QR và URL tunnel (`exps://...on.expo.app`) sẽ hiện trong log:
+Sau đó khởi động và lấy mã QR:
 
 ```bash
-docker compose logs -f mobile
+docker compose up -d --build mobile
+docker compose logs -f mobile   # QR + URL tunnel exps://...on.expo.app
 ```
 
-Quét mã QR bằng **Expo Go**, hoặc mở URL tunnel trực tiếp. Điện thoại có thể ở bất kỳ mạng nào (Wi-Fi khác, 4G...), không cần cùng mạng với máy tính.
+Quét mã QR bằng **Expo Go**, hoặc mở URL tunnel trực tiếp.
 
-Các lệnh hữu ích:
+Dừng service:
 
 ```bash
-docker compose down          # dừng container
-docker compose up -d         # chạy nền
-docker compose logs -f       # xem log + QR
-docker compose run --rm mobile npx expo login   # nếu host chưa đăng nhập Expo
+docker compose stop mobile
+docker compose rm -f mobile
 ```
 
 Ghi chú:
 
-- Source code được mount vào container nên **Fast Refresh** vẫn hoạt động khi sửa file trên máy host.
-- `node_modules` được giữ trong volume riêng, không ghi đè thư mục trên host.
-- Cổng `8081` được publish để debug trong LAN; tunnel không cần mở cổng inbound.
+- Source code được mount vào container nên **Fast Refresh** vẫn hoạt động khi sửa file trên host.
+- `node_modules` và phiên đăng nhập Expo (`mobile_expo`) nằm trong volume riêng, không ghi vào thư mục dự án.
+- `docker compose down -v` sẽ xoá volume đăng nhập, cần chạy lại `expo login`.
+- Cổng `8081` được publish để debug; tunnel không cần mở cổng inbound.
 
 ## Cấu trúc
 
