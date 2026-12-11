@@ -1,5 +1,17 @@
-import React, { useMemo, useRef, useState } from 'react';
-import { KeyboardAvoidingView, Platform, Pressable, ScrollView, Text, View } from 'react-native';
+import React, { useCallback, useMemo, useRef, useState } from 'react';
+import {
+  Animated,
+  Easing,
+  KeyboardAvoidingView,
+  PanResponder,
+  Platform,
+  Pressable,
+  ScrollView,
+  Text,
+  View,
+  useWindowDimensions,
+} from 'react-native';
+import Ionicons from '@expo/vector-icons/Ionicons';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import IntroBanner from '../components/IntroBanner';
 import CalendarSheet from '../components/CalendarSheet';
@@ -24,15 +36,16 @@ import {
   nightsLabel,
   roomsLabel,
 } from '../utils/date';
+import { COLORS } from '../theme';
 import { styles } from '../styles';
 
 export default function BookingScreen() {
   const insets = useSafeAreaInsets();
   const headerHeight = 56 + insets.top;
-  const scrollRef = useRef(null);
+  const { width } = useWindowDimensions();
+  const transition = useRef(new Animated.Value(0)).current;
 
-  const [reservationY, setReservationY] = useState(0);
-  const [roomsY, setRoomsY] = useState(0);
+  const [view, setView] = useState('search');
 
   const [step, setStep] = useState(1);
   const [checkIn, setCheckIn] = useState(INITIAL_CHECKIN);
@@ -64,9 +77,9 @@ export default function BookingScreen() {
   const displayStart = calendarOpen ? calStart : checkIn;
   const displayEnd = calendarOpen ? calEnd : checkOut;
 
-  function scrollTo(y) {
-    scrollRef.current?.scrollTo({ y: Math.max(0, y), animated: true });
-  }
+  const headerTitle = step === 1 ? 'Available rooms' : step === 2 ? 'Guest details' : 'Booking confirmed';
+  const roomsTranslateX = transition.interpolate({ inputRange: [0, 1], outputRange: [width, 0] });
+  const searchTranslateX = transition.interpolate({ inputRange: [0, 1], outputRange: [0, -width * 0.24] });
 
   function changeQty(roomId, qty) {
     setCounts((current) => ({ ...current, [roomId]: qty }));
@@ -109,14 +122,81 @@ export default function BookingScreen() {
     }
   }
 
-  function handleSearch() {
+  function showRooms() {
     setError('');
     setOccupancyOpen(false);
     setCalendarOpen(false);
-    if (step !== 1) {
+    setStep(1);
+    setView('rooms');
+    transition.stopAnimation();
+    Animated.timing(transition, {
+      toValue: 1,
+      duration: 340,
+      easing: Easing.out(Easing.cubic),
+      useNativeDriver: true,
+    }).start();
+  }
+
+  const showSearch = useCallback(() => {
+    setError('');
+    transition.stopAnimation();
+    Animated.timing(transition, {
+      toValue: 0,
+      duration: 280,
+      easing: Easing.out(Easing.cubic),
+      useNativeDriver: true,
+    }).start(({ finished }) => {
+      if (finished) {
+        setView('search');
+      }
+    });
+  }, [transition]);
+
+  const settleRooms = useCallback(() => {
+    Animated.timing(transition, {
+      toValue: 1,
+      duration: 240,
+      easing: Easing.out(Easing.cubic),
+      useNativeDriver: true,
+    }).start();
+  }, [transition]);
+
+  const panResponder = useMemo(
+    () =>
+      PanResponder.create({
+        onMoveShouldSetPanResponder: (_, gesture) =>
+          view === 'rooms' &&
+          step === 1 &&
+          gesture.x0 <= 36 &&
+          gesture.dx > 10 &&
+          Math.abs(gesture.dx) > Math.abs(gesture.dy),
+        onPanResponderGrant: () => {
+          transition.stopAnimation();
+        },
+        onPanResponderMove: (_, gesture) => {
+          const next = Math.min(1, Math.max(0, 1 - gesture.dx / width));
+          transition.setValue(next);
+        },
+        onPanResponderRelease: (_, gesture) => {
+          const shouldClose = gesture.dx > width * 0.22 || gesture.vx > 0.4;
+          if (shouldClose) {
+            showSearch();
+          } else {
+            settleRooms();
+          }
+        },
+        onPanResponderTerminate: () => settleRooms(),
+        onPanResponderTerminationRequest: () => false,
+      }),
+    [view, step, width, transition, showSearch, settleRooms],
+  );
+
+  function handleRoomsBack() {
+    if (step === 2) {
       setStep(1);
+      return;
     }
-    scrollTo(reservationY + roomsY - headerHeight - 12);
+    showSearch();
   }
 
   function handleContinue() {
@@ -132,7 +212,6 @@ export default function BookingScreen() {
     }
     setError('');
     setStep(2);
-    scrollTo(reservationY - headerHeight);
   }
 
   function handleComplete() {
@@ -140,7 +219,6 @@ export default function BookingScreen() {
     setBookingCode(code);
     setStep(3);
     setError('');
-    scrollTo(reservationY - headerHeight);
   }
 
   function resetBooking() {
@@ -151,7 +229,7 @@ export default function BookingScreen() {
     setCalendarOpen(false);
     setOccupancyOpen(false);
     setStep(1);
-    scrollTo(reservationY - headerHeight);
+    showSearch();
   }
 
   return (
@@ -160,70 +238,112 @@ export default function BookingScreen() {
         style={styles.root}
         behavior={Platform.OS === 'ios' ? 'padding' : undefined}
       >
-        <ScrollView
-          ref={scrollRef}
-          contentContainerStyle={[styles.page, { paddingBottom: 24 }]}
-          keyboardShouldPersistTaps="handled"
-        >
-          <IntroBanner />
-
-          <View
-            style={styles.bookingSection}
-            onLayout={(event) => setReservationY(event.nativeEvent.layout.y)}
+        <View style={styles.screenStack}>
+          <Animated.View
+            style={[styles.screenLayer, { transform: [{ translateX: searchTranslateX }] }]}
+            pointerEvents={view === 'search' ? 'auto' : 'none'}
+            accessibilityElementsHidden={view !== 'search'}
+            importantForAccessibility={view === 'search' ? 'auto' : 'no-hide-descendants'}
           >
-            <View style={styles.container}>
-              <View style={styles.searchPanel}>
-                <View style={styles.searchField}>
-                  <Text style={styles.searchLabel}>Stay dates</Text>
-                  <Pressable
-                    onPress={toggleCalendar}
-                    style={[styles.datesTrigger, calendarOpen && styles.inputFocused]}
-                  >
-                    <View style={styles.datesRow}>
-                      <View style={styles.datePart}>
-                        <Text style={styles.dateSmall}>Check-in</Text>
-                        <Text style={styles.dateBig}>{displayStart ? formatDisplayDate(displayStart) : 'Select date'}</Text>
+          <ScrollView
+            contentContainerStyle={[styles.page, { paddingBottom: 24 }]}
+            keyboardShouldPersistTaps="handled"
+          >
+            <IntroBanner />
+
+            <View style={styles.bookingSection}>
+              <View style={styles.container}>
+                <View style={styles.searchPanel}>
+                  <View style={styles.searchField}>
+                    <Text style={styles.searchLabel}>Stay dates</Text>
+                    <Pressable
+                      onPress={toggleCalendar}
+                      style={[styles.datesTrigger, calendarOpen && styles.inputFocused]}
+                    >
+                      <View style={styles.datesRow}>
+                        <View style={styles.datePart}>
+                          <Text style={styles.dateSmall}>Check-in</Text>
+                          <Text style={styles.dateBig}>
+                            {displayStart ? formatDisplayDate(displayStart) : 'Select date'}
+                          </Text>
+                        </View>
+                        <Text style={styles.dateArrow}>→</Text>
+                        <View style={styles.datePart}>
+                          <Text style={styles.dateSmall}>Check-out</Text>
+                          <Text style={styles.dateBig}>
+                            {displayEnd ? formatDisplayDate(displayEnd) : 'Select date'}
+                          </Text>
+                        </View>
                       </View>
-                      <Text style={styles.dateArrow}>→</Text>
-                      <View style={styles.datePart}>
-                        <Text style={styles.dateSmall}>Check-out</Text>
-                        <Text style={styles.dateBig}>{displayEnd ? formatDisplayDate(displayEnd) : 'Select date'}</Text>
-                      </View>
-                    </View>
-                  </Pressable>
+                    </Pressable>
+                  </View>
+
+                  <View style={styles.searchField}>
+                    <Text style={styles.searchLabel}>Guests & Rooms</Text>
+                    <Pressable
+                      onPress={() => {
+                        setOccupancyOpen((current) => !current);
+                        setCalendarOpen(false);
+                      }}
+                      style={[styles.occupancyTrigger, occupancyOpen && styles.inputFocused]}
+                    >
+                      <Text style={styles.occupancyText}>
+                        {adultsLabel(adults)} · {childrenLabel(children)} · {roomsLabel(desiredRooms)}
+                      </Text>
+                      <Text style={styles.caret}>▼</Text>
+                    </Pressable>
+                  </View>
+
+                  {error ? <Text style={styles.errorText}>{error}</Text> : null}
+
+                  <PrimaryButton
+                    label="Check availability"
+                    onPress={showRooms}
+                    style={styles.searchButton}
+                  />
                 </View>
 
-                <View style={styles.searchField}>
-                  <Text style={styles.searchLabel}>Guests & Rooms</Text>
-                  <Pressable
-                    onPress={() => {
-                      setOccupancyOpen((current) => !current);
-                      setCalendarOpen(false);
-                    }}
-                    style={[styles.occupancyTrigger, occupancyOpen && styles.inputFocused]}
-                  >
-                    <Text style={styles.occupancyText}>
-                      {adultsLabel(adults)} · {childrenLabel(children)} · {roomsLabel(desiredRooms)}
-                    </Text>
-                    <Text style={styles.caret}>▼</Text>
-                  </Pressable>
-                </View>
-
-                {error ? <Text style={styles.errorText}>{error}</Text> : null}
-
-                <PrimaryButton
-                  label="Check availability"
-                  onPress={handleSearch}
-                  style={styles.searchButton}
-                />
+                <FacilitiesSection />
+                <GallerySection />
               </View>
+            </View>
+          </ScrollView>
+          </Animated.View>
 
+          <Animated.View
+            style={[styles.screenLayer, styles.screenLayerRooms, { transform: [{ translateX: roomsTranslateX }] }]}
+            pointerEvents={view === 'rooms' ? 'auto' : 'none'}
+            accessibilityElementsHidden={view !== 'rooms'}
+            importantForAccessibility={view === 'rooms' ? 'auto' : 'no-hide-descendants'}
+            {...panResponder.panHandlers}
+          >
+          <ScrollView
+            key={`rooms-${step}`}
+            contentContainerStyle={[styles.roomsPage, { paddingTop: headerHeight + 8 }]}
+            keyboardShouldPersistTaps="handled"
+          >
+            <View style={styles.roomsHeader}>
+              <Pressable
+                accessibilityRole="button"
+                accessibilityLabel="Go back"
+                onPress={handleRoomsBack}
+                style={styles.roomsBackButton}
+              >
+                <Ionicons name="chevron-back" size={20} color={COLORS.primaryDark} />
+              </Pressable>
+              <View style={styles.roomsHeaderText}>
+                <Text style={styles.roomsHeaderTitle}>{headerTitle}</Text>
+                <Text style={styles.roomsHeaderMeta}>
+                  {formatDisplayDate(checkIn)} – {formatDisplayDate(checkOut)} · {nightsLabel(nights)} ·{' '}
+                  {adultsLabel(adults)}, {childrenLabel(children)}
+                </Text>
+              </View>
+            </View>
+
+            <View style={styles.container}>
               {step === 1 ? (
                 <>
-                  <View
-                    style={styles.roomsStep}
-                    onLayout={(event) => setRoomsY(event.nativeEvent.layout.y)}
-                  >
+                  <View style={styles.roomsStep}>
                     <Text style={styles.resultsTitle}>Choose the room that suits you</Text>
                     <Text style={styles.resultsInfo}>
                       {formatDisplayDate(checkIn)} – {formatDisplayDate(checkOut)} ({nightsLabel(nights)}) ·{' '}
@@ -256,9 +376,6 @@ export default function BookingScreen() {
                     error={error}
                     onContinue={handleContinue}
                   />
-
-                  <FacilitiesSection />
-                  <GallerySection />
                 </>
               ) : null}
 
@@ -266,10 +383,7 @@ export default function BookingScreen() {
                 <GuestStep
                   guest={guest}
                   setGuest={setGuest}
-                  onBack={() => {
-                    setStep(1);
-                    scrollTo(reservationY + roomsY - headerHeight - 12);
-                  }}
+                  onBack={() => setStep(1)}
                   onComplete={handleComplete}
                 />
               ) : null}
@@ -289,8 +403,9 @@ export default function BookingScreen() {
                 />
               ) : null}
             </View>
-          </View>
-        </ScrollView>
+          </ScrollView>
+          </Animated.View>
+        </View>
       </KeyboardAvoidingView>
 
       <CalendarSheet

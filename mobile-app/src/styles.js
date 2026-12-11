@@ -10,6 +10,23 @@ export const styles = StyleSheet.create({
   appScreen: { flex: 1 },
   appScreenHidden: { display: 'none' },
 
+  screenStack: { flex: 1, overflow: 'hidden' },
+  screenLayer: {
+    position: 'absolute',
+    top: 0,
+    left: 0,
+    right: 0,
+    bottom: 0,
+    backgroundColor: COLORS.bg,
+  },
+  screenLayerRooms: {
+    shadowColor: '#1C1A18',
+    shadowOpacity: 0.18,
+    shadowRadius: 18,
+    shadowOffset: { width: -8, height: 0 },
+    elevation: 10,
+  },
+
   header: {
     position: 'absolute',
     top: 0,
@@ -329,6 +346,34 @@ export const styles = StyleSheet.create({
     alignSelf: 'flex-start',
   },
   outlineButtonText: { color: COLORS.primaryDark, fontSize: 12, fontWeight: '600' },
+
+  roomsPage: { backgroundColor: COLORS.bg, paddingBottom: 24 },
+  roomsHeader: {
+    width: '100%',
+    maxWidth: 760,
+    alignSelf: 'center',
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 12,
+    paddingHorizontal: 18,
+    paddingBottom: 14,
+    marginBottom: 18,
+    borderBottomWidth: 1,
+    borderBottomColor: COLORS.border,
+  },
+  roomsBackButton: {
+    width: 38,
+    height: 38,
+    borderRadius: 19,
+    borderWidth: 1,
+    borderColor: COLORS.border,
+    backgroundColor: COLORS.surface,
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  roomsHeaderText: { flex: 1 },
+  roomsHeaderTitle: { fontFamily: SERIF, color: COLORS.text, fontSize: 22 },
+  roomsHeaderMeta: { color: COLORS.muted, fontSize: 11.5, marginTop: 2 },
 
   roomsStep: { marginBottom: 6 },
   resultsTitle: { fontFamily: SERIF, color: COLORS.text, fontSize: 23 },
