@@ -125,3 +125,10 @@ The API calculates the total price on the server using the room rates configured
 - The Expo app is implemented with React Native components so it can run in Expo Go and on web; the existing HTML/CSS components are not loaded into the native runtime.
 - Expo SDK versions must match the Expo Go app installed on the phone. Keep Expo Go updated; on an iPhone, the App Store build may support a different SDK range than Android Expo Go, so check the compatibility message if scanning the QR code reports a version mismatch.
 - The API binds to `0.0.0.0` in development so a phone on the same local network can reach it. Do not expose the development server directly to the public internet.
+## Booking UI and date validation
+
+- The Expo customer app places the stay search card near the top of the screen, before the room list. It includes destination, a cross-platform calendar, guest/room counters, room cards, and a booking summary.
+- Check-in defaults to the current local date; check-out defaults to the following day.
+- Past days are disabled in the app calendar. Changing check-in automatically moves check-out forward when necessary.
+- The website date fields use the same defaults and minimum-date rules.
+- The API independently rejects check-in dates earlier than the hotel's current date in `Asia/Ho_Chi_Minh`, so bypassing frontend validation does not allow past bookings.

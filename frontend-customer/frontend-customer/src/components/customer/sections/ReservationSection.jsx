@@ -16,10 +16,18 @@ function getLocalDate() {
   return new Date(now.getTime() - offset * 60_000).toISOString().slice(0, 10);
 }
 
+function addLocalDays(dateString, amount) {
+  const [year, month, day] = dateString.split("-").map(Number);
+  const date = new Date(year, month - 1, day + amount, 12, 0, 0);
+  const offset = date.getTimezoneOffset();
+  return new Date(date.getTime() - offset * 60_000).toISOString().slice(0, 10);
+}
+
 function createInitialForm() {
+  const today = getLocalDate();
   return {
-    checkIn: "",
-    checkOut: "",
+    checkIn: today,
+    checkOut: addLocalDays(today, 1),
     adults: 1,
     children: 0,
     roomCount: 1,
@@ -47,13 +55,44 @@ export default function ReservationSection() {
 
   function updateField(event) {
     const { name, value } = event.target;
-    setForm((current) => ({ ...current, [name]: value }));
+    const nextValue = name === "phone"
+      ? value.replace(/\D/g, "").slice(0, 10)
+      : name === "email"
+        ? value.replace(/\s/g, "").slice(0, 160)
+        : value;
+    setForm((current) => {
+      if (name === "checkIn" && nextValue) {
+        return {
+          ...current,
+          checkIn: nextValue,
+          checkOut: current.checkOut <= nextValue ? addLocalDays(nextValue, 1) : current.checkOut,
+        };
+      }
+      return { ...current, [name]: nextValue };
+    });
     setError("");
   }
 
   async function handleSubmit(event) {
     event.preventDefault();
     setError("");
+    const today = getLocalDate();
+    if (!form.checkIn || form.checkIn < today) {
+      setError("Check-in date cannot be earlier than today.");
+      return;
+    }
+    if (!form.checkOut || form.checkOut <= form.checkIn) {
+      setError("Check-out must be at least one day after check-in.");
+      return;
+    }
+    if (!/^[A-Z0-9.!#$%&'*+/=?^_`{|}~-]+@gmail\.com$/i.test(form.email.trim())) {
+      setError("Email must be a valid Gmail address ending in @gmail.com.");
+      return;
+    }
+    if (!/^0\d{9}$/.test(form.phone)) {
+      setError("Phone number must start with 0 and contain exactly 10 digits.");
+      return;
+    }
     setIsSubmitting(true);
     try {
       const saved = await createReservation({
@@ -155,11 +194,13 @@ export default function ReservationSection() {
                     </div>
                     <div className="col-md-6">
                       <label className="form-label" htmlFor="reservation-email">Email</label>
-                      <input type="email" name="email" id="reservation-email" className="form-control" placeholder="Your Email" autoComplete="email" value={form.email} onChange={updateField} required />
+                      <input type="email" name="email" id="reservation-email" className="form-control" placeholder="yourname@gmail.com" autoComplete="email" value={form.email} onChange={updateField} pattern="[A-Za-z0-9.!#$%&'*+/=?^_`{|}~-]+@gmail\.com" title="Enter a valid Gmail address ending in @gmail.com" maxLength={160} required />
+                      <small className="text-muted">Only Gmail addresses ending in @gmail.com are accepted.</small>
                     </div>
                     <div className="col-md-6">
                       <label className="form-label" htmlFor="reservation-phone">Phone</label>
-                      <input type="tel" name="phone" id="reservation-phone" className="form-control" placeholder="Your Phone" autoComplete="tel" value={form.phone} onChange={updateField} required />
+                      <input type="tel" name="phone" id="reservation-phone" className="form-control" placeholder="0123456789" autoComplete="tel" inputMode="numeric" pattern="0[0-9]{9}" title="Enter exactly 10 digits, starting with 0" maxLength={10} value={form.phone} onChange={updateField} required />
+                      <small className="text-muted">Enter exactly 10 digits, starting with 0.</small>
                     </div>
                     <div className="col-md-6">
                       <label className="form-label" htmlFor="reservation-message">Special requests (optional)</label>

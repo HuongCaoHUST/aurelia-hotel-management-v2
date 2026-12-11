@@ -19,10 +19,10 @@ export default function HomePage() {
       <div id="content" className="no-bottom no-top">
         <div id="top" />
         <HeroSection />
+        <ReservationSection />
+        <RoomsSection />
         <AboutSection />
         <TestimonialSection />
-        <RoomsSection />
-        <ReservationSection />
         <FacilitiesSection />
         <VideoSection />
         <GallerySection />

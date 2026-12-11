@@ -3,6 +3,7 @@
 const http = require('node:http');
 const fs = require('node:fs');
 const path = require('node:path');
+const os = require('node:os');
 const { DatabaseSync } = require('node:sqlite');
 
 // Load a local .env file without adding another runtime dependency.
@@ -123,11 +124,18 @@ function validateReservation(input) {
   const message = String(input.message || '').trim().slice(0, 2000);
 
   if (customerName.length < 2 || customerName.length > 120) return { error: 'Please enter a name between 2 and 120 characters.' };
-  if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email) || email.length > 160) return { error: 'Please enter a valid email address.' };
-  if (phone.length < 7 || phone.length > 30) return { error: 'Please enter a valid phone number.' };
+  if (!/^[A-Z0-9.!#$%&'*+/=?^_`{|}~-]+@gmail\.com$/i.test(email) || email.length > 160) return { error: 'Email must be a valid @gmail.com address.' };
+  if (!/^0\d{9}$/.test(phone)) return { error: 'Phone number must start with 0 and contain exactly 10 digits.' };
   if (!isValidDate(checkIn) || !isValidDate(checkOut)) return { error: 'Please enter valid check-in and check-out dates (YYYY-MM-DD).' };
+  // Aurelia is based in Ha Long, so validate booking dates using the hotel's local calendar date.
+  const todayParts = new Intl.DateTimeFormat('en-CA', {
+    timeZone: 'Asia/Ho_Chi_Minh', year: 'numeric', month: '2-digit', day: '2-digit',
+  }).formatToParts(new Date());
+  const today = `${todayParts.find((part) => part.type === 'year').value}-${todayParts.find((part) => part.type === 'month').value}-${todayParts.find((part) => part.type === 'day').value}`;
+  if (checkIn < today) return { error: `Check-in date cannot be earlier than today (${today}).` };
+  if (checkOut <= checkIn) return { error: 'Check-out must be at least one day after check-in.' };
   const nights = (Date.parse(`${checkOut}T00:00:00Z`) - Date.parse(`${checkIn}T00:00:00Z`)) / 86400000;
-  if (nights < 1 || nights > 365) return { error: 'Check-out must be at least one night after check-in and no more than 365 nights later.' };
+  if (nights > 365) return { error: 'A reservation cannot exceed 365 nights.' };
   if (!Number.isInteger(adults) || adults < 1 || adults > 20) return { error: 'Adults must be a whole number from 1 to 20.' };
   if (!Number.isInteger(children) || children < 0 || children > 20) return { error: 'Children must be a whole number from 0 to 20.' };
   if (!Number.isInteger(roomCount) || roomCount < 1 || roomCount > 10) return { error: 'Rooms must be a whole number from 1 to 10.' };
@@ -229,6 +237,12 @@ const server = http.createServer(async (req, res) => {
 server.listen(PORT, HOST, () => {
   console.log(`Aurelia Booking API listening on http://${HOST}:${PORT}`);
   console.log(`SQLite database: ${DB_PATH}`);
+  console.log('Available LAN IPv4 addresses (use the address of the active Wi-Fi/Ethernet adapter in mobile/.env):');
+  for (const [name, addresses] of Object.entries(os.networkInterfaces())) {
+    for (const address of addresses || []) {
+      if (address.family === 'IPv4' && !address.internal) console.log(`  ${name}: http://${address.address}:${PORT}`);
+    }
+  }
   if (ADMIN_API_KEY === 'change-this-admin-key') {
     console.warn('WARNING: Set ADMIN_API_KEY in server/.env before exposing this API outside your local network.');
   }
