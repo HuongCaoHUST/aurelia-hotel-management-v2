@@ -2,6 +2,7 @@ import React, { useCallback, useEffect, useRef, useState } from 'react';
 import { Animated, Easing, Image, Pressable, StyleSheet, Text, View } from 'react-native';
 import { LinearGradient } from 'expo-linear-gradient';
 import { FACILITIES } from '../data/facilities';
+import { COLORS } from '../theme';
 import { styles } from '../styles';
 
 const SLIDE_DURATION = 5000;
@@ -30,6 +31,9 @@ function FacilitiesSection() {
   const [index, setIndex] = useState(0);
   const [opacities] = useState(() =>
     FACILITIES.map((_, slideIndex) => new Animated.Value(slideIndex === 0 ? 1 : 0)),
+  );
+  const [dotValues] = useState(() =>
+    FACILITIES.map((_, dotIndex) => new Animated.Value(dotIndex === 0 ? 1 : 0)),
   );
   const indexRef = useRef(0);
 
@@ -82,6 +86,19 @@ function FacilitiesSection() {
     return () => opacities.forEach((value) => value.stopAnimation());
   }, [opacities]);
 
+  useEffect(() => {
+    Animated.parallel(
+      dotValues.map((value, dotIndex) =>
+        Animated.timing(value, {
+          toValue: dotIndex === index ? 1 : 0,
+          duration: 500,
+          easing: Easing.inOut(Easing.cubic),
+          useNativeDriver: false,
+        }),
+      ),
+    ).start();
+  }, [index, dotValues]);
+
   return (
     <View style={styles.facilitiesSection}>
       <Text style={styles.eyebrow}>Hotel amenities</Text>
@@ -103,7 +120,18 @@ function FacilitiesSection() {
             onPress={() => goTo(dotIndex)}
             style={styles.facilityDotButton}
           >
-            <View style={[styles.facilityDot, dotIndex === index && styles.facilityDotActive]} />
+            <Animated.View
+              style={[
+                styles.facilityDot,
+                {
+                  width: dotValues[dotIndex].interpolate({ inputRange: [0, 1], outputRange: [6, 22] }),
+                  backgroundColor: dotValues[dotIndex].interpolate({
+                    inputRange: [0, 1],
+                    outputRange: [COLORS.border, COLORS.primary],
+                  }),
+                },
+              ]}
+            />
           </Pressable>
         ))}
       </View>

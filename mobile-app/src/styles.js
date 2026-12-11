@@ -698,12 +698,10 @@ export const styles = StyleSheet.create({
   },
   facilityDotButton: { paddingHorizontal: 4, paddingVertical: 8 },
   facilityDot: {
-    width: 6,
     height: 6,
     borderRadius: 3,
     backgroundColor: COLORS.border,
   },
-  facilityDotActive: { width: 22, backgroundColor: COLORS.primary },
 
   sheetRoot: { flex: 1, justifyContent: 'flex-end' },
   sheetBackdrop: { backgroundColor: 'rgba(20, 18, 16, 0.55)' },
