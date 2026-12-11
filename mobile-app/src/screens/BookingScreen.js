@@ -8,6 +8,7 @@ import RoomCard from '../components/RoomCard';
 import RoomDetailModal from '../components/RoomDetailModal';
 import BookingSummary from '../components/BookingSummary';
 import FacilitiesSection from '../components/FacilitiesSection';
+import GallerySection from '../components/GallerySection';
 import GuestStep from '../components/GuestStep';
 import ConfirmationStep from '../components/ConfirmationStep';
 import { PrimaryButton } from '../components/ui';
@@ -257,6 +258,7 @@ export default function BookingScreen() {
                   />
 
                   <FacilitiesSection />
+                  <GallerySection />
                 </>
               ) : null}
 
