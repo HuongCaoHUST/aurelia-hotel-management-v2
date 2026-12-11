@@ -11,26 +11,34 @@ function RoomCard({ room, qty, nights, guests, onChange, onDetails }) {
 
   return (
     <View style={[styles.roomCard, selected && styles.roomCardSelected]}>
-      <View style={styles.roomMedia}>
+      <Pressable
+        accessibilityRole="button"
+        accessibilityLabel={`View details for ${room.name}`}
+        onPress={onDetails}
+        style={styles.roomMedia}
+      >
         <Image source={room.image} style={styles.roomImage} resizeMode="cover" />
-        <View style={styles.stockBadge}>
-          <Text style={styles.stockBadgeText}>{room.stockLabel}</Text>
-        </View>
-      </View>
+      </Pressable>
 
       <View style={styles.roomContent}>
-        <Text style={styles.roomTag}>{room.tag}</Text>
-        <Text style={styles.roomName}>{room.name}</Text>
-        <Text style={styles.roomDesc}>{room.desc}</Text>
-        <Text style={styles.roomMeta}>{room.meta.join(' · ')}</Text>
+        <Pressable
+          accessibilityRole="button"
+          accessibilityLabel={`View details for ${room.name}`}
+          onPress={onDetails}
+        >
+          <Text style={styles.roomTag}>{room.tag}</Text>
+          <Text style={styles.roomName}>{room.name}</Text>
+          <Text style={styles.roomDesc}>{room.desc}</Text>
+          <Text style={styles.roomMeta}>{room.meta.join(' · ')}</Text>
 
-        <View style={styles.perksRow}>
-          {room.perks.map((perk) => (
-            <View key={perk} style={styles.perkBadge}>
-              <Text style={styles.perkText}>{perk}</Text>
-            </View>
-          ))}
-        </View>
+          <View style={styles.perksRow}>
+            {room.perks.map((perk) => (
+              <View key={perk} style={styles.perkBadge}>
+                <Text style={styles.perkText}>{perk}</Text>
+              </View>
+            ))}
+          </View>
+        </Pressable>
 
         {showCapacityHint ? (
           <Text style={styles.capacityHint}>
@@ -49,7 +57,7 @@ function RoomCard({ room, qty, nights, guests, onChange, onDetails }) {
             <Text style={styles.roomPrice}>{formatMoney(room.price * nights)}</Text>
             <Text style={styles.nightRate}>{formatMoney(room.price)} / night</Text>
           </View>
-          <View>
+          <View style={styles.qtyBlock}>
             <Text style={styles.qtyLabel}>Select quantity</Text>
             <Counter value={qty} min={0} max={room.stock} onChange={onChange} compact />
           </View>
