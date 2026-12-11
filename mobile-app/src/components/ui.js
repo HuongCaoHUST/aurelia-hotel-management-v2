@@ -2,25 +2,25 @@ import React, { useState } from 'react';
 import { Pressable, Text, TextInput, View } from 'react-native';
 import { styles } from '../styles';
 
-function Counter({ value, min, max, onChange, compact = false }) {
+function Counter({ value, min, max, onChange, compact = false, large = false }) {
   return (
-    <View style={[styles.counter, compact && styles.counterCompact]}>
+    <View style={[styles.counter, compact && styles.counterCompact, large && styles.counterLarge]}>
       <Pressable
         accessibilityRole="button"
         disabled={value <= min}
         onPress={() => onChange(Math.max(min, value - 1))}
-        style={[styles.counterButton, value <= min && styles.counterButtonDisabled]}
+        style={[styles.counterButton, large && styles.counterButtonLarge, value <= min && styles.counterButtonDisabled]}
       >
-        <Text style={styles.counterButtonText}>−</Text>
+        <Text style={[styles.counterButtonText, large && styles.counterButtonTextLarge]}>−</Text>
       </Pressable>
-      <Text style={styles.counterValue}>{value}</Text>
+      <Text style={[styles.counterValue, large && styles.counterValueLarge]}>{value}</Text>
       <Pressable
         accessibilityRole="button"
         disabled={value >= max}
         onPress={() => onChange(Math.min(max, value + 1))}
-        style={[styles.counterButton, value >= max && styles.counterButtonDisabled]}
+        style={[styles.counterButton, large && styles.counterButtonLarge, value >= max && styles.counterButtonDisabled]}
       >
-        <Text style={styles.counterButtonText}>+</Text>
+        <Text style={[styles.counterButtonText, large && styles.counterButtonTextLarge]}>+</Text>
       </Pressable>
     </View>
   );

@@ -1,17 +1,19 @@
-import React from 'react';
-import { Pressable, Text, View } from 'react-native';
-import { formatMonth, nightsBetween, nightsLabel, todayStr, toDateStr } from '../utils/date';
+import React, { useMemo, useRef, useState } from 'react';
+import { FlatList, Pressable, Text, View, useWindowDimensions } from 'react-native';
+import { formatMonth, nightsBetween, nightsLabel, startOfMonth, todayStr, toDateStr } from '../utils/date';
 import { styles } from '../styles';
 
 const WEEKDAYS = ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'];
+const INITIAL_MONTHS = 12;
+const MORE_MONTHS = 6;
+const MONTH_BLOCK_HEIGHT = 396;
 
-function Calendar({ start, end, month, onMonthChange, onSelect, onClose, style }) {
-  const today = todayStr();
-  const first = new Date(month.getFullYear(), month.getMonth(), 1, 12, 0, 0);
+function buildMonthCells(monthDate, today) {
+  const first = new Date(monthDate.getFullYear(), monthDate.getMonth(), 1, 12, 0, 0);
   const offset = (first.getDay() + 6) % 7;
   const gridStart = new Date(first);
   gridStart.setDate(first.getDate() - offset);
-  const cells = Array.from({ length: 42 }, (_, cellIndex) => {
+  return Array.from({ length: 42 }, (_, cellIndex) => {
     const date = new Date(gridStart);
     date.setDate(gridStart.getDate() + cellIndex);
     const iso = toDateStr(date);
@@ -22,8 +24,83 @@ function Calendar({ start, end, month, onMonthChange, onSelect, onClose, style }
       disabled: iso < today,
     };
   });
+}
+
+function Calendar({ start, end, onSelect, onClose, style }) {
+  const today = todayStr();
+  const { height: windowHeight } = useWindowDimensions();
+
+  const focusIndex = useMemo(() => {
+    const base = startOfMonth(today);
+    const focus = start ? startOfMonth(start) : base;
+    const diff = (focus.getFullYear() - base.getFullYear()) * 12 + (focus.getMonth() - base.getMonth());
+    return Math.max(0, diff);
+  }, [start, today]);
+
+  const initialIndex = useRef(focusIndex).current;
+  const [monthCount, setMonthCount] = useState(() => Math.max(INITIAL_MONTHS, initialIndex + 6));
+
+  const months = useMemo(() => {
+    const now = new Date();
+    const base = new Date(now.getFullYear(), now.getMonth(), 1, 12, 0, 0);
+    return Array.from({ length: monthCount }, (_, index) => {
+      const date = new Date(base.getFullYear(), base.getMonth() + index, 1, 12, 0, 0);
+      return {
+        key: `${date.getFullYear()}-${date.getMonth()}`,
+        date,
+        cells: buildMonthCells(date, today),
+      };
+    });
+  }, [monthCount, today]);
+
   const nights = nightsBetween(start, end);
   const hint = !start ? 'Choose a check-in date' : !end ? 'Now choose a check-out date' : `${nightsLabel(nights)} selected`;
+  const listHeight = Math.min(480, Math.max(320, windowHeight * 0.58));
+
+  function renderMonth({ item }) {
+    return (
+      <View style={styles.monthBlock}>
+        <Text style={styles.monthLabel}>{formatMonth(item.date)}</Text>
+        <View style={styles.calendarWeekdays}>
+          {WEEKDAYS.map((day) => (
+            <Text key={day} style={styles.calendarWeekday}>{day}</Text>
+          ))}
+        </View>
+        <View style={styles.calendarGrid}>
+          {item.cells.map((cell) => {
+            const isStart = cell.iso === start;
+            const isEnd = cell.iso === end;
+            const inRange = Boolean(start && end && cell.iso > start && cell.iso < end);
+            return (
+              <Pressable
+                key={cell.iso}
+                disabled={cell.disabled}
+                onPress={() => onSelect(cell.iso)}
+                style={[
+                  styles.calendarDay,
+                  cell.outside && styles.calendarDayOutside,
+                  cell.disabled && styles.calendarDayDisabled,
+                  inRange && styles.calendarDayInRange,
+                  cell.iso === today && styles.calendarDayToday,
+                  (isStart || isEnd) && styles.calendarDaySelected,
+                ]}
+              >
+                <Text
+                  style={[
+                    styles.calendarDayText,
+                    inRange && styles.calendarDayTextInRange,
+                    (isStart || isEnd) && styles.calendarDayTextSelected,
+                  ]}
+                >
+                  {cell.day}
+                </Text>
+              </Pressable>
+            );
+          })}
+        </View>
+      </View>
+    );
+  }
 
   return (
     <View style={[styles.calendar, style]}>
@@ -34,58 +111,30 @@ function Calendar({ start, end, month, onMonthChange, onSelect, onClose, style }
         </Pressable>
       </View>
 
-      <View style={styles.calendarHead}>
-        <Pressable onPress={() => onMonthChange(new Date(month.getFullYear(), month.getMonth() - 1, 1, 12))} style={styles.calendarNav}>
-          <Text style={styles.calendarNavText}>‹</Text>
-        </Pressable>
-        <Text style={styles.calendarMonth}>{formatMonth(month)}</Text>
-        <Pressable onPress={() => onMonthChange(new Date(month.getFullYear(), month.getMonth() + 1, 1, 12))} style={styles.calendarNav}>
-          <Text style={styles.calendarNavText}>›</Text>
-        </Pressable>
-      </View>
-
-      <View style={styles.calendarWeekdays}>
-        {WEEKDAYS.map((day) => (
-          <Text key={day} style={styles.calendarWeekday}>{day}</Text>
-        ))}
-      </View>
-
-      <View style={styles.calendarGrid}>
-        {cells.map((cell) => {
-          const isStart = cell.iso === start;
-          const isEnd = cell.iso === end;
-          const inRange = Boolean(start && end && cell.iso > start && cell.iso < end);
-          return (
-            <Pressable
-              key={cell.iso}
-              disabled={cell.disabled}
-              onPress={() => onSelect(cell.iso)}
-              style={[
-                styles.calendarDay,
-                cell.outside && styles.calendarDayOutside,
-                cell.disabled && styles.calendarDayDisabled,
-                inRange && styles.calendarDayInRange,
-                cell.iso === today && styles.calendarDayToday,
-                (isStart || isEnd) && styles.calendarDaySelected,
-              ]}
-            >
-              <Text
-                style={[
-                  styles.calendarDayText,
-                  inRange && styles.calendarDayTextInRange,
-                  (isStart || isEnd) && styles.calendarDayTextSelected,
-                ]}
-              >
-                {cell.day}
-              </Text>
-            </Pressable>
-          );
+      <FlatList
+        data={months}
+        keyExtractor={(item) => item.key}
+        renderItem={renderMonth}
+        style={{ height: listHeight }}
+        initialScrollIndex={initialIndex}
+        getItemLayout={(_, index) => ({
+          length: MONTH_BLOCK_HEIGHT,
+          offset: MONTH_BLOCK_HEIGHT * index,
+          index,
         })}
-      </View>
+        onEndReached={() => setMonthCount((count) => count + MORE_MONTHS)}
+        onEndReachedThreshold={0.8}
+        snapToInterval={MONTH_BLOCK_HEIGHT}
+        decelerationRate="fast"
+        initialNumToRender={2}
+        maxToRenderPerBatch={3}
+        windowSize={5}
+        showsVerticalScrollIndicator
+      />
+
       <Text style={styles.calendarHint}>{hint}</Text>
     </View>
   );
 }
-
 
 export default Calendar;

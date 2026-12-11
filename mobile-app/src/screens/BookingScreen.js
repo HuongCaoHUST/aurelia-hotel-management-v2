@@ -3,7 +3,7 @@ import { KeyboardAvoidingView, Platform, Pressable, ScrollView, Text, View } fro
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import IntroBanner from '../components/IntroBanner';
 import CalendarSheet from '../components/CalendarSheet';
-import OccupancyPanel from '../components/OccupancyPanel';
+import OccupancySheet from '../components/OccupancySheet';
 import RoomCard from '../components/RoomCard';
 import RoomDetailModal from '../components/RoomDetailModal';
 import BookingSummary from '../components/BookingSummary';
@@ -21,7 +21,6 @@ import {
   nightsBetween,
   nightsLabel,
   roomsLabel,
-  startOfMonth,
 } from '../utils/date';
 import { styles } from '../styles';
 
@@ -43,7 +42,6 @@ export default function BookingScreen() {
   const [calendarOpen, setCalendarOpen] = useState(false);
   const [calStart, setCalStart] = useState(INITIAL_CHECKIN);
   const [calEnd, setCalEnd] = useState(INITIAL_CHECKOUT);
-  const [calMonth, setCalMonth] = useState(startOfMonth(INITIAL_CHECKIN));
   const [occupancyOpen, setOccupancyOpen] = useState(false);
   const [guest, setGuest] = useState(INITIAL_GUEST);
   const [bookingCode, setBookingCode] = useState('');
@@ -80,7 +78,6 @@ export default function BookingScreen() {
     }
     setCalStart(checkIn);
     setCalEnd(checkOut);
-    setCalMonth(startOfMonth(checkIn));
     setCalendarOpen(true);
     setOccupancyOpen(false);
   }
@@ -208,17 +205,6 @@ export default function BookingScreen() {
                     </Text>
                     <Text style={styles.caret}>▼</Text>
                   </Pressable>
-                  {occupancyOpen ? (
-                    <OccupancyPanel
-                      adults={adults}
-                      children={children}
-                      rooms={desiredRooms}
-                      setAdults={setAdults}
-                      setChildren={setChildren}
-                      setRooms={setDesiredRooms}
-                      onDone={() => setOccupancyOpen(false)}
-                    />
-                  ) : null}
                 </View>
 
                 {error ? <Text style={styles.errorText}>{error}</Text> : null}
@@ -306,10 +292,19 @@ export default function BookingScreen() {
         open={calendarOpen}
         start={calStart}
         end={calEnd}
-        month={calMonth}
-        onMonthChange={setCalMonth}
         onSelect={pickDate}
         onClose={() => setCalendarOpen(false)}
+      />
+
+      <OccupancySheet
+        open={occupancyOpen}
+        adults={adults}
+        children={children}
+        rooms={desiredRooms}
+        setAdults={setAdults}
+        setChildren={setChildren}
+        setRooms={setDesiredRooms}
+        onClose={() => setOccupancyOpen(false)}
       />
 
       <RoomDetailModal
