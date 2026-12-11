@@ -28,3 +28,7 @@ Set `EXPO_PUBLIC_API_URL` in `mobile/.env` to the computer's active Wi-Fi/Ethern
 ### Booking contact validation
 
 Email must end in `@gmail.com`. Phone must be exactly 10 digits and start with `0`. Both the mobile/web forms and the API validate these rules; the API is authoritative.
+
+Sửa API trong 2 chỗ: 
+.env.example
+App.js
