@@ -660,6 +660,51 @@ export const styles = StyleSheet.create({
   },
   accountOutlineButton: { alignSelf: 'stretch', marginTop: 10 },
 
+  facilitiesSection: { marginTop: 40 },
+  facilitiesTitle: {
+    fontFamily: SERIF,
+    color: COLORS.text,
+    fontSize: 26,
+    marginTop: 4,
+    marginBottom: 14,
+  },
+  facilityStage: {
+    aspectRatio: 4 / 3,
+    marginHorizontal: -18,
+    overflow: 'hidden',
+    backgroundColor: COLORS.bg,
+  },
+  facilityImage: { width: '100%', height: '100%' },
+  facilityCaption: { position: 'absolute', left: 20, bottom: 18, maxWidth: '72%' },
+  facilityCaptionLabel: {
+    color: COLORS.primary,
+    fontSize: 10,
+    fontWeight: '700',
+    letterSpacing: 2,
+    textTransform: 'uppercase',
+  },
+  facilityCaptionTitle: {
+    fontFamily: SERIF,
+    color: COLORS.white,
+    fontSize: 28,
+    marginTop: 4,
+  },
+  facilityDots: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'center',
+    marginTop: 8,
+    gap: 2,
+  },
+  facilityDotButton: { paddingHorizontal: 4, paddingVertical: 8 },
+  facilityDot: {
+    width: 6,
+    height: 6,
+    borderRadius: 3,
+    backgroundColor: COLORS.border,
+  },
+  facilityDotActive: { width: 22, backgroundColor: COLORS.primary },
+
   sheetRoot: { flex: 1, justifyContent: 'flex-end' },
   sheetBackdrop: { backgroundColor: 'rgba(20, 18, 16, 0.55)' },
   sheetPanel: {

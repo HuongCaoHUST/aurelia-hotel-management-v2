@@ -7,6 +7,7 @@ import OccupancySheet from '../components/OccupancySheet';
 import RoomCard from '../components/RoomCard';
 import RoomDetailModal from '../components/RoomDetailModal';
 import BookingSummary from '../components/BookingSummary';
+import FacilitiesSection from '../components/FacilitiesSection';
 import GuestStep from '../components/GuestStep';
 import ConfirmationStep from '../components/ConfirmationStep';
 import { PrimaryButton } from '../components/ui';
@@ -254,6 +255,8 @@ export default function BookingScreen() {
                     error={error}
                     onContinue={handleContinue}
                   />
+
+                  <FacilitiesSection />
                 </>
               ) : null}
 
