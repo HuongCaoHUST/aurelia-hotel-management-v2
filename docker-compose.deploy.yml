@@ -58,6 +58,22 @@ services:
     image: ${STAFF_IMAGE:?STAFF_IMAGE is required}
     restart: unless-stopped
 
+  mobile:
+    image: ${MOBILE_IMAGE:?MOBILE_IMAGE is required}
+    restart: unless-stopped
+    init: true
+    # Keep the Expo CLI interactive so the QR code is printed to `docker compose logs`.
+    stdin_open: true
+    tty: true
+    environment:
+      EXPO_NO_TELEMETRY: "1"
+      # Optional: create one at https://expo.dev/settings/access-tokens to skip
+      # the interactive `npx expo login` on the server.
+      EXPO_TOKEN: ${EXPO_TOKEN:-}
+    volumes:
+      # Persist the Expo login used to create the tunnel URL.
+      - mobile_expo:/home/node/.expo
+
   nginx:
     image: nginx:1.27-alpine
     restart: unless-stopped
@@ -76,3 +92,4 @@ services:
 volumes:
   mysql_data:
   minio_data:
+  mobile_expo:

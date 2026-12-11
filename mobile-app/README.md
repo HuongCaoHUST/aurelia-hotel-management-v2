@@ -31,37 +31,35 @@ rồi quét lại mã QR.
 
 ## Chạy bằng Docker (chế độ tunnel)
 
-Service `mobile` đã được tích hợp vào `docker-compose.yml` ở thư mục gốc dự án. Tunnel cho phép điện thoại kết nối từ bất kỳ mạng nào (Wi-Fi khác, 4G...), nên rất phù hợp khi chạy trên server.
+### Local
 
-Đăng nhập Expo một lần trên server (phiên được lưu vào volume `mobile_expo`), hoặc đặt `EXPO_TOKEN` trong `.env`:
+Service `mobile` nằm trong `docker-compose.yml` ở thư mục gốc. Source được mount để Fast Refresh hoạt động.
 
 ```bash
 docker compose build mobile
-docker compose run --rm mobile npx expo login
-```
-
-Sau đó khởi động và lấy mã QR:
-
-```bash
-docker compose up -d --build mobile
+docker compose up -d mobile
 docker compose logs -f mobile   # QR + URL tunnel exps://...on.expo.app
 ```
 
-Quét mã QR bằng **Expo Go**, hoặc mở URL tunnel trực tiếp.
+### Server (deploy bằng GitHub Actions)
 
-Dừng service:
+Workflow build và push image `aurelia-mobile:latest`; `docker-compose.deploy.yml` pull image này và chạy container cùng stack. Lần đầu cần đăng nhập Expo trên server để lưu phiên vào volume `mobile_expo`:
 
 ```bash
-docker compose stop mobile
-docker compose rm -f mobile
+docker compose -f docker-compose.deploy.yml run --rm mobile npx expo login
+docker compose -f docker-compose.deploy.yml up -d --force-recreate mobile
+docker compose -f docker-compose.deploy.yml logs -f mobile
 ```
+
+Hoặc đặt `EXPO_TOKEN` (tạo tại https://expo.dev/settings/access-tokens) trong `.env` trên server để tunnel tự khởi động, không cần login tương tác.
+
+Quét mã QR bằng **Expo Go**. Container vẫn chạy nền sau khi thoát SSH; điện thoại có thể ở bất kỳ mạng nào.
 
 Ghi chú:
 
-- Source code được mount vào container nên **Fast Refresh** vẫn hoạt động khi sửa file trên host.
-- `node_modules` và phiên đăng nhập Expo (`mobile_expo`) nằm trong volume riêng, không ghi vào thư mục dự án.
-- `docker compose down -v` sẽ xoá volume đăng nhập, cần chạy lại `expo login`.
-- Cổng `8081` được publish để debug; tunnel không cần mở cổng inbound.
+- `node_modules` và phiên đăng nhập Expo nằm trong volume riêng, không ghi vào thư mục dự án.
+- `docker compose ... down -v` sẽ xoá volume đăng nhập, cần chạy lại `expo login`.
+- Tunnel không cần mở cổng inbound; bản deploy không publish cổng `8081`.
 
 ## Cấu trúc
 
