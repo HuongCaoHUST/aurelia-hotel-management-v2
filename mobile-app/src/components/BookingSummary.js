@@ -1,5 +1,5 @@
 import React from 'react';
-import { Text, View } from 'react-native';
+import { Pressable, Text, View } from 'react-native';
 import {
   adultsLabel,
   childrenLabel,
@@ -33,6 +33,8 @@ function BookingSummary({
   total,
   error,
   onContinue,
+  onClose,
+  style,
 }) {
   const guests = adults + children;
   const guestSummary = children > 0
@@ -40,8 +42,20 @@ function BookingSummary({
     : adultsLabel(adults);
 
   return (
-    <View style={styles.summaryCard}>
-      <Text style={styles.summaryTitle}>Your booking details</Text>
+    <View style={[styles.summaryCard, style]}>
+      <View style={styles.summaryHeader}>
+        <Text style={styles.summaryTitle}>Your booking details</Text>
+        {onClose ? (
+          <Pressable
+            accessibilityRole="button"
+            accessibilityLabel="Close booking details"
+            onPress={onClose}
+            style={styles.summaryClose}
+          >
+            <Text style={styles.summaryCloseText}>×</Text>
+          </Pressable>
+        ) : null}
+      </View>
 
       <View style={styles.summaryDates}>
         <View style={styles.summaryDateBox}>

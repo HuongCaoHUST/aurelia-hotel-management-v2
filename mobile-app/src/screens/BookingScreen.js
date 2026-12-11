@@ -18,7 +18,7 @@ import CalendarSheet from '../components/CalendarSheet';
 import OccupancySheet from '../components/OccupancySheet';
 import RoomCard from '../components/RoomCard';
 import RoomDetailModal from '../components/RoomDetailModal';
-import BookingSummary from '../components/BookingSummary';
+import BookingSummarySheet from '../components/BookingSummarySheet';
 import FacilitiesSection from '../components/FacilitiesSection';
 import GallerySection from '../components/GallerySection';
 import GuestStep from '../components/GuestStep';
@@ -29,6 +29,7 @@ import {
   adultsLabel,
   childrenLabel,
   formatDisplayDate,
+  formatMoney,
   guestsLabel,
   INITIAL_CHECKIN,
   INITIAL_CHECKOUT,
@@ -62,6 +63,7 @@ export default function BookingScreen() {
   const [bookingCode, setBookingCode] = useState('');
   const [error, setError] = useState('');
   const [modalRoom, setModalRoom] = useState(null);
+  const [summaryOpen, setSummaryOpen] = useState(false);
 
   const nights = Math.max(1, nightsBetween(checkIn, checkOut));
   const guests = adults + children;
@@ -147,6 +149,14 @@ export default function BookingScreen() {
       useNativeDriver: true,
     }).start(({ finished }) => {
       if (finished) {
+        setCounts({});
+        setGuest(INITIAL_GUEST);
+        setBookingCode('');
+        setCalendarOpen(false);
+        setOccupancyOpen(false);
+        setSummaryOpen(false);
+        setModalRoom(null);
+        setStep(1);
         setView('search');
       }
     });
@@ -211,6 +221,7 @@ export default function BookingScreen() {
       return;
     }
     setError('');
+    setSummaryOpen(false);
     setStep(2);
   }
 
@@ -222,13 +233,6 @@ export default function BookingScreen() {
   }
 
   function resetBooking() {
-    setCounts({});
-    setGuest(INITIAL_GUEST);
-    setBookingCode('');
-    setError('');
-    setCalendarOpen(false);
-    setOccupancyOpen(false);
-    setStep(1);
     showSearch();
   }
 
@@ -319,7 +323,10 @@ export default function BookingScreen() {
           >
           <ScrollView
             key={`rooms-${step}`}
-            contentContainerStyle={[styles.roomsPage, { paddingTop: headerHeight + 8 }]}
+            contentContainerStyle={[
+              styles.roomsPage,
+              { paddingTop: headerHeight + 8, paddingBottom: step === 1 ? 118 : 24 },
+            ]}
             keyboardShouldPersistTaps="handled"
           >
             <View style={styles.roomsHeader}>
@@ -362,20 +369,6 @@ export default function BookingScreen() {
                       />
                     ))}
                   </View>
-
-                  <BookingSummary
-                    checkIn={checkIn}
-                    checkOut={checkOut}
-                    nights={nights}
-                    adults={adults}
-                    children={children}
-                    selectedRooms={selectedRooms}
-                    totalRooms={totalRooms}
-                    totalCapacity={totalCapacity}
-                    total={total}
-                    error={error}
-                    onContinue={handleContinue}
-                  />
                 </>
               ) : null}
 
@@ -404,6 +397,33 @@ export default function BookingScreen() {
               ) : null}
             </View>
           </ScrollView>
+
+          {step === 1 ? (
+            <View style={styles.bookingBubbleWrap} pointerEvents="box-none">
+              <Pressable
+                accessibilityRole="button"
+                accessibilityLabel="View booking details"
+                onPress={() => setSummaryOpen(true)}
+                style={({ pressed }) => [styles.bookingBubble, pressed && styles.bookingBubblePressed]}
+              >
+                <View style={styles.bookingBubbleInfo}>
+                  <Text style={styles.bookingBubbleLabel}>
+                    {totalRooms > 0 ? `Total for ${nightsLabel(nights)}` : 'Your stay'}
+                  </Text>
+                  <Text style={styles.bookingBubblePrice}>
+                    {formatMoney(total)}
+                    {totalRooms > 0 ? (
+                      <Text style={styles.bookingBubbleRooms}>  ·  {roomsLabel(totalRooms)}</Text>
+                    ) : null}
+                  </Text>
+                </View>
+                <View style={styles.bookingBubbleAction}>
+                  <Text style={styles.bookingBubbleActionText}>Details</Text>
+                  <Ionicons name="chevron-up" size={16} color={COLORS.white} />
+                </View>
+              </Pressable>
+            </View>
+          ) : null}
           </Animated.View>
         </View>
       </KeyboardAvoidingView>
@@ -425,6 +445,22 @@ export default function BookingScreen() {
         setChildren={setChildren}
         setRooms={setDesiredRooms}
         onClose={() => setOccupancyOpen(false)}
+      />
+
+      <BookingSummarySheet
+        open={summaryOpen}
+        onClose={() => setSummaryOpen(false)}
+        checkIn={checkIn}
+        checkOut={checkOut}
+        nights={nights}
+        adults={adults}
+        children={children}
+        selectedRooms={selectedRooms}
+        totalRooms={totalRooms}
+        totalCapacity={totalCapacity}
+        total={total}
+        error={error}
+        onContinue={handleContinue}
       />
 
       <RoomDetailModal
