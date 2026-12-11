@@ -741,7 +741,6 @@ export const styles = StyleSheet.create({
   },
   confirmLine: { color: COLORS.text, fontSize: 12.5, lineHeight: 20, marginBottom: 3 },
   confirmLineLabel: { color: COLORS.muted },
-  previewNote: { color: COLORS.muted, fontSize: 10.5, fontStyle: 'italic', textAlign: 'center', marginBottom: 12 },
   footerContact: { color: COLORS.muted, fontSize: 11.5, lineHeight: 17, marginBottom: 12 },
   footerContactStrong: { color: COLORS.text, fontWeight: '700' },
 

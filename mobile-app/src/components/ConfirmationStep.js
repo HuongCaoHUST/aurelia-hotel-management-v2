@@ -48,8 +48,6 @@ function ConfirmationStep({ guest, code, checkIn, checkOut, nights, adults, chil
         </View>
       </View>
 
-      <Text style={styles.previewNote}>Preview only — booking API will be connected later.</Text>
-
       <Text style={styles.footerContact}>
         Need to change your plans? Contact our 24/7 front desk: <Text style={styles.footerContactStrong}>0203448556</Text>
       </Text>

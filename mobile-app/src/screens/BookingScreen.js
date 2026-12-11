@@ -24,7 +24,8 @@ import GallerySection from '../components/GallerySection';
 import GuestStep from '../components/GuestStep';
 import ConfirmationStep from '../components/ConfirmationStep';
 import { PrimaryButton } from '../components/ui';
-import { INITIAL_GUEST, ROOMS } from '../data/rooms';
+import { INITIAL_GUEST } from '../data/rooms';
+import { createReservation, mapAvailability, searchAvailability } from '../api/booking';
 import {
   adultsLabel,
   childrenLabel,
@@ -61,16 +62,23 @@ export default function BookingScreen() {
   const [occupancyOpen, setOccupancyOpen] = useState(false);
   const [guest, setGuest] = useState(INITIAL_GUEST);
   const [bookingCode, setBookingCode] = useState('');
+  const [bookingTotal, setBookingTotal] = useState(0);
   const [error, setError] = useState('');
   const [modalRoom, setModalRoom] = useState(null);
   const [summaryOpen, setSummaryOpen] = useState(false);
+  const [roomTypes, setRoomTypes] = useState([]);
+  const [searching, setSearching] = useState(false);
+  const [submitting, setSubmitting] = useState(false);
 
   const nights = Math.max(1, nightsBetween(checkIn, checkOut));
   const guests = adults + children;
 
   const selectedRooms = useMemo(
-    () => ROOMS.filter((room) => (counts[room.id] || 0) > 0).map((room) => ({ ...room, qty: counts[room.id] })),
-    [counts],
+    () =>
+      roomTypes
+        .filter((room) => (counts[room.id] || 0) > 0)
+        .map((room) => ({ ...room, qty: counts[room.id] })),
+    [roomTypes, counts],
   );
   const totalRooms = selectedRooms.reduce((sum, room) => sum + room.qty, 0);
   const totalCapacity = selectedRooms.reduce((sum, room) => sum + room.qty * room.capacity, 0);
@@ -139,6 +147,37 @@ export default function BookingScreen() {
     }).start();
   }
 
+  async function handleSearch() {
+    if (searching) {
+      return;
+    }
+
+    setError('');
+    setOccupancyOpen(false);
+    setCalendarOpen(false);
+    setSearching(true);
+
+    try {
+      const availability = await searchAvailability({ checkIn, checkOut, guests });
+      const rooms = mapAvailability(availability || []);
+
+      if (rooms.length === 0) {
+        setError('No rooms are available for these dates. Please try different dates.');
+        return;
+      }
+
+      setRoomTypes(rooms);
+      setCounts({});
+      setBookingCode('');
+      setBookingTotal(0);
+      showRooms();
+    } catch (requestError) {
+      setError(requestError.message || 'Unable to check availability right now.');
+    } finally {
+      setSearching(false);
+    }
+  }
+
   const showSearch = useCallback(() => {
     setError('');
     transition.stopAnimation();
@@ -152,10 +191,14 @@ export default function BookingScreen() {
         setCounts({});
         setGuest(INITIAL_GUEST);
         setBookingCode('');
+        setBookingTotal(0);
+        setRoomTypes([]);
         setCalendarOpen(false);
         setOccupancyOpen(false);
         setSummaryOpen(false);
         setModalRoom(null);
+        setSearching(false);
+        setSubmitting(false);
         setStep(1);
         setView('search');
       }
@@ -225,11 +268,50 @@ export default function BookingScreen() {
     setStep(2);
   }
 
-  function handleComplete() {
-    const code = `AUR-${Math.floor(100000 + Math.random() * 900000)}`;
-    setBookingCode(code);
-    setStep(3);
+  async function handleComplete() {
+    if (submitting) {
+      return;
+    }
+
+    const fullName = guest.name.trim();
+    const email = guest.email.trim();
+    const phone = guest.phone.trim();
+
+    if (!fullName || !email || !phone) {
+      setError('Please enter your full name, email address and phone number.');
+      return;
+    }
+
     setError('');
+    setSubmitting(true);
+
+    try {
+      const reservation = await createReservation({
+        fullName,
+        email,
+        phone,
+        arrivalTime: guest.arrival,
+        specialRequests: guest.note.trim(),
+        checkInDate: checkIn,
+        checkOutDate: checkOut,
+        adultCount: adults,
+        childCount: children,
+        rooms: selectedRooms.map((room) => ({
+          roomTypeId: room.roomTypeId,
+          quantity: room.qty,
+        })),
+      });
+
+      setBookingCode(reservation.reservationCode || '');
+      setBookingTotal(
+        reservation.totalAmount != null ? Number(reservation.totalAmount) : total,
+      );
+      setStep(3);
+    } catch (requestError) {
+      setError(requestError.message || 'Unable to complete your booking.');
+    } finally {
+      setSubmitting(false);
+    }
   }
 
   function resetBooking() {
@@ -301,8 +383,9 @@ export default function BookingScreen() {
                   {error ? <Text style={styles.errorText}>{error}</Text> : null}
 
                   <PrimaryButton
-                    label="Check availability"
-                    onPress={showRooms}
+                    label={searching ? 'Checking availability...' : 'Check availability'}
+                    onPress={handleSearch}
+                    disabled={searching}
                     style={styles.searchButton}
                   />
                 </View>
@@ -357,7 +440,7 @@ export default function BookingScreen() {
                       {adultsLabel(adults)}, {childrenLabel(children)}
                     </Text>
 
-                    {ROOMS.map((room) => (
+                    {roomTypes.map((room) => (
                       <RoomCard
                         key={room.id}
                         room={room}
@@ -378,6 +461,8 @@ export default function BookingScreen() {
                   setGuest={setGuest}
                   onBack={() => setStep(1)}
                   onComplete={handleComplete}
+                  error={error}
+                  submitting={submitting}
                 />
               ) : null}
 
@@ -391,7 +476,7 @@ export default function BookingScreen() {
                   adults={adults}
                   children={children}
                   selectedRooms={selectedRooms}
-                  total={total}
+                  total={bookingTotal || total}
                   onNew={resetBooking}
                 />
               ) : null}

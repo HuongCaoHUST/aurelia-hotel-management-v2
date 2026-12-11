@@ -4,7 +4,7 @@ import { ARRIVAL_OPTIONS } from '../data/rooms';
 import { styles } from '../styles';
 import { Field, PrimaryButton, SelectField } from './ui';
 
-function GuestStep({ guest, setGuest, onBack, onComplete }) {
+function GuestStep({ guest, setGuest, onBack, onComplete, error, submitting = false }) {
   return (
     <View style={styles.guestCard}>
       <Text style={styles.eyebrow}>STEP 2 / 3</Text>
@@ -60,7 +60,13 @@ function GuestStep({ guest, setGuest, onBack, onComplete }) {
         No payment needed now. You can cancel free of charge up to 24 hours before check-in.
       </Text>
 
-      <PrimaryButton label="Complete booking" onPress={onComplete} />
+      {error ? <Text style={styles.errorText}>{error}</Text> : null}
+
+      <PrimaryButton
+        label={submitting ? 'Completing booking...' : 'Complete booking'}
+        onPress={onComplete}
+        disabled={submitting}
+      />
     </View>
   );
 }
