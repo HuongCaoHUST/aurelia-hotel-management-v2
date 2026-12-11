@@ -1,6 +1,6 @@
 # Aurelia Mobile
 
-Ứng dụng Expo (React Native) tối giản hiển thị màn hình **Hello Aurelia**, dùng để chạy thử trên **Expo Go** cho iOS.
+Ứng dụng Expo (React Native) giao diện khách hàng của **Aurelia Hotel**: tìm phòng, chọn ngày/số khách, xem danh sách phòng và form đặt phòng. Hiện tại mới gồm **giao diện + tương tác cục bộ**, chưa nối API/xử lý đặt phòng.
 
 ## Yêu cầu
 
@@ -63,9 +63,15 @@ Ghi chú:
 
 ## Cấu trúc
 
-- `App.js` — màn hình chính (Hello Aurelia).
+- `App.js` — toàn bộ giao diện: navbar, hero, form tìm phòng, lịch chọn ngày, danh sách phòng, form liên hệ và màn xác nhận.
+- `assets/` — ảnh hero và ảnh các hạng phòng.
 - `index.js` — điểm khởi tạo, đăng ký root component.
 - `app.json` — cấu hình Expo (tên app, slug, icon...).
+
+## Trạng thái
+
+- Đã có: giao diện và tương tác cục bộ (chọn ngày, số khách, chọn phòng, xem trước màn xác nhận).
+- Chưa có: gọi API, validate email/số điện thoại và lưu reservation.
 
 ## Ghi chú
 
