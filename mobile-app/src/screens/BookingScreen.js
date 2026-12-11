@@ -65,14 +65,6 @@ export default function BookingScreen() {
 
   const displayStart = calendarOpen ? calStart : checkIn;
   const displayEnd = calendarOpen ? calEnd : checkOut;
-  const displayNights = calendarOpen ? nightsBetween(calStart, calEnd) : nights;
-  const nightsText = calendarOpen
-    ? calEnd
-      ? nightsLabel(displayNights)
-      : calStart
-        ? 'Pick check-out'
-        : 'Pick check-in'
-    : nightsLabel(nights);
 
   function scrollTo(y) {
     scrollRef.current?.scrollTo({ y: Math.max(0, y), animated: true });
@@ -203,7 +195,6 @@ export default function BookingScreen() {
                         <Text style={styles.dateBig}>{displayEnd ? formatDisplayDate(displayEnd) : 'Select date'}</Text>
                       </View>
                     </View>
-                    <Text style={styles.nightsChip}>{nightsText}</Text>
                   </Pressable>
                 </View>
 

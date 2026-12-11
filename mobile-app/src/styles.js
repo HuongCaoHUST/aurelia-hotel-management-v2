@@ -42,9 +42,11 @@ export const styles = StyleSheet.create({
   introImage: { width: '100%', height: '100%' },
 
   bookingSection: {
-    backgroundColor: COLORS.bg,
-    paddingTop: 18,
+    backgroundColor: 'transparent',
+    marginTop: -72,
+    paddingTop: 0,
     paddingBottom: 64,
+    zIndex: 1,
   },
   container: { width: '100%', maxWidth: 760, alignSelf: 'center', paddingHorizontal: 18 },
 
@@ -66,10 +68,10 @@ export const styles = StyleSheet.create({
     padding: 20,
     marginBottom: 26,
     shadowColor: '#3B3027',
-    shadowOpacity: 0.05,
-    shadowRadius: 17,
-    shadowOffset: { width: 0, height: 12 },
-    elevation: 2,
+    shadowOpacity: 0.12,
+    shadowRadius: 24,
+    shadowOffset: { width: 0, height: 16 },
+    elevation: 6,
   },
   searchField: { marginBottom: 12 },
   searchLabel: {
@@ -102,17 +104,6 @@ export const styles = StyleSheet.create({
   },
   dateBig: { color: COLORS.text, fontSize: 13, fontWeight: '600' },
   dateArrow: { color: COLORS.primary, fontSize: 15, marginHorizontal: 8 },
-  nightsChip: {
-    alignSelf: 'flex-end',
-    color: COLORS.primaryDark,
-    backgroundColor: '#F4EADC',
-    borderRadius: 20,
-    paddingHorizontal: 8,
-    paddingVertical: 4,
-    fontSize: 10,
-    fontWeight: '600',
-    marginTop: 6,
-  },
   inputFocused: { borderColor: COLORS.primary },
   occupancyTrigger: {
     minHeight: 52,
