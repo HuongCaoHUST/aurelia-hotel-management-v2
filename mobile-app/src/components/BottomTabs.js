@@ -6,9 +6,9 @@ import { COLORS } from '../theme';
 import { styles } from '../styles';
 
 const TABS = [
-  { key: 'search', label: 'Tìm kiếm', icon: 'search' },
-  { key: 'bookings', label: 'Đặt chỗ', icon: 'calendar' },
-  { key: 'account', label: 'Tài khoản', icon: 'person' },
+  { key: 'search', label: 'Search', icon: 'search' },
+  { key: 'bookings', label: 'Bookings', icon: 'calendar' },
+  { key: 'account', label: 'Account', icon: 'person' },
 ];
 
 const PILL_HEIGHT = 48;

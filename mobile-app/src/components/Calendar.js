@@ -1,11 +1,11 @@
 import React from 'react';
 import { Pressable, Text, View } from 'react-native';
-import { formatDisplayDate, formatMonth, nightsBetween, nightsLabel, todayStr, toDateStr } from '../utils/date';
+import { formatMonth, nightsBetween, nightsLabel, todayStr, toDateStr } from '../utils/date';
 import { styles } from '../styles';
 
 const WEEKDAYS = ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'];
 
-function Calendar({ start, end, month, onMonthChange, onSelect, onClose }) {
+function Calendar({ start, end, month, onMonthChange, onSelect, onClose, style }) {
   const today = todayStr();
   const first = new Date(month.getFullYear(), month.getMonth(), 1, 12, 0, 0);
   const offset = (first.getDay() + 6) % 7;
@@ -26,19 +26,9 @@ function Calendar({ start, end, month, onMonthChange, onSelect, onClose }) {
   const hint = !start ? 'Choose a check-in date' : !end ? 'Now choose a check-out date' : `${nightsLabel(nights)} selected`;
 
   return (
-    <View style={styles.calendar}>
+    <View style={[styles.calendar, style]}>
       <View style={styles.calendarTopRow}>
-        <View style={styles.calendarSummary}>
-          <View>
-            <Text style={styles.calendarSmall}>Check-in</Text>
-            <Text style={styles.calendarValue}>{start ? formatDisplayDate(start) : 'Select date'}</Text>
-          </View>
-          <Text style={styles.calendarArrow}>→</Text>
-          <View>
-            <Text style={styles.calendarSmall}>Check-out</Text>
-            <Text style={styles.calendarValue}>{end ? formatDisplayDate(end) : 'Select date'}</Text>
-          </View>
-        </View>
+        <Text style={styles.calendarTitle}>Select date</Text>
         <Pressable onPress={onClose} style={styles.calendarClose}>
           <Text style={styles.calendarCloseText}>×</Text>
         </Pressable>

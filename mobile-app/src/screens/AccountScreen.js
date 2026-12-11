@@ -17,15 +17,15 @@ export default function AccountScreen() {
           <View style={styles.accountIcon}>
             <Ionicons name="person-outline" size={30} color={COLORS.primaryDark} />
           </View>
-          <Text style={styles.accountTitle}>Tài khoản</Text>
+          <Text style={styles.accountTitle}>Account</Text>
           <Text style={styles.accountSubtitle}>
-            Đăng nhập để lưu đặt chỗ, quản lý kỳ nghỉ và nhận ưu đãi dành riêng cho bạn.
+            Sign in to save your bookings, manage your stays and enjoy exclusive offers.
           </Text>
         </View>
 
         <View style={styles.accountCard}>
-          <PrimaryButton label="Đăng nhập" onPress={() => {}} />
-          <OutlineButton label="Đăng ký" onPress={() => {}} style={styles.accountOutlineButton} />
+          <PrimaryButton label="Sign in" onPress={() => {}} />
+          <OutlineButton label="Sign up" onPress={() => {}} style={styles.accountOutlineButton} />
         </View>
       </ScrollView>
     </View>

@@ -2,7 +2,7 @@ import React, { useMemo, useRef, useState } from 'react';
 import { KeyboardAvoidingView, Platform, Pressable, ScrollView, Text, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import IntroBanner from '../components/IntroBanner';
-import Calendar from '../components/Calendar';
+import CalendarSheet from '../components/CalendarSheet';
 import OccupancyPanel from '../components/OccupancyPanel';
 import RoomCard from '../components/RoomCard';
 import RoomDetailModal from '../components/RoomDetailModal';
@@ -221,17 +221,6 @@ export default function BookingScreen() {
                   ) : null}
                 </View>
 
-                {calendarOpen ? (
-                  <Calendar
-                    start={calStart}
-                    end={calEnd}
-                    month={calMonth}
-                    onMonthChange={setCalMonth}
-                    onSelect={pickDate}
-                    onClose={() => setCalendarOpen(false)}
-                  />
-                ) : null}
-
                 {error ? <Text style={styles.errorText}>{error}</Text> : null}
 
                 <PrimaryButton
@@ -312,6 +301,16 @@ export default function BookingScreen() {
           </View>
         </ScrollView>
       </KeyboardAvoidingView>
+
+      <CalendarSheet
+        open={calendarOpen}
+        start={calStart}
+        end={calEnd}
+        month={calMonth}
+        onMonthChange={setCalMonth}
+        onSelect={pickDate}
+        onClose={() => setCalendarOpen(false)}
+      />
 
       <RoomDetailModal
         room={modalRoom}
