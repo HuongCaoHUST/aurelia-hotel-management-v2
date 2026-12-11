@@ -167,7 +167,7 @@ export default function BookingScreen() {
       >
         <ScrollView
           ref={scrollRef}
-          contentContainerStyle={[styles.page, { paddingBottom: insets.bottom + 24 }]}
+          contentContainerStyle={[styles.page, { paddingBottom: 24 }]}
           keyboardShouldPersistTaps="handled"
         >
           <IntroBanner />

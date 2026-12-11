@@ -93,9 +93,9 @@ function PrimaryButton({ label, onPress, disabled = false, style }) {
   );
 }
 
-function OutlineButton({ label, onPress }) {
+function OutlineButton({ label, onPress, style }) {
   return (
-    <Pressable onPress={onPress} style={styles.outlineButton}>
+    <Pressable onPress={onPress} style={[styles.outlineButton, style]}>
       <Text style={styles.outlineButtonText}>{label}</Text>
     </Pressable>
   );

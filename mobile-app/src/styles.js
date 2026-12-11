@@ -5,6 +5,10 @@ export const styles = StyleSheet.create({
   root: { flex: 1, backgroundColor: COLORS.bg },
   page: { backgroundColor: COLORS.bg, paddingBottom: 0 },
 
+  appShell: { flex: 1, backgroundColor: COLORS.bg },
+  appScreen: { flex: 1 },
+  appScreenHidden: { display: 'none' },
+
   header: {
     position: 'absolute',
     top: 0,
@@ -32,6 +36,38 @@ export const styles = StyleSheet.create({
     borderColor: 'rgba(255, 255, 255, 0.24)',
   },
   headerBellPressed: { opacity: 0.7 },
+
+  bottomTabs: {
+    flexDirection: 'row',
+    alignItems: 'stretch',
+    backgroundColor: '#1C1A18',
+    borderTopWidth: StyleSheet.hairlineWidth,
+    borderTopColor: 'rgba(255, 255, 255, 0.12)',
+    paddingTop: 6,
+  },
+  bottomTab: {
+    flex: 1,
+    alignItems: 'center',
+    justifyContent: 'center',
+    gap: 6,
+    paddingVertical: 8,
+  },
+  bottomTabPressed: { opacity: 0.7 },
+  bottomTabPill: {
+    position: 'absolute',
+    top: 10,
+    borderRadius: 24,
+    backgroundColor: 'rgba(204, 154, 132, 0.12)',
+    borderWidth: 1,
+    borderColor: 'rgba(204, 154, 132, 0.28)',
+  },
+  bottomTabLabel: {
+    color: 'rgba(255, 255, 255, 0.55)',
+    fontSize: 10,
+    fontWeight: '600',
+    letterSpacing: 0.3,
+  },
+  bottomTabLabelActive: { color: COLORS.primary },
 
   introBanner: {
     width: '100%',
@@ -587,6 +623,43 @@ export const styles = StyleSheet.create({
   previewNote: { color: COLORS.muted, fontSize: 10.5, fontStyle: 'italic', textAlign: 'center', marginBottom: 12 },
   footerContact: { color: COLORS.muted, fontSize: 11.5, lineHeight: 17, marginBottom: 12 },
   footerContactStrong: { color: COLORS.text, fontWeight: '700' },
+
+  accountPage: {
+    flexGrow: 1,
+    paddingHorizontal: 18,
+    paddingBottom: 32,
+  },
+  accountHero: { alignItems: 'center', marginTop: 24, marginBottom: 28 },
+  accountIcon: {
+    width: 64,
+    height: 64,
+    borderRadius: 32,
+    backgroundColor: COLORS.range,
+    alignItems: 'center',
+    justifyContent: 'center',
+    marginBottom: 14,
+  },
+  accountTitle: { fontFamily: SERIF, color: COLORS.text, fontSize: 30 },
+  accountSubtitle: {
+    color: COLORS.muted,
+    fontSize: 13,
+    lineHeight: 20,
+    textAlign: 'center',
+    marginTop: 8,
+  },
+  accountCard: {
+    backgroundColor: COLORS.surface,
+    borderWidth: 1,
+    borderColor: COLORS.border,
+    borderRadius: 0,
+    padding: 20,
+    shadowColor: '#3B3027',
+    shadowOpacity: 0.05,
+    shadowRadius: 17,
+    shadowOffset: { width: 0, height: 12 },
+    elevation: 2,
+  },
+  accountOutlineButton: { alignSelf: 'stretch', marginTop: 10 },
 
   modalBackdrop: {
     flex: 1,
