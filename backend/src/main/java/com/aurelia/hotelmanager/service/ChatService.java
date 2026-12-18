@@ -17,6 +17,7 @@ import org.springframework.security.core.Authentication;
 import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
+import org.springframework.web.multipart.MultipartFile;
 import org.springframework.web.server.ResponseStatusException;
 
 import java.time.LocalDateTime;
@@ -30,6 +31,7 @@ public class ChatService {
     private final ChatConversationRepository conversationRepository;
     private final ChatMessageRepository messageRepository;
     private final UserRepository userRepository;
+    private final ChatImageStorageService chatImageStorageService;
 
     public List<ChatConversationResponse> listConversations() {
         return conversationRepository.findAllByOrderByLastMessageAtDescIdDesc().stream()
@@ -68,6 +70,35 @@ public class ChatService {
                 .build();
         ChatMessage saved = messageRepository.save(message);
         conversation.setLastMessagePreview(preview(body));
+        conversation.setLastMessageAt(LocalDateTime.now());
+        conversationRepository.save(conversation);
+        return toMessageResponse(saved);
+    }
+
+    @Transactional
+    public ChatMessageResponse replyImage(Long id, MultipartFile file) {
+        ChatConversation conversation = findConversation(id);
+        ChatImageStorageService.StoredImage stored =
+                chatImageStorageService.upload(conversation.getId(), file);
+        ChatMessage message = ChatMessage.builder()
+                .conversation(conversation)
+                .sender(ChatSender.STAFF)
+                .senderName(currentStaffName())
+                .body("")
+                .readByStaff(true)
+                .imageObjectKey(stored.objectKey())
+                .imageContentType(stored.contentType())
+                .imageFilename(stored.originalFilename())
+                .imageSize(stored.fileSize())
+                .build();
+        ChatMessage saved;
+        try {
+            saved = messageRepository.save(message);
+        } catch (RuntimeException exception) {
+            chatImageStorageService.delete(stored.objectKey());
+            throw exception;
+        }
+        conversation.setLastMessagePreview("[Image]");
         conversation.setLastMessageAt(LocalDateTime.now());
         conversationRepository.save(conversation);
         return toMessageResponse(saved);
@@ -127,11 +158,15 @@ public class ChatService {
     }
 
     private ChatMessageResponse toMessageResponse(ChatMessage message) {
+        String imageUrl = message.getImageObjectKey() == null
+                ? null
+                : "/public/chat/messages/" + message.getId() + "/image";
         return new ChatMessageResponse(
                 message.getId(),
                 message.getSender().name(),
                 message.getSenderName(),
                 message.getBody(),
-                message.getCreatedAt());
+                message.getCreatedAt(),
+                imageUrl);
     }
 }

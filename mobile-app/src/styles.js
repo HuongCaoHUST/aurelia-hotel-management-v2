@@ -1192,6 +1192,14 @@ export const styles = StyleSheet.create({
   },
   chatBubbleText: { color: COLORS.text, fontSize: 13.5, lineHeight: 20 },
   chatBubbleTextMine: { color: COLORS.white },
+  chatImage: {
+    width: 210,
+    height: 160,
+    maxWidth: '100%',
+    marginBottom: 2,
+    borderRadius: 14,
+    backgroundColor: '#efe8e0',
+  },
   chatTime: { color: COLORS.muted, fontSize: 9.5, marginTop: 4, alignSelf: 'flex-end' },
   chatTimeMine: { color: 'rgba(255, 255, 255, 0.78)' },
   chatErrorInline: {
@@ -1210,6 +1218,12 @@ export const styles = StyleSheet.create({
     borderTopWidth: 1,
     borderTopColor: COLORS.border,
     backgroundColor: COLORS.surface,
+  },
+  chatAttachButton: {
+    width: 38,
+    height: 44,
+    alignItems: 'center',
+    justifyContent: 'center',
   },
   chatInput: {
     flex: 1,

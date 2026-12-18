@@ -5,17 +5,19 @@ export const API_BASE_URL = (
 ).replace(/\/+$/, '');
 
 export async function request(path, options = {}) {
+  const { timeoutMs = 15000, ...fetchOptions } = options;
   const controller = new AbortController();
-  const timeout = setTimeout(() => controller.abort(), 15000);
+  const timeout = setTimeout(() => controller.abort(), timeoutMs);
+  const isFormData = typeof FormData !== 'undefined' && fetchOptions.body instanceof FormData;
 
   let response;
   try {
     response = await fetch(`${API_BASE_URL}${path}`, {
-      ...options,
+      ...fetchOptions,
       signal: controller.signal,
       headers: {
-        'Content-Type': 'application/json',
-        ...(options.headers || {}),
+        ...(!isFormData ? { 'Content-Type': 'application/json' } : {}),
+        ...(fetchOptions.headers || {}),
       },
     });
   } catch (error) {

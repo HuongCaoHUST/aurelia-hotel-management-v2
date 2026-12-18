@@ -41,6 +41,17 @@ public class ChatMessage extends BaseEntity {
     @Column(nullable = false, length = 2000)
     private String body;
 
+    @Column(length = 500)
+    private String imageObjectKey;
+
+    @Column(length = 120)
+    private String imageContentType;
+
+    @Column(length = 255)
+    private String imageFilename;
+
+    private Long imageSize;
+
     @Builder.Default
     @Column(nullable = false)
     private boolean readByStaff = false;

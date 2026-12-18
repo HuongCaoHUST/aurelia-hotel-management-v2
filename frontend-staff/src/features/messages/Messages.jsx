@@ -1,6 +1,13 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { appConfig } from '../../app/config.js';
 import { chatApi } from '../../app/api.js';
 import { Icon } from '../stage/Icon.jsx';
+
+function chatImageUrl(path) {
+  if (!path) return '';
+  if (/^https?:\/\//i.test(path)) return path;
+  return `${String(appConfig.apiBaseUrl || '').replace(/\/+$/, '')}${path}`;
+}
 
 function initials(name) {
   return String(name || '?')
@@ -64,6 +71,7 @@ export function Messages({ onNotice, canManage = false }) {
   const [search, setSearch] = useState('');
   const [reply, setReply] = useState('');
   const [sending, setSending] = useState(false);
+  const [uploadingImage, setUploadingImage] = useState(false);
   const threadRef = useRef(null);
   const selectedIdRef = useRef(null);
 
@@ -149,7 +157,7 @@ export function Messages({ onNotice, canManage = false }) {
   async function sendReply(event) {
     event.preventDefault();
     const body = reply.trim();
-    if (!body || !active || sending) return;
+    if (!body || !active || sending || uploadingImage) return;
     setSending(true);
     setThreadError('');
     try {
@@ -174,6 +182,36 @@ export function Messages({ onNotice, canManage = false }) {
       onNotice?.(message, 'error');
     } finally {
       setSending(false);
+    }
+  }
+
+  async function handleImageChange(event) {
+    const file = event.target.files?.[0];
+    event.target.value = '';
+    if (!file || !active || uploadingImage || sending) return;
+    setUploadingImage(true);
+    setThreadError('');
+    try {
+      const message = await chatApi.uploadImage(active.id, file);
+      setActive((current) => (
+        current ? { ...current, messages: [...(current.messages || []), message] } : current
+      ));
+      setConversations((current) => current.map((conversation) => (
+        conversation.id === active.id
+          ? {
+              ...conversation,
+              lastMessage: '[Image]',
+              lastMessageAt: message.createdAt,
+              unreadCount: 0,
+            }
+          : conversation
+      )));
+    } catch (requestError) {
+      const message = requestError.message || 'Unable to upload the image.';
+      setThreadError(message);
+      onNotice?.(message, 'error');
+    } finally {
+      setUploadingImage(false);
     }
   }
 
@@ -288,7 +326,7 @@ export function Messages({ onNotice, canManage = false }) {
                           {isGroupEnd ? initials(active.customerName) : ''}
                         </span>
                       )}
-                      <div className="message-bubble">
+                      <div className={`message-bubble ${message.imageUrl ? 'has-image' : ''}`.trim()}>
                         {isGroupStart && (
                           <span className="message-meta">
                             {isStaff ? senderLabel(message.senderName) : active.customerName}
@@ -296,7 +334,15 @@ export function Messages({ onNotice, canManage = false }) {
                             {formatMessageTime(message.createdAt)}
                           </span>
                         )}
-                        <p>{message.body}</p>
+                        {message.imageUrl ? (
+                          <img
+                            className="message-image"
+                            src={chatImageUrl(message.imageUrl)}
+                            alt="Chat attachment"
+                            loading="lazy"
+                          />
+                        ) : null}
+                        {message.body ? <p>{message.body}</p> : null}
                       </div>
                     </div>
                   );
@@ -314,13 +360,22 @@ export function Messages({ onNotice, canManage = false }) {
 
             {canManage ? (
               <form className="messages-composer" onSubmit={sendReply}>
+                <label className={`messages-image-button ${uploadingImage ? 'is-loading' : ''}`.trim()} title="Send image">
+                  {uploadingImage ? '…' : <Icon name="image" size={19} />}
+                  <input
+                    type="file"
+                    accept="image/jpeg,image/png,image/gif,image/webp"
+                    onChange={handleImageChange}
+                    disabled={uploadingImage || sending}
+                  />
+                </label>
                 <textarea
                   value={reply}
                   onChange={(event) => setReply(event.target.value)}
                   placeholder={`Reply to ${active.customerName}…`}
                   rows={2}
                   maxLength={2000}
-                  disabled={sending}
+                  disabled={sending || uploadingImage}
                   onKeyDown={(event) => {
                     if (event.key === 'Enter' && !event.shiftKey) {
                       event.preventDefault();
@@ -331,7 +386,7 @@ export function Messages({ onNotice, canManage = false }) {
                 <button
                   className="primary-button"
                   type="submit"
-                  disabled={sending || !reply.trim()}
+                  disabled={sending || uploadingImage || !reply.trim()}
                 >
                   <Icon name="arrow" size={15} /> {sending ? 'Sending…' : 'Send'}
                 </button>

@@ -34,6 +34,8 @@ class PublicChatServiceTest {
     private ChatMessageRepository messageRepository;
     @Mock
     private NotificationService notificationService;
+    @Mock
+    private ChatImageStorageService chatImageStorageService;
 
     @InjectMocks
     private PublicChatService service;

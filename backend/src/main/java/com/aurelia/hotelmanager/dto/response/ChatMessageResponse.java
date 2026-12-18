@@ -7,5 +7,6 @@ public record ChatMessageResponse(
         String sender,
         String senderName,
         String body,
-        LocalDateTime createdAt) {
+        LocalDateTime createdAt,
+        String imageUrl) {
 }

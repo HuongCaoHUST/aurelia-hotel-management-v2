@@ -13,6 +13,7 @@ import lombok.RequiredArgsConstructor;
 import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
+import org.springframework.web.multipart.MultipartFile;
 import org.springframework.web.server.ResponseStatusException;
 
 import java.time.LocalDateTime;
@@ -26,6 +27,7 @@ public class PublicChatService {
     private final ChatConversationRepository conversationRepository;
     private final ChatMessageRepository messageRepository;
     private final NotificationService notificationService;
+    private final ChatImageStorageService chatImageStorageService;
 
     @Transactional
     public ChatSessionResponse start(ChatStartRequest request) {
@@ -64,6 +66,43 @@ public class PublicChatService {
         conversationRepository.save(conversation);
         notificationService.notifyChat(conversation.getCustomerName(), conversation.getLastMessagePreview());
         return toMessageResponse(saved);
+    }
+
+    @Transactional
+    public ChatMessageResponse sendImage(String token, MultipartFile file) {
+        ChatConversation conversation = findByToken(token);
+        ChatImageStorageService.StoredImage stored =
+                chatImageStorageService.upload(conversation.getId(), file);
+        ChatMessage message = ChatMessage.builder()
+                .conversation(conversation)
+                .sender(ChatSender.CUSTOMER)
+                .senderName(conversation.getCustomerName())
+                .body("")
+                .readByStaff(false)
+                .imageObjectKey(stored.objectKey())
+                .imageContentType(stored.contentType())
+                .imageFilename(stored.originalFilename())
+                .imageSize(stored.fileSize())
+                .build();
+        ChatMessage saved;
+        try {
+            saved = messageRepository.save(message);
+        } catch (RuntimeException exception) {
+            chatImageStorageService.delete(stored.objectKey());
+            throw exception;
+        }
+        conversation.setLastMessagePreview("[Image]");
+        conversation.setLastMessageAt(LocalDateTime.now());
+        conversationRepository.save(conversation);
+        notificationService.notifyChat(conversation.getCustomerName(), "[Image]");
+        return toMessageResponse(saved);
+    }
+
+    @Transactional(readOnly = true)
+    public ChatImageStorageService.ChatImageFile getImage(Long messageId) {
+        ChatMessage message = messageRepository.findById(messageId)
+                .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Message not found"));
+        return chatImageStorageService.open(message);
     }
 
     private ChatConversation findByToken(String token) {
@@ -111,11 +150,15 @@ public class PublicChatService {
     }
 
     private ChatMessageResponse toMessageResponse(ChatMessage message) {
+        String imageUrl = message.getImageObjectKey() == null
+                ? null
+                : "/public/chat/messages/" + message.getId() + "/image";
         return new ChatMessageResponse(
                 message.getId(),
                 message.getSender().name(),
                 message.getSenderName(),
                 message.getBody(),
-                message.getCreatedAt());
+                message.getCreatedAt(),
+                imageUrl);
     }
 }

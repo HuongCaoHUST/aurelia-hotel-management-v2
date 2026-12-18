@@ -12,8 +12,15 @@ import {
   View,
 } from 'react-native';
 import Ionicons from '@expo/vector-icons/Ionicons';
+import * as ImagePicker from 'expo-image-picker';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
-import { getChatSession, sendChatMessage, startChat } from '../api/chat';
+import {
+  chatImageUrl,
+  getChatSession,
+  sendChatImage,
+  sendChatMessage,
+  startChat,
+} from '../api/chat';
 import { COLORS } from '../theme';
 import { styles } from '../styles';
 import { PrimaryButton } from './ui';
@@ -53,6 +60,7 @@ function ChatWidget() {
   const [session, setSession] = useState(null);
   const [draft, setDraft] = useState('');
   const [sending, setSending] = useState(false);
+  const [uploadingImage, setUploadingImage] = useState(false);
   const [error, setError] = useState('');
   const threadRef = useRef(null);
   const token = session?.accessToken;
@@ -112,7 +120,7 @@ function ChatWidget() {
   }
 
   async function handleSend() {
-    if (sending || !session?.accessToken) return;
+    if (sending || uploadingImage || !session?.accessToken) return;
     const body = draft.trim();
     if (!body) return;
     setError('');
@@ -129,6 +137,34 @@ function ChatWidget() {
       setError(requestError.message || 'Unable to send your message.');
     } finally {
       setSending(false);
+    }
+  }
+
+  async function handlePickImage() {
+    if (uploadingImage || sending || !session?.accessToken) return;
+    try {
+      const permission = await ImagePicker.requestMediaLibraryPermissionsAsync();
+      if (!permission.granted) {
+        setError('Please allow photo access so you can send images.');
+        return;
+      }
+      const result = await ImagePicker.launchImageLibraryAsync({
+        mediaTypes: ['images'],
+        quality: 0.8,
+      });
+      if (result.canceled || !result.assets?.length) return;
+      setError('');
+      setUploadingImage(true);
+      const message = await sendChatImage(session.accessToken, result.assets[0]);
+      setSession((current) => (
+        current
+          ? { ...current, messages: [...(current.messages || []), message] }
+          : current
+      ));
+    } catch (requestError) {
+      setError(requestError.message || 'Unable to send the image.');
+    } finally {
+      setUploadingImage(false);
     }
   }
 
@@ -259,9 +295,18 @@ function ChatWidget() {
                                 {senderLabel(message.senderName)}
                               </Text>
                             ) : null}
-                            <Text style={[styles.chatBubbleText, mine && styles.chatBubbleTextMine]}>
-                              {message.body}
-                            </Text>
+                            {message.imageUrl ? (
+                              <Image
+                                source={{ uri: chatImageUrl(message.imageUrl) }}
+                                style={styles.chatImage}
+                                resizeMode="cover"
+                              />
+                            ) : null}
+                            {message.body ? (
+                              <Text style={[styles.chatBubbleText, mine && styles.chatBubbleTextMine]}>
+                                {message.body}
+                              </Text>
+                            ) : null}
                             <Text style={[styles.chatTime, mine && styles.chatTimeMine]}>
                               {formatTime(message.createdAt)}
                             </Text>
@@ -290,6 +335,22 @@ function ChatWidget() {
                     { paddingBottom: Math.max(insets.bottom, 12) },
                   ]}
                 >
+                  <Pressable
+                    accessibilityRole="button"
+                    accessibilityLabel="Send image"
+                    onPress={handlePickImage}
+                    disabled={uploadingImage || sending}
+                    style={[
+                      styles.chatAttachButton,
+                      (uploadingImage || sending) && styles.chatSendButtonDisabled,
+                    ]}
+                  >
+                    {uploadingImage ? (
+                      <ActivityIndicator size="small" color={COLORS.primaryDark} />
+                    ) : (
+                      <Ionicons name="image-outline" size={23} color={COLORS.primaryDark} />
+                    )}
+                  </Pressable>
                   <TextInput
                     style={styles.chatInput}
                     value={draft}
@@ -301,16 +362,16 @@ function ChatWidget() {
                     placeholderTextColor="#A69D94"
                     multiline
                     maxLength={2000}
-                    editable={!sending}
+                    editable={!sending && !uploadingImage}
                   />
                   <Pressable
                     accessibilityRole="button"
                     accessibilityLabel="Send message"
                     onPress={handleSend}
-                    disabled={sending || !draft.trim()}
+                    disabled={sending || uploadingImage || !draft.trim()}
                     style={[
                       styles.chatSendButton,
-                      (sending || !draft.trim()) && styles.chatSendButtonDisabled,
+                      (sending || uploadingImage || !draft.trim()) && styles.chatSendButtonDisabled,
                     ]}
                   >
                     {sending ? (
