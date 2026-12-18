@@ -212,7 +212,10 @@ function ChatWidget() {
         visible={visible}
         animationType="slide"
         presentationStyle="fullScreen"
-        onRequestClose={closeChat}
+        onRequestClose={() => {
+          if (previewImageUrl) setPreviewImageUrl('');
+          else closeChat();
+        }}
       >
         <View style={[styles.chatModalRoot, { paddingTop: insets.top }]}>
           <KeyboardAvoidingView
@@ -414,38 +417,31 @@ function ChatWidget() {
               </>
             )}
           </KeyboardAvoidingView>
+
+          {previewImageUrl ? (
+            <View style={styles.chatLightbox}>
+              <Pressable
+                style={styles.chatLightboxBackdrop}
+                onPress={() => setPreviewImageUrl('')}
+              />
+              <Image
+                source={{ uri: previewImageUrl }}
+                style={styles.chatLightboxImage}
+                resizeMode="contain"
+                pointerEvents="none"
+              />
+              <Pressable
+                accessibilityRole="button"
+                accessibilityLabel="Close image preview"
+                onPress={() => setPreviewImageUrl('')}
+                style={[styles.chatLightboxClose, { top: insets.top + 12 }]}
+              >
+                <Ionicons name="close" size={24} color={COLORS.white} />
+              </Pressable>
+            </View>
+          ) : null}
         </View>
       </Modal>
-
-      {previewImageUrl ? (
-        <Modal
-          visible
-          transparent
-          animationType="fade"
-          onRequestClose={() => setPreviewImageUrl('')}
-        >
-          <View style={styles.chatLightbox}>
-            <Pressable
-              style={styles.chatLightboxBackdrop}
-              onPress={() => setPreviewImageUrl('')}
-            />
-            <Image
-              source={{ uri: previewImageUrl }}
-              style={styles.chatLightboxImage}
-              resizeMode="contain"
-              pointerEvents="none"
-            />
-            <Pressable
-              accessibilityRole="button"
-              accessibilityLabel="Close image preview"
-              onPress={() => setPreviewImageUrl('')}
-              style={[styles.chatLightboxClose, { top: insets.top + 12 }]}
-            >
-              <Ionicons name="close" size={24} color={COLORS.white} />
-            </Pressable>
-          </View>
-        </Modal>
-      ) : null}
     </>
   );
 }

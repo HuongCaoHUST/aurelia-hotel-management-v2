@@ -1278,10 +1278,16 @@ export const styles = StyleSheet.create({
   },
   chatSendButtonDisabled: { opacity: 0.45 },
   chatLightbox: {
-    flex: 1,
+    position: 'absolute',
+    zIndex: 50,
+    elevation: 20,
+    top: 0,
+    right: 0,
+    bottom: 0,
+    left: 0,
     alignItems: 'center',
     justifyContent: 'center',
-    backgroundColor: 'rgba(15, 13, 12, 0.94)',
+    backgroundColor: 'rgba(15, 13, 12, 0.96)',
   },
   chatLightboxBackdrop: {
     position: 'absolute',
