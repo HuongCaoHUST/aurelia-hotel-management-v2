@@ -134,6 +134,14 @@ public class PublicChatService {
     }
 
     private void saveAutoReply(ChatConversation conversation) {
+        if (conversation.isAutoReplySent()) {
+            return;
+        }
+        if (messageRepository.existsByConversationIdAndSenderAndSenderName(
+                conversation.getId(), ChatSender.STAFF, AUTO_REPLY_SENDER)) {
+            conversation.setAutoReplySent(true);
+            return;
+        }
         ChatMessage autoReply = ChatMessage.builder()
                 .conversation(conversation)
                 .sender(ChatSender.STAFF)
@@ -142,6 +150,7 @@ public class PublicChatService {
                 .readByStaff(true)
                 .build();
         messageRepository.save(autoReply);
+        conversation.setAutoReplySent(true);
     }
 
     @Transactional(readOnly = true)

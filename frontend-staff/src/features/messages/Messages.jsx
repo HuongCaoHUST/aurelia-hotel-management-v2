@@ -71,7 +71,8 @@ export function Messages({ onNotice, canManage = false }) {
   const [search, setSearch] = useState('');
   const [reply, setReply] = useState('');
   const [sending, setSending] = useState(false);
-  const [uploadingImage, setUploadingImage] = useState(false);
+  const [pendingImage, setPendingImage] = useState(null);
+  const [previewImageUrl, setPreviewImageUrl] = useState('');
   const threadRef = useRef(null);
   const selectedIdRef = useRef(null);
 
@@ -121,6 +122,8 @@ export function Messages({ onNotice, canManage = false }) {
 
   useEffect(() => {
     selectedIdRef.current = selectedId;
+    setPendingImage(null);
+    setPreviewImageUrl('');
     if (!selectedId) {
       setActive(null);
       setThreadError('');
@@ -139,6 +142,19 @@ export function Messages({ onNotice, canManage = false }) {
     threadRef.current.scrollTop = threadRef.current.scrollHeight;
   }, [active?.id, active?.messages?.length]);
 
+  useEffect(() => () => {
+    if (pendingImage?.url) URL.revokeObjectURL(pendingImage.url);
+  }, [pendingImage]);
+
+  useEffect(() => {
+    if (!previewImageUrl) return undefined;
+    function handleKeyDown(event) {
+      if (event.key === 'Escape') setPreviewImageUrl('');
+    }
+    window.addEventListener('keydown', handleKeyDown);
+    return () => window.removeEventListener('keydown', handleKeyDown);
+  }, [previewImageUrl]);
+
   const visibleConversations = useMemo(() => {
     const needle = search.trim().toLowerCase();
     const filtered = needle
@@ -154,30 +170,42 @@ export function Messages({ onNotice, canManage = false }) {
     });
   }, [conversations, search]);
 
+  function applySentMessage(conversationId, message, preview) {
+    setActive((current) => (
+      current ? { ...current, messages: [...(current.messages || []), message] } : current
+    ));
+    setConversations((current) => current.map((conversation) => (
+      conversation.id === conversationId
+        ? {
+            ...conversation,
+            lastMessage: preview,
+            lastMessageAt: message.createdAt,
+            unreadCount: 0,
+          }
+        : conversation
+    )));
+  }
+
   async function sendReply(event) {
     event.preventDefault();
     const body = reply.trim();
-    if (!body || !active || sending || uploadingImage) return;
+    const image = pendingImage;
+    if ((!body && !image) || !active || sending) return;
     setSending(true);
     setThreadError('');
     try {
-      const message = await chatApi.reply(active.id, body);
-      setActive((current) => (
-        current ? { ...current, messages: [...(current.messages || []), message] } : current
-      ));
-      setConversations((current) => current.map((conversation) => (
-        conversation.id === active.id
-          ? {
-              ...conversation,
-              lastMessage: body,
-              lastMessageAt: message.createdAt,
-              unreadCount: 0,
-            }
-          : conversation
-      )));
-      setReply('');
+      if (body) {
+        const message = await chatApi.reply(active.id, body);
+        applySentMessage(active.id, message, body);
+        setReply('');
+      }
+      if (image) {
+        const message = await chatApi.uploadImage(active.id, image.file);
+        applySentMessage(active.id, message, '[Image]');
+        setPendingImage(null);
+      }
     } catch (requestError) {
-      const message = requestError.message || 'Unable to send the reply.';
+      const message = requestError.message || 'Unable to send the message.';
       setThreadError(message);
       onNotice?.(message, 'error');
     } finally {
@@ -185,34 +213,12 @@ export function Messages({ onNotice, canManage = false }) {
     }
   }
 
-  async function handleImageChange(event) {
+  function handleImageChange(event) {
     const file = event.target.files?.[0];
     event.target.value = '';
-    if (!file || !active || uploadingImage || sending) return;
-    setUploadingImage(true);
+    if (!file || !active || sending) return;
     setThreadError('');
-    try {
-      const message = await chatApi.uploadImage(active.id, file);
-      setActive((current) => (
-        current ? { ...current, messages: [...(current.messages || []), message] } : current
-      ));
-      setConversations((current) => current.map((conversation) => (
-        conversation.id === active.id
-          ? {
-              ...conversation,
-              lastMessage: '[Image]',
-              lastMessageAt: message.createdAt,
-              unreadCount: 0,
-            }
-          : conversation
-      )));
-    } catch (requestError) {
-      const message = requestError.message || 'Unable to upload the image.';
-      setThreadError(message);
-      onNotice?.(message, 'error');
-    } finally {
-      setUploadingImage(false);
-    }
+    setPendingImage({ file, url: URL.createObjectURL(file) });
   }
 
   return <>
@@ -335,12 +341,19 @@ export function Messages({ onNotice, canManage = false }) {
                           </span>
                         )}
                         {message.imageUrl ? (
-                          <img
-                            className="message-image"
-                            src={chatImageUrl(message.imageUrl)}
-                            alt="Chat attachment"
-                            loading="lazy"
-                          />
+                          <button
+                            type="button"
+                            className="message-image-open"
+                            onClick={() => setPreviewImageUrl(chatImageUrl(message.imageUrl))}
+                            aria-label="View image enlarged"
+                          >
+                            <img
+                              className="message-image"
+                              src={chatImageUrl(message.imageUrl)}
+                              alt="Chat attachment"
+                              loading="lazy"
+                            />
+                          </button>
                         ) : null}
                         {message.body ? <p>{message.body}</p> : null}
                       </div>
@@ -359,38 +372,57 @@ export function Messages({ onNotice, canManage = false }) {
             {threadError && <p className="messages-thread-error">{threadError}</p>}
 
             {canManage ? (
-              <form className="messages-composer" onSubmit={sendReply}>
-                <label className={`messages-image-button ${uploadingImage ? 'is-loading' : ''}`.trim()} title="Send image">
-                  {uploadingImage ? '…' : <Icon name="image" size={19} />}
-                  <input
-                    type="file"
-                    accept="image/jpeg,image/png,image/gif,image/webp"
-                    onChange={handleImageChange}
-                    disabled={uploadingImage || sending}
+              <div className="messages-composer-wrap">
+                {pendingImage ? (
+                  <div className="messages-pending">
+                    <img className="messages-pending-image" src={pendingImage.url} alt="Selected attachment" />
+                    <div className="messages-pending-copy">
+                      <strong>Image ready to send</strong>
+                      <small>Press Send to upload it.</small>
+                    </div>
+                    <button
+                      type="button"
+                      className="messages-pending-remove"
+                      onClick={() => setPendingImage(null)}
+                      aria-label="Remove image"
+                    >
+                      <Icon name="close" size={16} />
+                    </button>
+                  </div>
+                ) : null}
+                <form className="messages-composer" onSubmit={sendReply}>
+                  <label className="messages-image-button" title="Choose image">
+                    <Icon name="image" size={19} />
+                    <input
+                      type="file"
+                      accept="image/jpeg,image/png,image/gif,image/webp"
+                      onChange={handleImageChange}
+                      disabled={sending}
+                    />
+                  </label>
+                  <textarea
+                    value={reply}
+                    onChange={(event) => setReply(event.target.value)}
+                    placeholder={`Reply to ${active.customerName}…`}
+                    rows={2}
+                    maxLength={2000}
+                    disabled={sending}
+                    onKeyDown={(event) => {
+                      if (event.key === 'Enter' && !event.shiftKey) {
+                        event.preventDefault();
+                        sendReply(event);
+                      }
+                    }}
                   />
-                </label>
-                <textarea
-                  value={reply}
-                  onChange={(event) => setReply(event.target.value)}
-                  placeholder={`Reply to ${active.customerName}…`}
-                  rows={2}
-                  maxLength={2000}
-                  disabled={sending || uploadingImage}
-                  onKeyDown={(event) => {
-                    if (event.key === 'Enter' && !event.shiftKey) {
-                      event.preventDefault();
-                      sendReply(event);
-                    }
-                  }}
-                />
-                <button
-                  className="primary-button"
-                  type="submit"
-                  disabled={sending || uploadingImage || !reply.trim()}
-                >
-                  <Icon name="arrow" size={15} /> {sending ? 'Sending…' : 'Send'}
-                </button>
-              </form>
+                  <button
+                    className="primary-button"
+                    type="submit"
+                    disabled={sending || (!reply.trim() && !pendingImage)}
+                  >
+                    <Icon name="arrow" size={15} /> {sending ? 'Sending…' : 'Send'}
+                  </button>
+                </form>
+              </div>
             ) : (
               <p className="messages-readonly-note">You have view-only access to guest messages.</p>
             )}
@@ -404,5 +436,24 @@ export function Messages({ onNotice, canManage = false }) {
         )}
       </section>
     </div>
+
+    {previewImageUrl ? (
+      <div className="image-lightbox" role="dialog" aria-modal="true" onClick={() => setPreviewImageUrl('')}>
+        <button
+          type="button"
+          className="image-lightbox-close"
+          onClick={() => setPreviewImageUrl('')}
+          aria-label="Close image preview"
+        >
+          <Icon name="close" size={22} />
+        </button>
+        <img
+          className="image-lightbox-image"
+          src={previewImageUrl}
+          alt="Chat attachment preview"
+          onClick={(event) => event.stopPropagation()}
+        />
+      </div>
+    ) : null}
   </>;
 }

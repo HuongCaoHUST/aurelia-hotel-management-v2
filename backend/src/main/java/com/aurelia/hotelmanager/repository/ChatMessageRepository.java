@@ -11,4 +11,7 @@ public interface ChatMessageRepository extends JpaRepository<ChatMessage, Long> 
     List<ChatMessage> findByConversationIdOrderByCreatedAtAscIdAsc(Long conversationId);
 
     long countByConversationIdAndSenderAndReadByStaffFalse(Long conversationId, ChatSender sender);
+
+    boolean existsByConversationIdAndSenderAndSenderName(
+            Long conversationId, ChatSender sender, String senderName);
 }

@@ -60,7 +60,8 @@ function ChatWidget() {
   const [session, setSession] = useState(null);
   const [draft, setDraft] = useState('');
   const [sending, setSending] = useState(false);
-  const [uploadingImage, setUploadingImage] = useState(false);
+  const [pendingImage, setPendingImage] = useState(null);
+  const [previewImageUrl, setPreviewImageUrl] = useState('');
   const [error, setError] = useState('');
   const threadRef = useRef(null);
   const token = session?.accessToken;
@@ -120,19 +121,30 @@ function ChatWidget() {
   }
 
   async function handleSend() {
-    if (sending || uploadingImage || !session?.accessToken) return;
+    if (sending || !session?.accessToken) return;
     const body = draft.trim();
-    if (!body) return;
+    if (!body && !pendingImage) return;
     setError('');
     setSending(true);
     try {
-      const message = await sendChatMessage(session.accessToken, body);
-      setSession((current) => (
-        current
-          ? { ...current, messages: [...(current.messages || []), message] }
-          : current
-      ));
-      setDraft('');
+      if (body) {
+        const message = await sendChatMessage(session.accessToken, body);
+        setSession((current) => (
+          current
+            ? { ...current, messages: [...(current.messages || []), message] }
+            : current
+        ));
+        setDraft('');
+      }
+      if (pendingImage) {
+        const message = await sendChatImage(session.accessToken, pendingImage);
+        setSession((current) => (
+          current
+            ? { ...current, messages: [...(current.messages || []), message] }
+            : current
+        ));
+        setPendingImage(null);
+      }
     } catch (requestError) {
       setError(requestError.message || 'Unable to send your message.');
     } finally {
@@ -141,7 +153,7 @@ function ChatWidget() {
   }
 
   async function handlePickImage() {
-    if (uploadingImage || sending || !session?.accessToken) return;
+    if (sending || !session?.accessToken) return;
     try {
       const permission = await ImagePicker.requestMediaLibraryPermissionsAsync();
       if (!permission.granted) {
@@ -157,17 +169,9 @@ function ChatWidget() {
       });
       if (result.canceled || !result.assets?.length) return;
       setError('');
-      setUploadingImage(true);
-      const message = await sendChatImage(session.accessToken, result.assets[0]);
-      setSession((current) => (
-        current
-          ? { ...current, messages: [...(current.messages || []), message] }
-          : current
-      ));
+      setPendingImage(result.assets[0]);
     } catch (requestError) {
-      setError(requestError.message || 'Unable to send the image.');
-    } finally {
-      setUploadingImage(false);
+      setError(requestError.message || 'Unable to select the image.');
     }
   }
 
@@ -178,6 +182,8 @@ function ChatWidget() {
 
   function closeChat() {
     setError('');
+    setPendingImage(null);
+    setPreviewImageUrl('');
     setVisible(false);
   }
 
@@ -299,11 +305,17 @@ function ChatWidget() {
                               </Text>
                             ) : null}
                             {message.imageUrl ? (
-                              <Image
-                                source={{ uri: chatImageUrl(message.imageUrl) }}
-                                style={styles.chatImage}
-                                resizeMode="cover"
-                              />
+                              <Pressable
+                                accessibilityRole="button"
+                                accessibilityLabel="View image enlarged"
+                                onPress={() => setPreviewImageUrl(chatImageUrl(message.imageUrl))}
+                              >
+                                <Image
+                                  source={{ uri: chatImageUrl(message.imageUrl) }}
+                                  style={styles.chatImage}
+                                  resizeMode="cover"
+                                />
+                              </Pressable>
                             ) : null}
                             {message.body ? (
                               <Text style={[styles.chatBubbleText, mine && styles.chatBubbleTextMine]}>
@@ -334,61 +346,106 @@ function ChatWidget() {
 
                 <View
                   style={[
-                    styles.chatComposer,
+                    styles.chatComposerWrap,
                     { paddingBottom: Math.max(insets.bottom, 12) },
                   ]}
                 >
-                  <Pressable
-                    accessibilityRole="button"
-                    accessibilityLabel="Send image"
-                    onPress={handlePickImage}
-                    disabled={uploadingImage || sending}
-                    style={[
-                      styles.chatAttachButton,
-                      (uploadingImage || sending) && styles.chatSendButtonDisabled,
-                    ]}
-                  >
-                    {uploadingImage ? (
-                      <ActivityIndicator size="small" color={COLORS.primaryDark} />
-                    ) : (
+                  {pendingImage ? (
+                    <View style={styles.chatPendingRow}>
+                      <Image source={{ uri: pendingImage.uri }} style={styles.chatPendingImage} />
+                      <View style={styles.chatPendingCopy}>
+                        <Text style={styles.chatPendingTitle}>Image ready to send</Text>
+                        <Text style={styles.chatPendingHint}>Press Send to upload it.</Text>
+                      </View>
+                      <Pressable
+                        accessibilityRole="button"
+                        accessibilityLabel="Remove image"
+                        onPress={() => setPendingImage(null)}
+                        style={styles.chatPendingRemove}
+                      >
+                        <Ionicons name="close" size={18} color={COLORS.primaryDark} />
+                      </Pressable>
+                    </View>
+                  ) : null}
+                  <View style={styles.chatComposer}>
+                    <Pressable
+                      accessibilityRole="button"
+                      accessibilityLabel="Send image"
+                      onPress={handlePickImage}
+                      disabled={sending}
+                      style={[
+                        styles.chatAttachButton,
+                        sending && styles.chatSendButtonDisabled,
+                      ]}
+                    >
                       <Ionicons name="image-outline" size={23} color={COLORS.primaryDark} />
-                    )}
-                  </Pressable>
-                  <TextInput
-                    style={styles.chatInput}
-                    value={draft}
-                    onChangeText={(value) => {
-                      setDraft(value);
-                      if (error) setError('');
-                    }}
-                    placeholder="Type a message..."
-                    placeholderTextColor="#A69D94"
-                    multiline
-                    maxLength={2000}
-                    editable={!sending && !uploadingImage}
-                  />
-                  <Pressable
-                    accessibilityRole="button"
-                    accessibilityLabel="Send message"
-                    onPress={handleSend}
-                    disabled={sending || uploadingImage || !draft.trim()}
-                    style={[
-                      styles.chatSendButton,
-                      (sending || uploadingImage || !draft.trim()) && styles.chatSendButtonDisabled,
-                    ]}
-                  >
-                    {sending ? (
-                      <ActivityIndicator size="small" color={COLORS.white} />
-                    ) : (
-                      <Ionicons name="send" size={18} color={COLORS.white} />
-                    )}
-                  </Pressable>
+                    </Pressable>
+                    <TextInput
+                      style={styles.chatInput}
+                      value={draft}
+                      onChangeText={(value) => {
+                        setDraft(value);
+                        if (error) setError('');
+                      }}
+                      placeholder="Type a message..."
+                      placeholderTextColor="#A69D94"
+                      multiline
+                      maxLength={2000}
+                      editable={!sending}
+                    />
+                    <Pressable
+                      accessibilityRole="button"
+                      accessibilityLabel="Send message"
+                      onPress={handleSend}
+                      disabled={sending || (!draft.trim() && !pendingImage)}
+                      style={[
+                        styles.chatSendButton,
+                        (sending || (!draft.trim() && !pendingImage)) && styles.chatSendButtonDisabled,
+                      ]}
+                    >
+                      {sending ? (
+                        <ActivityIndicator size="small" color={COLORS.white} />
+                      ) : (
+                        <Ionicons name="send" size={18} color={COLORS.white} />
+                      )}
+                    </Pressable>
+                  </View>
                 </View>
               </>
             )}
           </KeyboardAvoidingView>
         </View>
       </Modal>
+
+      {previewImageUrl ? (
+        <Modal
+          visible
+          transparent
+          animationType="fade"
+          onRequestClose={() => setPreviewImageUrl('')}
+        >
+          <View style={styles.chatLightbox}>
+            <Pressable
+              style={styles.chatLightboxBackdrop}
+              onPress={() => setPreviewImageUrl('')}
+            />
+            <Image
+              source={{ uri: previewImageUrl }}
+              style={styles.chatLightboxImage}
+              resizeMode="contain"
+              pointerEvents="none"
+            />
+            <Pressable
+              accessibilityRole="button"
+              accessibilityLabel="Close image preview"
+              onPress={() => setPreviewImageUrl('')}
+              style={[styles.chatLightboxClose, { top: insets.top + 12 }]}
+            >
+              <Ionicons name="close" size={24} color={COLORS.white} />
+            </Pressable>
+          </View>
+        </Modal>
+      ) : null}
     </>
   );
 }

@@ -31,4 +31,8 @@ public class ChatConversation extends BaseEntity {
 
     @Column(length = 500)
     private String lastMessagePreview;
+
+    @Builder.Default
+    @Column(nullable = false)
+    private boolean autoReplySent = false;
 }

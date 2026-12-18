@@ -107,8 +107,28 @@ class PublicChatServiceTest {
         assertThat(autoReply.getSender()).isEqualTo(ChatSender.STAFF);
         assertThat(autoReply.getSenderName()).isEqualTo("Aurelia Hotel");
         assertThat(autoReply.getBody()).contains("received your message");
+        assertThat(conversation.isAutoReplySent()).isTrue();
         verify(conversationRepository).save(conversation);
         verify(notificationService).notifyChat("Lan", "Hello hotel");
+    }
+
+    @Test
+    void sendMessageDoesNotSendAnotherAutoReplyForTheSameConversation() {
+        ChatConversation conversation = conversation(10L, "Lan", "token-1");
+        conversation.setAutoReplySent(true);
+        when(conversationRepository.findByAccessToken("token-1")).thenReturn(Optional.of(conversation));
+        when(messageRepository.save(any(ChatMessage.class))).thenAnswer(invocation -> {
+            ChatMessage saved = invocation.getArgument(0);
+            saved.setId(8L);
+            saved.setCreatedAt(LocalDateTime.now());
+            return saved;
+        });
+        ChatMessageRequest request = new ChatMessageRequest();
+        request.setBody("Second message");
+
+        service.sendMessage("token-1", request);
+
+        verify(messageRepository, org.mockito.Mockito.times(1)).save(any(ChatMessage.class));
     }
 
     private ChatConversation conversation(Long id, String name, String token) {
