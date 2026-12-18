@@ -25,6 +25,14 @@ function timeLabel(value) {
   return date.toLocaleDateString('en-GB', { day: '2-digit', month: 'short' });
 }
 
+function senderLabel(name) {
+  const value = String(name || '').trim();
+  if (!value || value.toLowerCase() === 'system administrator') {
+    return 'Aurelia Hotel';
+  }
+  return value;
+}
+
 function formatMessageTime(value) {
   if (!value) return '';
   const date = new Date(value);
@@ -264,23 +272,35 @@ export function Messages({ onNotice, canManage = false }) {
 
             <div className="messages-thread-body" ref={threadRef}>
               {(active.messages || []).length ? (
-                active.messages.map((message) => (
-                  <div
-                    key={message.id}
-                    className={`message-line ${message.sender === 'STAFF' ? 'is-staff' : 'is-customer'}`}
-                  >
-                    <div className="message-bubble">
-                      <span className="message-meta">
-                        {message.sender === 'STAFF'
-                          ? (message.senderName || 'Hotel staff')
-                          : active.customerName}
-                        {' · '}
-                        {formatMessageTime(message.createdAt)}
-                      </span>
-                      <p>{message.body}</p>
+                active.messages.map((message, index, messages) => {
+                  const isStaff = message.sender === 'STAFF';
+                  const previous = messages[index - 1];
+                  const next = messages[index + 1];
+                  const isGroupStart = !previous || previous.sender !== message.sender;
+                  const isGroupEnd = !next || next.sender !== message.sender;
+                  return (
+                    <div
+                      key={message.id}
+                      className={`message-line ${isStaff ? 'is-staff' : 'is-customer'} ${isGroupStart ? 'is-group-start' : ''} ${isGroupEnd ? 'is-group-end' : ''}`.trim()}
+                    >
+                      {!isStaff && (
+                        <span className={`message-line-avatar ${isGroupEnd ? '' : 'is-placeholder'}`.trim()}>
+                          {isGroupEnd ? initials(active.customerName) : ''}
+                        </span>
+                      )}
+                      <div className="message-bubble">
+                        {isGroupStart && (
+                          <span className="message-meta">
+                            {isStaff ? senderLabel(message.senderName) : active.customerName}
+                            {' · '}
+                            {formatMessageTime(message.createdAt)}
+                          </span>
+                        )}
+                        <p>{message.body}</p>
+                      </div>
                     </div>
-                  </div>
-                ))
+                  );
+                })
               ) : (
                 <div className="messages-empty is-inline">
                   <span><Icon name="message" size={20} /></span>

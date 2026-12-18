@@ -30,6 +30,14 @@ function AssistantIcon({ size = 24 }) {
   );
 }
 
+function senderLabel(name) {
+  const value = String(name || '').trim();
+  if (!value || value.toLowerCase() === 'system administrator') {
+    return 'Aurelia Hotel';
+  }
+  return value;
+}
+
 function formatTime(value) {
   if (!value) return '';
   const date = new Date(value);
@@ -248,7 +256,7 @@ function ChatWidget() {
                           >
                             {!mine ? (
                               <Text style={styles.chatSender}>
-                                {message.senderName || 'Aurelia Hotel'}
+                                {senderLabel(message.senderName)}
                               </Text>
                             ) : null}
                             <Text style={[styles.chatBubbleText, mine && styles.chatBubbleTextMine]}>

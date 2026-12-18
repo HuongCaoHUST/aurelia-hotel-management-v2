@@ -101,10 +101,11 @@ public class ChatService {
                 || authentication instanceof AnonymousAuthenticationToken) {
             return "Aurelia Hotel";
         }
-        return userRepository.findByEmail(authentication.getName())
+        String name = userRepository.findByEmail(authentication.getName())
                 .map(this::fullName)
-                .filter(name -> !name.isBlank())
+                .filter(value -> !value.isBlank())
                 .orElse("Aurelia Hotel");
+        return "System Administrator".equalsIgnoreCase(name) ? "Aurelia Hotel" : name;
     }
 
     private String fullName(User user) {
