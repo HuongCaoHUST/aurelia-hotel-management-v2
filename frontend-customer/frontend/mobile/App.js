@@ -15,7 +15,7 @@ import {
   View,
 } from 'react-native';
 
-const API_BASE_URL = (process.env.EXPO_PUBLIC_API_URL || 'http://192.168.1.8:4000').replace(/\/$/, '');
+const API_BASE_URL = (process.env.EXPO_PUBLIC_API_URL || 'http://localhost:4000').replace(/\/$/, '');
 const COLORS = {
   navy: '#092F57',
   blue: '#0866D9',
@@ -250,6 +250,15 @@ export default function App() {
   const [roomsY, setRoomsY] = useState(0);
   const [detailsY, setDetailsY] = useState(0);
   const [searchMessage, setSearchMessage] = useState('');
+  const [authScreen, setAuthScreen] = useState(false);
+  const [authMode, setAuthMode] = useState('login');
+  const [authForm, setAuthForm] = useState({ name: '', email: '', phone: '', password: '' });
+  const [authUser, setAuthUser] = useState(null);
+  const [authToken, setAuthToken] = useState('');
+  const [authError, setAuthError] = useState('');
+  const [adminData, setAdminData] = useState(null);
+  const [adminRooms, setAdminRooms] = useState([]);
+  const [adminLoading, setAdminLoading] = useState(false);
 
   const selectedRoom = ROOMS.find((room) => room.name === form.roomType) || ROOMS[0];
   const estimatedTotal = useMemo(() => {
@@ -343,7 +352,7 @@ export default function App() {
 
     setIsSubmitting(true);
     try {
-      const savedReservation = await requestReservation(API_BASE_URL, form);
+      const savedReservation = await requestReservation(API_BASE_URL, form, authToken);
       setReservation(savedReservation);
     } catch (submitError) {
       setError(`${submitError.message || 'Could not connect to the booking server.'} API: ${API_BASE_URL}`);
@@ -351,6 +360,35 @@ export default function App() {
       setIsSubmitting(false);
     }
   }
+
+  async function submitAuth() {
+    setAuthError('');
+    if (!/^[a-z0-9.!#$%&'*+/=?^_`{|}~-]+@gmail\.com$/i.test(authForm.email.trim())) return setAuthError('Email must end with @gmail.com.');
+    if (authMode === 'register' && authForm.phone && !/^0\d{9}$/.test(authForm.phone)) return setAuthError('Phone must start with 0 and contain exactly 10 digits.');
+    if (authForm.password.length < 8) return setAuthError('Password must contain at least 8 characters.');
+    try {
+      const response = await fetch(`${API_BASE_URL}/api/auth/${authMode === 'register' ? 'register' : 'login'}`, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(authForm) });
+      const result = await response.json();
+      if (!response.ok) throw new Error(result.error || 'Authentication failed.');
+      setAuthUser(result.user); setAuthToken(result.token); setAuthScreen(false);
+      if (result.user.role === 'ADMIN') loadAdmin(result.token);
+    } catch (e) { setAuthError(e.message); }
+  }
+
+  async function loadAdmin(token = authToken) {
+    setAdminLoading(true); setAuthError('');
+    try {
+      const headers = { Authorization: `Bearer ${token}` };
+      const [response, roomResponse] = await Promise.all([fetch(`${API_BASE_URL}/api/admin/overview`, { headers }), fetch(`${API_BASE_URL}/api/admin/rooms`, { headers })]);
+      const result = await response.json(); const roomResult = await roomResponse.json();
+      if (!response.ok) throw new Error(result.error || 'Cannot load admin data.');
+      if (!roomResponse.ok) throw new Error(roomResult.error || 'Cannot load room status.');
+      setAdminData(result); setAdminRooms(roomResult.rooms || []);
+    } catch (e) { setAuthError(e.message); }
+    finally { setAdminLoading(false); }
+  }
+
+  function signOut() { setAuthUser(null); setAuthToken(''); setAdminData(null); setAdminRooms([]); setAuthScreen(false); setAuthError(''); }
 
   function resetForm() {
     setReservation(null);
@@ -360,6 +398,32 @@ export default function App() {
     setActiveCalendar(null);
     scrollRef.current?.scrollTo({ y: 0, animated: true });
   }
+
+  if (authScreen) return (
+    <SafeAreaView style={styles.safeArea}><ScrollView contentContainerStyle={styles.page}><View style={[styles.content, { paddingTop: 35 }]}>
+      <Text style={styles.brand}>AURELIA</Text><Text style={styles.sectionHeading}>{authMode === 'login' ? 'Welcome back' : 'Create your account'}</Text>
+      {authMode === 'register' ? <><Field label="FULL NAME" value={authForm.name} onChangeText={v => setAuthForm(p => ({ ...p, name: v }))} placeholder="Your full name"/><Field label="PHONE NUMBER" value={authForm.phone} onChangeText={v => setAuthForm(p => ({ ...p, phone: v.replace(/\D/g,'').slice(0,10) }))} placeholder="0xxxxxxxxx" keyboardType="phone-pad"/></> : null}
+      <Field label="GMAIL ADDRESS" value={authForm.email} onChangeText={v => setAuthForm(p => ({ ...p, email: v }))} placeholder="you@gmail.com" keyboardType="email-address"/><Field label="PASSWORD" value={authForm.password} onChangeText={v => setAuthForm(p => ({ ...p, password: v }))} placeholder="At least 8 characters" secureTextEntry/>
+      {authError ? <View style={styles.errorBox}><Text style={styles.errorText}>{authError}</Text></View> : null}
+      <Pressable style={styles.primaryButton} onPress={submitAuth}><Text style={styles.primaryButtonText}>{authMode === 'login' ? 'SIGN IN' : 'CREATE ACCOUNT'}</Text></Pressable>
+      <Pressable onPress={() => { setAuthMode(authMode === 'login' ? 'register' : 'login'); setAuthError(''); }} style={{ padding: 18 }}><Text style={{ color: COLORS.blue, textAlign: 'center' }}>{authMode === 'login' ? 'Create a customer account' : 'Already have an account? Sign in'}</Text></Pressable>
+      <Pressable onPress={() => setAuthScreen(false)}><Text style={{ color: COLORS.muted, textAlign: 'center' }}>Back to Aurelia</Text></Pressable>
+    </View></ScrollView></SafeAreaView>
+  );
+
+  if (authUser?.role === 'ADMIN') return (
+    <SafeAreaView style={styles.safeArea}><ScrollView contentContainerStyle={styles.page}><View style={styles.content}>
+      <View style={styles.navbar}><View><Text style={styles.brand}>AURELIA</Text><Text style={styles.brandSub}>ADMIN DASHBOARD</Text></View><Pressable onPress={signOut}><Text style={{ color: COLORS.blue, fontWeight: '800' }}>SIGN OUT</Text></Pressable></View>
+      <Text style={styles.sectionHeading}>Booking overview</Text><Text style={styles.sectionDescription}>Room availability and customer reservations.</Text>
+      <Pressable onPress={() => loadAdmin()} style={styles.primaryButton}><Text style={styles.primaryButtonText}>{adminLoading ? 'LOADING…' : 'REFRESH DATA'}</Text></Pressable>
+      {authError ? <View style={styles.errorBox}><Text style={styles.errorText}>{authError}</Text></View> : null}
+      {adminData?.rooms?.map(room => <View key={room.roomType} style={styles.detailsCard}><Text style={styles.roomName}>{room.roomType}</Text><Text style={styles.summaryText}>Available: {room.available} · Booked: {room.booked} · Total: {room.total}</Text><Text style={styles.perNight}>${room.nightlyRate} / night</Text></View>)}
+      <Text style={styles.sectionHeading}>Room status</Text>
+      {adminRooms.map(room => <View key={room.roomCode} style={styles.detailsCard}><Text style={styles.roomName}>{room.roomCode} · {room.roomType}</Text><Text style={[styles.summaryText, { color: room.status === 'BOOKED' ? COLORS.red : COLORS.green }]}>{room.status === 'BOOKED' ? 'BOOKED' : 'AVAILABLE'}</Text>{room.booking ? <Text style={styles.summaryText}>{room.booking.name} · {room.booking.bookingCode}</Text> : null}</View>)}
+      <Text style={styles.sectionHeading}>Customer reservations</Text>
+      {adminData?.reservations?.map(item => <View key={item.id} style={styles.detailsCard}><Text style={styles.roomName}>{item.bookingCode} · {item.name}</Text><Text style={styles.summaryText}>{item.email} · {item.phone}</Text><Text style={styles.summaryText}>{item.roomType} · {item.roomCount} room(s)</Text><Text style={styles.summaryText}>{item.checkIn} → {item.checkOut}</Text><Text style={styles.totalText}>${item.totalPrice} USD</Text></View>)}
+    </View></ScrollView></SafeAreaView>
+  );
 
   return (
     <SafeAreaView style={styles.safeArea}>
@@ -371,7 +435,7 @@ export default function App() {
                 <Text style={styles.brand}>AURELIA</Text>
                 <Text style={styles.brandSub}>HOTEL · HA LONG</Text>
               </View>
-              <View style={styles.secureTag}><Text style={styles.secureTagText}>✦  YOUR STAY, YOUR WAY</Text></View>
+              <Pressable onPress={() => authUser ? (authUser.role === 'ADMIN' ? loadAdmin() : setAuthError(`Signed in as ${authUser.name}`)) : setAuthScreen(true)} style={styles.secureTag}><Text style={styles.secureTagText}>{authUser ? authUser.name.toUpperCase() : 'SIGN IN / REGISTER'}</Text></Pressable>
             </View>
 
             <ImageBackground source={require('./assets/hero.jpg')} resizeMode="cover" imageStyle={styles.heroImage} style={styles.hero}>

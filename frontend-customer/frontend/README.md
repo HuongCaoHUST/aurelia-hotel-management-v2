@@ -132,3 +132,16 @@ The API calculates the total price on the server using the room rates configured
 - Past days are disabled in the app calendar. Changing check-in automatically moves check-out forward when necessary.
 - The website date fields use the same defaults and minimum-date rules.
 - The API independently rejects check-in dates earlier than the hotel's current date in `Asia/Ho_Chi_Minh`, so bypassing frontend validation does not allow past bookings.
+
+
+## Accounts and admin dashboard
+
+1. Copy `server/.env.example` to `server/.env`. Set a strong `JWT_SECRET` and change `ADMIN_PASSWORD` before starting the API.
+2. Start the API with `npm run api`. On first start, the server creates the admin account from `ADMIN_EMAIL` and `ADMIN_PASSWORD` if that email does not already exist. Changing the env password later does not overwrite an existing account.
+3. Open `/account` on the web app to sign in or create a customer account. Customer registration always creates role `USER`; the public registration endpoint cannot create admins.
+4. Sign in with the configured admin credentials and open `/admin` to view room availability, room status for a selected date, and customer reservations.
+5. Mobile users can use **SIGN IN / REGISTER** in the app header. An admin login opens the admin overview in the Expo app.
+
+Roles are enforced by the API using signed bearer tokens: `USER` can use customer features and see only their own linked reservations; `ADMIN` can access admin overview and room status endpoints. Reservations created while signed in are linked to that account. Guest checkout remains available for backward compatibility.
+
+**Inventory note:** this starter version seeds three sample room units per room type (`101`-style codes) so the admin screen can demonstrate availability. Replace the sample units in `server/data/aurelia.sqlite` / the `rooms` table with the hotel's actual room codes and counts before real deployment. The availability view is based on overlapping reservation dates and room counts.

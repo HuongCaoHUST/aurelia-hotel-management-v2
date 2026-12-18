@@ -11,5 +11,6 @@ export function getApiBaseUrl() {
 }
 
 export function createReservation(payload) {
-  return requestReservation(getApiBaseUrl(), payload);
+  const token = typeof localStorage !== "undefined" ? localStorage.getItem("aurelia_token") : null;
+  return requestReservation(getApiBaseUrl(), payload, token);
 }

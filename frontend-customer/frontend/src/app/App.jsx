@@ -1,5 +1,7 @@
 import { useEffect } from "react";
 import HomePage from "../pages/HomePage.jsx";
+import AccountPage from "../pages/AccountPage.jsx";
+import AdminDashboard from "../pages/AdminDashboard.jsx";
 
 const LEGACY_SCRIPTS = [
   "/js/plugins.js",
@@ -36,5 +38,8 @@ export default function App() {
     loadLegacyScripts().catch((error) => console.error(error));
   }, []);
 
+  const path = window.location.pathname;
+  if (path === "/account" || path === "/login") return <AccountPage />;
+  if (path === "/admin") return <AdminDashboard />;
   return <HomePage />;
 }

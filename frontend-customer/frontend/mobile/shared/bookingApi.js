@@ -1,10 +1,10 @@
 /** Shared booking client used by the Vite website and the Expo app. */
-export async function requestReservation(apiBaseUrl, payload) {
+export async function requestReservation(apiBaseUrl, payload, token = null) {
   let response;
   try {
     response = await fetch(`${apiBaseUrl.replace(/\/$/, '')}/api/reservations`, {
       method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
+      headers: { 'Content-Type': 'application/json', ...(token ? { Authorization: `Bearer ${token}` } : {}) },
       body: JSON.stringify(payload),
     });
   } catch {

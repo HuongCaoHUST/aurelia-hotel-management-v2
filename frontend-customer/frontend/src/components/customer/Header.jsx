@@ -45,8 +45,8 @@ export default function Header() {
             </div>
             <div className="de-flex-col">
               <div className="menu_side_area">
-                <a href="#section_form" className="btn-main btn-line">
-                  {"Reservation"}
+                <a href="/account" className="btn-main btn-line">
+                  {"Sign in"}
                 </a>
                 <span id="menu-btn"></span>
               </div>
