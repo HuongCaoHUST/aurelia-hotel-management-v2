@@ -23,6 +23,7 @@ import FacilitiesSection from '../components/FacilitiesSection';
 import GallerySection from '../components/GallerySection';
 import GuestStep from '../components/GuestStep';
 import ConfirmationStep from '../components/ConfirmationStep';
+import ChatWidget from '../components/ChatWidget';
 import { PrimaryButton } from '../components/ui';
 import { INITIAL_GUEST } from '../data/rooms';
 import { createReservation, mapAvailability, searchAvailability } from '../api/booking';
@@ -392,6 +393,7 @@ export default function BookingScreen() {
 
                 <FacilitiesSection />
                 <GallerySection />
+                <ChatWidget />
               </View>
             </View>
           </ScrollView>

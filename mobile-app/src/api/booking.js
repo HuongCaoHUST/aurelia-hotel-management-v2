@@ -4,7 +4,7 @@ export const API_BASE_URL = (
   process.env.EXPO_PUBLIC_API_URL || 'https://et4711.smart-hvac.io.vn/api'
 ).replace(/\/+$/, '');
 
-async function request(path, options = {}) {
+export async function request(path, options = {}) {
   const controller = new AbortController();
   const timeout = setTimeout(() => controller.abort(), 15000);
 

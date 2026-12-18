@@ -1,0 +1,324 @@
+import React, { useEffect, useRef, useState } from 'react';
+import {
+  ActivityIndicator,
+  Image,
+  KeyboardAvoidingView,
+  Modal,
+  Platform,
+  Pressable,
+  ScrollView,
+  Text,
+  TextInput,
+  View,
+} from 'react-native';
+import Ionicons from '@expo/vector-icons/Ionicons';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
+import { getChatSession, sendChatMessage, startChat } from '../api/chat';
+import { COLORS } from '../theme';
+import { styles } from '../styles';
+import { PrimaryButton } from './ui';
+
+const assistantIconSource = require('../../assets/chatbot/chatbot-icon.png');
+
+function AssistantIcon({ size = 24 }) {
+  return (
+    <Image
+      source={assistantIconSource}
+      style={{ width: size * 1.4, height: size }}
+      resizeMode="contain"
+    />
+  );
+}
+
+function formatTime(value) {
+  if (!value) return '';
+  const date = new Date(value);
+  if (Number.isNaN(date.getTime())) return '';
+  return date.toLocaleTimeString('en-GB', { hour: '2-digit', minute: '2-digit' });
+}
+
+function ChatWidget() {
+  const insets = useSafeAreaInsets();
+  const [visible, setVisible] = useState(false);
+  const [name, setName] = useState('');
+  const [starting, setStarting] = useState(false);
+  const [session, setSession] = useState(null);
+  const [draft, setDraft] = useState('');
+  const [sending, setSending] = useState(false);
+  const [error, setError] = useState('');
+  const threadRef = useRef(null);
+  const token = session?.accessToken;
+
+  useEffect(() => {
+    if (!visible || !token) return undefined;
+    let active = true;
+    async function refresh() {
+      try {
+        const data = await getChatSession(token);
+        if (active && data) {
+          setSession((current) => ({
+            ...data,
+            accessToken: data.accessToken || current?.accessToken || token,
+          }));
+        }
+      } catch {
+        // Keep the current thread visible while polling fails.
+      }
+    }
+    refresh();
+    const timer = setInterval(refresh, 3500);
+    return () => {
+      active = false;
+      clearInterval(timer);
+    };
+  }, [visible, token]);
+
+  useEffect(() => {
+    if (!threadRef.current) return undefined;
+    const timer = setTimeout(() => {
+      threadRef.current?.scrollToEnd?.({ animated: true });
+    }, 80);
+    return () => clearTimeout(timer);
+  }, [session?.messages?.length]);
+
+  async function handleStart() {
+    if (starting) return;
+    const customerName = name.trim();
+    if (!customerName) {
+      setError('Please enter your name to start chatting.');
+      return;
+    }
+    setError('');
+    setStarting(true);
+    try {
+      const data = await startChat(customerName);
+      if (!data?.accessToken) {
+        throw new Error('Could not start the conversation.');
+      }
+      setSession(data);
+    } catch (requestError) {
+      setError(requestError.message || 'Unable to start the chat right now.');
+    } finally {
+      setStarting(false);
+    }
+  }
+
+  async function handleSend() {
+    if (sending || !session?.accessToken) return;
+    const body = draft.trim();
+    if (!body) return;
+    setError('');
+    setSending(true);
+    try {
+      const message = await sendChatMessage(session.accessToken, body);
+      setSession((current) => (
+        current
+          ? { ...current, messages: [...(current.messages || []), message] }
+          : current
+      ));
+      setDraft('');
+    } catch (requestError) {
+      setError(requestError.message || 'Unable to send your message.');
+    } finally {
+      setSending(false);
+    }
+  }
+
+  function openChat() {
+    setError('');
+    setVisible(true);
+  }
+
+  function closeChat() {
+    setError('');
+    setVisible(false);
+  }
+
+  return (
+    <>
+      <Pressable
+        accessibilityRole="button"
+        accessibilityLabel="Contact us"
+        onPress={openChat}
+        style={({ pressed }) => [styles.chatLauncher, pressed && styles.chatLauncherPressed]}
+      >
+        <View style={styles.chatLauncherIcon}>
+          <AssistantIcon size={25} />
+          <View style={styles.chatLauncherOnlineDot} />
+        </View>
+        <View style={styles.chatLauncherCopy}>
+          <Text style={styles.chatLauncherTitle}>Contact us</Text>
+          <Text style={styles.chatLauncherSubtitle}>Hi there! We're online and happy to help.</Text>
+        </View>
+        <View style={styles.chatLauncherCta}>
+          <Ionicons name="arrow-forward" size={16} color={COLORS.white} />
+        </View>
+      </Pressable>
+
+      <Modal
+        visible={visible}
+        animationType="slide"
+        presentationStyle="fullScreen"
+        onRequestClose={closeChat}
+      >
+        <View style={[styles.chatModalRoot, { paddingTop: insets.top }]}>
+          <KeyboardAvoidingView
+            style={styles.chatModalRoot}
+            behavior={Platform.OS === 'ios' ? 'padding' : undefined}
+          >
+            <View style={styles.chatHeader}>
+              <Pressable
+                accessibilityRole="button"
+                accessibilityLabel="Close chat"
+                onPress={closeChat}
+                style={styles.chatHeaderButton}
+              >
+                <Ionicons name="chevron-down" size={24} color={COLORS.text} />
+              </Pressable>
+              <View style={styles.chatHeaderTitleWrap}>
+                <Text style={styles.chatHeaderTitle}>Contact us</Text>
+                <Text style={styles.chatHeaderSubtitle}>Aurelia Hotel</Text>
+              </View>
+              <View style={styles.chatHeaderButton} />
+            </View>
+
+            {!session ? (
+              <ScrollView
+                contentContainerStyle={styles.chatGate}
+                keyboardShouldPersistTaps="handled"
+              >
+                <View style={styles.chatGateIcon}>
+                  <AssistantIcon size={38} />
+                </View>
+                <Text style={styles.chatGateTitle}>Start a conversation</Text>
+                <Text style={styles.chatGateText}>
+                  Tell us your name and our hotel team will be happy to help.
+                </Text>
+                <TextInput
+                  style={styles.chatNameInput}
+                  value={name}
+                  onChangeText={(value) => {
+                    setName(value);
+                    if (error) setError('');
+                  }}
+                  placeholder="Your name"
+                  placeholderTextColor="#A69D94"
+                  autoCapitalize="words"
+                  returnKeyType="done"
+                  maxLength={160}
+                  onSubmitEditing={handleStart}
+                />
+                {error ? <Text style={styles.chatError}>{error}</Text> : null}
+                <PrimaryButton
+                  label={starting ? 'Starting…' : 'Start chat'}
+                  onPress={handleStart}
+                  disabled={starting}
+                  style={styles.chatStartButton}
+                />
+              </ScrollView>
+            ) : (
+              <>
+                <ScrollView
+                  ref={threadRef}
+                  style={styles.chatThread}
+                  contentContainerStyle={styles.chatThreadContent}
+                  keyboardShouldPersistTaps="handled"
+                >
+                  {session.messages?.length ? (
+                    session.messages.map((message) => {
+                      const mine = message.sender === 'CUSTOMER';
+                      return (
+                        <View
+                          key={message.id}
+                          style={[
+                            styles.chatMessageRow,
+                            mine ? styles.chatMessageRowMine : styles.chatMessageRowTheirs,
+                          ]}
+                        >
+                          {!mine ? (
+                            <View style={styles.chatStaffBadge}>
+                              <AssistantIcon size={15} />
+                            </View>
+                          ) : null}
+                          <View
+                            style={[
+                              styles.chatBubble,
+                              mine ? styles.chatBubbleMine : styles.chatBubbleTheirs,
+                            ]}
+                          >
+                            {!mine ? (
+                              <Text style={styles.chatSender}>
+                                {message.senderName || 'Aurelia Hotel'}
+                              </Text>
+                            ) : null}
+                            <Text style={[styles.chatBubbleText, mine && styles.chatBubbleTextMine]}>
+                              {message.body}
+                            </Text>
+                            <Text style={[styles.chatTime, mine && styles.chatTimeMine]}>
+                              {formatTime(message.createdAt)}
+                            </Text>
+                          </View>
+                        </View>
+                      );
+                    })
+                  ) : (
+                    <View style={styles.chatWelcome}>
+                      <AssistantIcon size={30} />
+                      <Text style={styles.chatWelcomeTitle}>
+                        Hi {session.customerName}, welcome to Aurelia Hotel!
+                      </Text>
+                      <Text style={styles.chatWelcomeText}>
+                        Send us a message and the hotel team will reply shortly.
+                      </Text>
+                    </View>
+                  )}
+                </ScrollView>
+
+                {error ? <Text style={styles.chatErrorInline}>{error}</Text> : null}
+
+                <View
+                  style={[
+                    styles.chatComposer,
+                    { paddingBottom: Math.max(insets.bottom, 12) },
+                  ]}
+                >
+                  <TextInput
+                    style={styles.chatInput}
+                    value={draft}
+                    onChangeText={(value) => {
+                      setDraft(value);
+                      if (error) setError('');
+                    }}
+                    placeholder="Type a message..."
+                    placeholderTextColor="#A69D94"
+                    multiline
+                    maxLength={2000}
+                    editable={!sending}
+                  />
+                  <Pressable
+                    accessibilityRole="button"
+                    accessibilityLabel="Send message"
+                    onPress={handleSend}
+                    disabled={sending || !draft.trim()}
+                    style={[
+                      styles.chatSendButton,
+                      (sending || !draft.trim()) && styles.chatSendButtonDisabled,
+                    ]}
+                  >
+                    {sending ? (
+                      <ActivityIndicator size="small" color={COLORS.white} />
+                    ) : (
+                      <Ionicons name="send" size={18} color={COLORS.white} />
+                    )}
+                  </Pressable>
+                </View>
+              </>
+            )}
+          </KeyboardAvoidingView>
+        </View>
+      </Modal>
+    </>
+  );
+}
+
+export default ChatWidget;

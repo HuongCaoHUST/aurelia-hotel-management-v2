@@ -127,6 +127,12 @@ export const settingsApi = {
   getMobileLink: () => http.get('/settings/mobile-link'),
 };
 
+export const chatApi = {
+  list: () => http.get('/chat/conversations'),
+  get: (id) => http.get(`/chat/conversations/${id}`),
+  reply: (id, body) => http.post(`/chat/conversations/${id}/messages`, { body }),
+};
+
 function toQuery(params = {}) {
   const search = new URLSearchParams();
   Object.entries(params).forEach(([key, value]) => {

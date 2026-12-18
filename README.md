@@ -125,6 +125,7 @@ Base URL: `/api` through Nginx, or `http://localhost:8080` directly.
 | Staff accounts | `GET/POST /auth/staff`, `PUT/DELETE /auth/staff/{id}`, avatar endpoints |
 | Access control | `GET /roles`, `GET /permissions`, role create/update/delete, permission replacement |
 | Notifications | `GET /notifications`, `PUT /notifications/{id}/read`, `PUT /notifications/read-all` |
+| Chat | Public: `POST /public/chat/conversations`, `GET /public/chat/conversations/{token}`, `POST /public/chat/conversations/{token}/messages`; Staff: `GET /chat/conversations`, `GET /chat/conversations/{id}`, `POST /chat/conversations/{id}/messages` |
 | Audit log | `GET /audit-logs` (search, action filter, pagination) |
 | Settings | `GET/PUT /settings/email`, `POST /settings/email/test`, `GET /settings/mobile-link` |
 

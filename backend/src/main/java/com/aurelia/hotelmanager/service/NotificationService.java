@@ -74,6 +74,18 @@ public class NotificationService {
     }
 
     @Transactional
+    public void notifyChat(String customerName, String preview) {
+        try {
+            broadcast("New chat message",
+                    customerName + ": " + preview,
+                    "CHAT",
+                    "messages");
+        } catch (RuntimeException ignored) {
+            // Chat notifications must never block customer messages.
+        }
+    }
+
+    @Transactional
     public void notifyRequest(String method, String[] segments, String entityId) {
         try {
             if (segments.length == 0) {
@@ -183,6 +195,7 @@ public class NotificationService {
             case "RESERVATION" -> codes.contains("RESERVATION_VIEW") || codes.contains("RESERVATION_MANAGE");
             case "PAYMENT" -> codes.contains("PAYMENT_VIEW") || codes.contains("PAYMENT_MANAGE");
             case "HOUSEKEEPING" -> codes.contains("HOUSEKEEPING_VIEW") || codes.contains("HOUSEKEEPING_MANAGE");
+            case "CHAT" -> codes.contains("CHAT_VIEW") || codes.contains("CHAT_MANAGE");
             case "GUEST" -> codes.contains("GUEST_VIEW") || codes.contains("GUEST_MANAGE");
             case "STAFF" -> codes.contains("ROLE_MANAGE_ROLES");
             case "SYSTEM" -> codes.contains("ROLE_MANAGE_ROLES")

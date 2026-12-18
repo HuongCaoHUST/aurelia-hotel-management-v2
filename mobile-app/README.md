@@ -72,7 +72,8 @@ Ghi chú:
 
 - `App.js` — entry point, bọc `SafeAreaProvider`.
 - `src/screens/BookingScreen.js` — state đặt phòng, layout header + banner + form.
-- `src/components/` — `AppHeader`, `IntroBanner`, `Calendar`, `OccupancyPanel`, `RoomCard`, `RoomDetailModal`, `BookingSummary`, `GuestStep`, `ConfirmationStep`, `ui` (Counter/Field/SelectField/Button).
+- `src/components/` — `AppHeader`, `IntroBanner`, `Calendar`, `OccupancyPanel`, `RoomCard`, `RoomDetailModal`, `BookingSummary`, `GuestStep`, `ConfirmationStep`, `ChatWidget`, `ui` (Counter/Field/SelectField/Button).
+- `src/api/chat.js` — gọi API chat công khai (tạo hội thoại bằng tên, gửi tin nhắn, poll tin nhắn mới).
 - `src/data/rooms.js` — dữ liệu 6 hạng phòng + giờ đến.
 - `src/utils/date.js` — xử lý ngày, số đêm, format tiền/label.
 - `src/theme.js` — màu sắc và font.
@@ -83,8 +84,7 @@ Ghi chú:
 
 ## Trạng thái
 
-- Đã có: header (logo + nút notification), banner 1 ảnh + gradient, form đặt phòng bắt đầu ngay với style vuông góc theo web, lịch chọn khoảng ngày, popover số khách/phòng, chọn số lượng phòng, bảng tóm tắt, form thông tin khách và màn xác nhận (dữ liệu cục bộ).
-- Chưa có: gọi API, kiểm tra phòng trống thực tế và lưu reservation.
+- Đã có: header (logo + nút notification), banner 1 ảnh + gradient, form đặt phòng bắt đầu ngay với style vuông góc theo web, lịch chọn khoảng ngày, popover số khách/phòng, chọn số lượng phòng, bảng tóm tắt, form thông tin khách, màn xác nhận, tìm phòng trống và tạo reservation qua API, chat với khách sạn (nhập tên để bắt đầu hội thoại, gửi tin nhắn và nhận phản hồi từ staff portal).
 
 ## Ghi chú
 

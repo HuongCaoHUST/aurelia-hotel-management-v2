@@ -183,6 +183,18 @@ public class InitUserConfig {
                             .name("View audit log")
                             .description("View the staff activity and access log")
                             .build()));
+            Permission viewChat = permissionRepository.findByCode("CHAT_VIEW")
+                    .orElseGet(() -> permissionRepository.save(Permission.builder()
+                            .code("CHAT_VIEW")
+                            .name("View guest messages")
+                            .description("View customer chat conversations")
+                            .build()));
+            Permission manageChat = permissionRepository.findByCode("CHAT_MANAGE")
+                    .orElseGet(() -> permissionRepository.save(Permission.builder()
+                            .code("CHAT_MANAGE")
+                            .name("Reply to guest messages")
+                            .description("Reply to customer chat conversations")
+                            .build()));
             Permission deleteStaffAccount = permissionRepository.findByCode("STAFF_DELETE")
                     .orElseGet(() -> permissionRepository.save(Permission.builder()
                             .code("STAFF_DELETE")
@@ -212,12 +224,14 @@ public class InitUserConfig {
             adminRole.getPermissions().add(viewHousekeeping);
             adminRole.getPermissions().add(manageHousekeeping);
             adminRole.getPermissions().add(viewAuditLog);
+            adminRole.getPermissions().add(viewChat);
+            adminRole.getPermissions().add(manageChat);
             roleRepository.save(adminRole);
 
-            addPermissions(roleRepository, managerRole, viewHousekeeping, manageHousekeeping);
+            addPermissions(roleRepository, managerRole, viewHousekeeping, manageHousekeeping, viewChat, manageChat);
             addPermissions(roleRepository, housekeeperRole, viewHousekeeping, manageHousekeeping);
             addPermissions(roleRepository, technicianRole, viewHousekeeping, manageHousekeeping);
-            addPermissions(roleRepository, receptionistRole, viewHousekeeping);
+            addPermissions(roleRepository, receptionistRole, viewHousekeeping, viewChat, manageChat);
 
             userRepository.findByEmail(adminEmail).ifPresentOrElse(user -> {
                 user.getRoles().add(adminRole);

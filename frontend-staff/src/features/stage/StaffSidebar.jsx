@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react';
-import { amenityPermissions, guestPermissions, housekeepingPermissions, paymentPermissions, reservationPermissions, settingsPermissions, staffPermissions } from '../../app/access.js';
+import { amenityPermissions, chatPermissions, guestPermissions, housekeepingPermissions, paymentPermissions, reservationPermissions, settingsPermissions, staffPermissions } from '../../app/access.js';
 import sidebarLogo from '../../logo/main2.png';
 import { Icon } from './Icon.jsx';
 
@@ -7,6 +7,7 @@ export const navItems = [
   { id: 'dashboard', label: 'Overview', icon: 'grid', permission: staffPermissions.viewDashboard },
   { id: 'reservations', label: 'Reservations', icon: 'calendar', permissions: reservationPermissions },
   { id: 'guests', label: 'Guests', icon: 'users', permissions: guestPermissions },
+  { id: 'messages', label: 'Messages', icon: 'message', permissions: chatPermissions },
   { id: 'payments', label: 'Payments', icon: 'receipt', permissions: paymentPermissions },
   { id: 'accounts', label: 'Staff accounts', icon: 'users', permissions: [staffPermissions.manageStaffAccounts, staffPermissions.viewAuditLog], children: [
     { id: 'list', label: 'Staff list' },
