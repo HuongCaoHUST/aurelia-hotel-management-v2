@@ -81,12 +81,13 @@ class PublicChatServiceTest {
     }
 
     @Test
-    void sendMessageSavesHistoryUpdatesConversationAndNotifiesStaff() {
+    void sendMessageSavesHistoryAutoReplyUpdatesConversationAndNotifiesStaff() {
         ChatConversation conversation = conversation(10L, "Lan", "token-1");
         when(conversationRepository.findByAccessToken("token-1")).thenReturn(Optional.of(conversation));
+        java.util.concurrent.atomic.AtomicLong nextId = new java.util.concurrent.atomic.AtomicLong(5L);
         when(messageRepository.save(any(ChatMessage.class))).thenAnswer(invocation -> {
             ChatMessage saved = invocation.getArgument(0);
-            saved.setId(5L);
+            saved.setId(nextId.getAndIncrement());
             saved.setCreatedAt(LocalDateTime.now());
             return saved;
         });
@@ -100,6 +101,12 @@ class PublicChatServiceTest {
         assertThat(response.senderName()).isEqualTo("Lan");
         assertThat(response.body()).isEqualTo("Hello hotel");
         assertThat(conversation.getLastMessagePreview()).isEqualTo("Hello hotel");
+        ArgumentCaptor<ChatMessage> captor = ArgumentCaptor.forClass(ChatMessage.class);
+        verify(messageRepository, org.mockito.Mockito.times(2)).save(captor.capture());
+        ChatMessage autoReply = captor.getAllValues().get(1);
+        assertThat(autoReply.getSender()).isEqualTo(ChatSender.STAFF);
+        assertThat(autoReply.getSenderName()).isEqualTo("Aurelia Hotel");
+        assertThat(autoReply.getBody()).contains("received your message");
         verify(conversationRepository).save(conversation);
         verify(notificationService).notifyChat("Lan", "Hello hotel");
     }

@@ -24,6 +24,10 @@ import java.util.UUID;
 @RequiredArgsConstructor
 public class PublicChatService {
 
+    private static final String AUTO_REPLY_SENDER = "Aurelia Hotel";
+    private static final String AUTO_REPLY_MESSAGE =
+            "Thank you for contacting Aurelia Hotel. We have received your message and will reply as soon as possible.";
+
     private final ChatConversationRepository conversationRepository;
     private final ChatMessageRepository messageRepository;
     private final NotificationService notificationService;
@@ -61,6 +65,7 @@ public class PublicChatService {
                 .readByStaff(false)
                 .build();
         ChatMessage saved = messageRepository.save(message);
+        saveAutoReply(conversation);
         conversation.setLastMessagePreview(preview(body));
         conversation.setLastMessageAt(LocalDateTime.now());
         conversationRepository.save(conversation);
@@ -91,11 +96,23 @@ public class PublicChatService {
             chatImageStorageService.delete(stored.objectKey());
             throw exception;
         }
+        saveAutoReply(conversation);
         conversation.setLastMessagePreview("[Image]");
         conversation.setLastMessageAt(LocalDateTime.now());
         conversationRepository.save(conversation);
         notificationService.notifyChat(conversation.getCustomerName(), "[Image]");
         return toMessageResponse(saved);
+    }
+
+    private void saveAutoReply(ChatConversation conversation) {
+        ChatMessage autoReply = ChatMessage.builder()
+                .conversation(conversation)
+                .sender(ChatSender.STAFF)
+                .senderName(AUTO_REPLY_SENDER)
+                .body(AUTO_REPLY_MESSAGE)
+                .readByStaff(true)
+                .build();
+        messageRepository.save(autoReply);
     }
 
     @Transactional(readOnly = true)
