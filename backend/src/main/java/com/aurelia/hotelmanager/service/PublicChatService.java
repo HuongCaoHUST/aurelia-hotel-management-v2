@@ -1,5 +1,6 @@
 package com.aurelia.hotelmanager.service;
 
+import com.aurelia.hotelmanager.dto.request.ChatImageUploadRequest;
 import com.aurelia.hotelmanager.dto.request.ChatMessageRequest;
 import com.aurelia.hotelmanager.dto.request.ChatStartRequest;
 import com.aurelia.hotelmanager.dto.response.ChatMessageResponse;
@@ -78,6 +79,34 @@ public class PublicChatService {
         ChatConversation conversation = findByToken(token);
         ChatImageStorageService.StoredImage stored =
                 chatImageStorageService.upload(conversation.getId(), file);
+        return saveImageMessage(conversation, stored);
+    }
+
+    @Transactional
+    public ChatMessageResponse sendImageBase64(String token, ChatImageUploadRequest request) {
+        ChatConversation conversation = findByToken(token);
+        String payload = request.getImageBase64() == null ? "" : request.getImageBase64().trim();
+        int comma = payload.indexOf(',');
+        if (payload.startsWith("data:") && comma >= 0) {
+            payload = payload.substring(comma + 1);
+        }
+        byte[] bytes;
+        try {
+            bytes = java.util.Base64.getMimeDecoder().decode(payload);
+        } catch (IllegalArgumentException exception) {
+            throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Image data is invalid", exception);
+        }
+        ChatImageStorageService.StoredImage stored = chatImageStorageService.uploadBytes(
+                conversation.getId(),
+                bytes,
+                request.getContentType(),
+                request.getFilename());
+        return saveImageMessage(conversation, stored);
+    }
+
+    private ChatMessageResponse saveImageMessage(
+            ChatConversation conversation,
+            ChatImageStorageService.StoredImage stored) {
         ChatMessage message = ChatMessage.builder()
                 .conversation(conversation)
                 .sender(ChatSender.CUSTOMER)

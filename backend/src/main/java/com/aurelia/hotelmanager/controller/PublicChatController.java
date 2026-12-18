@@ -1,5 +1,6 @@
 package com.aurelia.hotelmanager.controller;
 
+import com.aurelia.hotelmanager.dto.request.ChatImageUploadRequest;
 import com.aurelia.hotelmanager.dto.request.ChatMessageRequest;
 import com.aurelia.hotelmanager.dto.request.ChatStartRequest;
 import com.aurelia.hotelmanager.dto.response.ChatMessageResponse;
@@ -54,6 +55,13 @@ public class PublicChatController {
     public ChatMessageResponse sendImage(@PathVariable String token,
                                          @RequestPart("file") MultipartFile file) {
         return publicChatService.sendImage(token, file);
+    }
+
+    @PostMapping("/conversations/{token}/images/base64")
+    @ResponseStatus(HttpStatus.CREATED)
+    public ChatMessageResponse sendImageBase64(@PathVariable String token,
+                                               @Valid @RequestBody ChatImageUploadRequest request) {
+        return publicChatService.sendImageBase64(token, request);
     }
 
     @GetMapping("/messages/{id}/image")

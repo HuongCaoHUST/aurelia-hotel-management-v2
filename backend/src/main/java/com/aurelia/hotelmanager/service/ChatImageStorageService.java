@@ -43,16 +43,42 @@ public class ChatImageStorageService {
     private long maxFileSize;
 
     public StoredImage upload(Long conversationId, MultipartFile file) {
-        String contentType = validate(file);
+        if (file == null || file.isEmpty()) {
+            throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Please choose an image");
+        }
+        if (file.getSize() > maxFileSize) {
+            throw new ResponseStatusException(HttpStatus.PAYLOAD_TOO_LARGE,
+                    "Image must not exceed " + (maxFileSize / (1024 * 1024)) + " MB");
+        }
+        try {
+            return uploadBytes(
+                    conversationId,
+                    file.getBytes(),
+                    file.getContentType(),
+                    normalizeFilename(file.getOriginalFilename()));
+        } catch (java.io.IOException exception) {
+            throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Could not read image", exception);
+        }
+    }
+
+    public StoredImage uploadBytes(Long conversationId, byte[] bytes, String contentType, String filename) {
+        if (bytes == null || bytes.length == 0) {
+            throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Please choose an image");
+        }
+        if (bytes.length > maxFileSize) {
+            throw new ResponseStatusException(HttpStatus.PAYLOAD_TOO_LARGE,
+                    "Image must not exceed " + (maxFileSize / (1024 * 1024)) + " MB");
+        }
+        String normalizedType = validateContentType(contentType);
         ensureBucketExists();
         String objectKey = "chat/" + conversationId + "/"
-                + UUID.randomUUID() + "." + EXTENSIONS.get(contentType);
-        putObject(objectKey, file, contentType);
+                + UUID.randomUUID() + "." + EXTENSIONS.get(normalizedType);
+        putObject(objectKey, bytes, normalizedType);
         return new StoredImage(
                 objectKey,
-                contentType,
-                file.getSize(),
-                normalizeFilename(file.getOriginalFilename()));
+                normalizedType,
+                (long) bytes.length,
+                normalizeFilename(filename));
     }
 
     public ChatImageFile open(ChatMessage message) {
@@ -90,17 +116,8 @@ public class ChatImageStorageService {
         }
     }
 
-    private String validate(MultipartFile file) {
-        if (file == null || file.isEmpty()) {
-            throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Please choose an image");
-        }
-        if (file.getSize() > maxFileSize) {
-            throw new ResponseStatusException(HttpStatus.PAYLOAD_TOO_LARGE,
-                    "Image must not exceed " + (maxFileSize / (1024 * 1024)) + " MB");
-        }
-        String contentType = file.getContentType() == null
-                ? ""
-                : file.getContentType().toLowerCase(Locale.ROOT);
+    private String validateContentType(String value) {
+        String contentType = value == null ? "image/jpeg" : value.trim().toLowerCase(Locale.ROOT);
         if (!EXTENSIONS.containsKey(contentType)) {
             throw new ResponseStatusException(HttpStatus.UNSUPPORTED_MEDIA_TYPE,
                     "Images must be JPEG, PNG, GIF or WebP");
@@ -126,12 +143,12 @@ public class ChatImageStorageService {
         }
     }
 
-    private void putObject(String objectKey, MultipartFile file, String contentType) {
-        try (InputStream inputStream = file.getInputStream()) {
+    private void putObject(String objectKey, byte[] bytes, String contentType) {
+        try (InputStream inputStream = new java.io.ByteArrayInputStream(bytes)) {
             minioClient.putObject(PutObjectArgs.builder()
                     .bucket(bucket)
                     .object(objectKey)
-                    .stream(inputStream, file.getSize(), -1)
+                    .stream(inputStream, bytes.length, -1)
                     .contentType(contentType)
                     .build());
         } catch (Exception exception) {

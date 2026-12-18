@@ -19,19 +19,18 @@ export function sendChatMessage(token, body) {
 }
 
 export function sendChatImage(token, asset) {
-  const formData = new FormData();
-  if (asset.file) {
-    formData.append('file', asset.file, asset.fileName || 'image.jpg');
-  } else {
-    formData.append('file', {
-      uri: asset.uri,
-      name: asset.fileName || `photo-${Date.now()}.jpg`,
-      type: asset.mimeType || 'image/jpeg',
-    });
+  if (!asset?.base64) {
+    throw new Error('Could not read the selected image.');
   }
-  return request(`/public/chat/conversations/${encodeURIComponent(token)}/images`, {
+  const filename = String(asset.fileName || `photo-${Date.now()}.jpg`)
+    .replace(/\.[^.]+$/, '.jpg');
+  return request(`/public/chat/conversations/${encodeURIComponent(token)}/images/base64`, {
     method: 'POST',
-    body: formData,
+    body: JSON.stringify({
+      imageBase64: asset.base64,
+      contentType: 'image/jpeg',
+      filename,
+    }),
     timeoutMs: 60000,
   });
 }
