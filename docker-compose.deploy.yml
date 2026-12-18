@@ -49,6 +49,7 @@ services:
       ADMIN_PASSWORD: ${ADMIN_PASSWORD:-admin123}
       ADMIN_FIRST_NAME: ${ADMIN_FIRST_NAME:-System}
       ADMIN_LAST_NAME: ${ADMIN_LAST_NAME:-Administrator}
+      MOBILE_DEV_SERVER_URL: http://mobile:8081
 
   customer:
     image: ${CUSTOMER_IMAGE:?CUSTOMER_IMAGE is required}

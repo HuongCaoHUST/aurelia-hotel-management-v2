@@ -3,18 +3,9 @@ import { settingsApi } from '../../app/api.js';
 import { Icon } from '../stage/Icon.jsx';
 import {
   buildExpoQrSvg,
-  EXPO_LINK_STORAGE_KEY,
   isExpoGoLink,
   normalizeExpoLink,
 } from './expoQr.js';
-
-function readStoredExpoLink() {
-  try {
-    return window.localStorage.getItem(EXPO_LINK_STORAGE_KEY) || '';
-  } catch {
-    return '';
-  }
-}
 
 const emptyForm = {
   enabled: false,
@@ -36,7 +27,9 @@ export function Settings({ onNotice, canManage = false }) {
   const [testing, setTesting] = useState(false);
   const [testRecipient, setTestRecipient] = useState('');
   const [loadError, setLoadError] = useState('');
-  const [expoLink, setExpoLink] = useState(readStoredExpoLink);
+  const [expoLink, setExpoLink] = useState('');
+  const [expoLinkLoading, setExpoLinkLoading] = useState(true);
+  const [expoLinkError, setExpoLinkError] = useState('');
 
   const normalizedExpoLink = normalizeExpoLink(expoLink);
   const expoLinkIsValid = isExpoGoLink(normalizedExpoLink);
@@ -48,14 +41,25 @@ export function Settings({ onNotice, canManage = false }) {
     ? `data:image/svg+xml;charset=utf-8,${encodeURIComponent(expoQrSvg)}`
     : '';
 
-  useEffect(() => {
-    if (!expoLinkIsValid) return;
+  async function loadMobileLink({ silent = false } = {}) {
+    if (!silent) setExpoLinkLoading(true);
     try {
-      window.localStorage.setItem(EXPO_LINK_STORAGE_KEY, normalizedExpoLink);
-    } catch {
-      // Remembering the last link is optional when storage is unavailable.
+      const data = await settingsApi.getMobileLink();
+      const url = normalizeExpoLink(data?.url);
+      if (!isExpoGoLink(url)) {
+        throw new Error('The mobile Expo container has not published an Expo Go link yet.');
+      }
+      setExpoLink(url);
+      setExpoLinkError('');
+    } catch (error) {
+      if (!silent) {
+        setExpoLink('');
+        setExpoLinkError(error.message || 'Could not fetch the Expo Go link.');
+      }
+    } finally {
+      if (!silent) setExpoLinkLoading(false);
     }
-  }, [expoLinkIsValid, normalizedExpoLink]);
+  }
 
   async function loadSettings() {
     setLoading(true);
@@ -84,6 +88,12 @@ export function Settings({ onNotice, canManage = false }) {
 
   useEffect(() => {
     loadSettings();
+  }, []);
+
+  useEffect(() => {
+    loadMobileLink();
+    const timer = window.setInterval(() => loadMobileLink({ silent: true }), 15000);
+    return () => window.clearInterval(timer);
   }, []);
 
   function update(key) {
@@ -133,17 +143,6 @@ export function Settings({ onNotice, canManage = false }) {
     }
   }
 
-  if (loading) {
-    return <p className="data-state">Loading settings…</p>;
-  }
-
-  if (loadError) {
-    return <section className="panel data-state settings-load-error">
-      <p>{loadError}</p>
-      <button className="secondary-button" type="button" onClick={loadSettings}>Try again</button>
-    </section>;
-  }
-
   return <>
     <div className="page-heading">
       <div>
@@ -157,31 +156,23 @@ export function Settings({ onNotice, canManage = false }) {
       <div className="settings-panel-heading">
         <div><p className="eyebrow">Mobile app</p><h2>Expo Go QR</h2></div>
         <span className={`pill ${expoQrSrc ? 'active' : 'inactive'}`}>
-          {expoQrSrc ? 'Ready to scan' : 'Waiting for link'}
+          {expoLinkLoading ? 'Fetching link…' : expoQrSrc ? 'Ready to scan' : 'Link unavailable'}
         </span>
       </div>
       <div className="settings-qr-body">
         <div className="settings-qr-form">
-          <label>Expo Go link
-            <input
-              type="text"
-              value={expoLink}
-              onChange={(event) => setExpoLink(event.target.value)}
-              placeholder="exp://192.168.1.10:8081 or exps://...on.expo.app"
-              spellCheck="false"
-              autoCapitalize="off"
-              autoCorrect="off"
-            />
-          </label>
-          {expoLink.trim() && !expoLinkIsValid && (
-            <p className="settings-qr-error">Enter a link starting with exp:// or exps://.</p>
-          )}
           <p className="settings-qr-hint">
-            Paste the Expo Go URL from the mobile deploy log (`mobile-url.txt` or the GitHub Actions artifact). The QR code is generated as soon as the link is valid.
+            The Expo Go link is read automatically from the running mobile container and refreshed every 15 seconds.
           </p>
+          {expoLinkError && <p className="settings-qr-error">{expoLinkError}</p>}
           <div className="settings-qr-actions">
-            <button className="secondary-button" type="button" onClick={() => setExpoLink('')} disabled={!expoLink}>
-              Clear
+            <button
+              className="secondary-button"
+              type="button"
+              onClick={() => loadMobileLink()}
+              disabled={expoLinkLoading}
+            >
+              <Icon name="refresh" size={15} /> {expoLinkLoading ? 'Fetching…' : 'Refresh link'}
             </button>
           </div>
         </div>
@@ -194,13 +185,21 @@ export function Settings({ onNotice, canManage = false }) {
           ) : (
             <div className="settings-qr-empty">
               <Icon name="qr" size={42} />
-              <span>Paste an Expo Go link to create a QR code.</span>
+              <span>{expoLinkLoading ? 'Fetching the Expo Go link…' : 'No Expo Go link available yet.'}</span>
             </div>
           )}
         </div>
       </div>
     </section>
 
+    {loading ? (
+      <p className="data-state">Loading settings…</p>
+    ) : loadError ? (
+      <section className="panel data-state settings-load-error">
+        <p>{loadError}</p>
+        <button className="secondary-button" type="button" onClick={loadSettings}>Try again</button>
+      </section>
+    ) : (
     <div className="settings-layout">
       <section className="panel settings-form-panel">
         <div className="settings-panel-heading">
@@ -281,5 +280,6 @@ export function Settings({ onNotice, canManage = false }) {
         </section>
       </aside>
     </div>
+    )}
   </>;
 }

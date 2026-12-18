@@ -126,7 +126,7 @@ Base URL: `/api` through Nginx, or `http://localhost:8080` directly.
 | Access control | `GET /roles`, `GET /permissions`, role create/update/delete, permission replacement |
 | Notifications | `GET /notifications`, `PUT /notifications/{id}/read`, `PUT /notifications/read-all` |
 | Audit log | `GET /audit-logs` (search, action filter, pagination) |
-| Settings | `GET/PUT /settings/email`, `POST /settings/email/test` |
+| Settings | `GET/PUT /settings/email`, `POST /settings/email/test`, `GET /settings/mobile-link` |
 
 Most list endpoints support `page` and `size` query parameters.
 

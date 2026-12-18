@@ -124,6 +124,7 @@ export const settingsApi = {
   getEmail: () => http.get('/settings/email'),
   updateEmail: (data) => http.put('/settings/email', data),
   testEmail: (recipient) => http.post('/settings/email/test', { recipient }),
+  getMobileLink: () => http.get('/settings/mobile-link'),
 };
 
 function toQuery(params = {}) {

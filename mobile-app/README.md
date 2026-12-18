@@ -60,6 +60,8 @@ Sau mỗi lần deploy, GitHub Actions tự động recreate container `mobile`,
 - Trên server: `mobile-expo.log` (log container) và `mobile-url.txt` (URL Expo) trong thư mục app.
 - Trên GitHub Actions: URL được in trong log deploy + job summary; log và URL được đính kèm trong artifact `mobile-expo-logs`.
 
+Staff portal đọc URL trực tiếp từ Expo dev server (`GET /_expo/open?platform=ios`) qua backend và hiển thị QR tự động trong **Settings → Expo Go QR** (tự refresh mỗi 15 giây).
+
 Ghi chú:
 
 - `node_modules` và phiên đăng nhập Expo nằm trong volume riêng, không ghi vào thư mục dự án.

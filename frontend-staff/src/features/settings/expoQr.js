@@ -1,7 +1,5 @@
 import qrcode from 'qrcode-generator';
 
-export const EXPO_LINK_STORAGE_KEY = 'aurelia.settings.expoLink';
-
 export function normalizeExpoLink(value) {
   return String(value || '').trim();
 }
