@@ -1,6 +1,20 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import { settingsApi } from '../../app/api.js';
 import { Icon } from '../stage/Icon.jsx';
+import {
+  buildExpoQrSvg,
+  EXPO_LINK_STORAGE_KEY,
+  isExpoGoLink,
+  normalizeExpoLink,
+} from './expoQr.js';
+
+function readStoredExpoLink() {
+  try {
+    return window.localStorage.getItem(EXPO_LINK_STORAGE_KEY) || '';
+  } catch {
+    return '';
+  }
+}
 
 const emptyForm = {
   enabled: false,
@@ -22,6 +36,26 @@ export function Settings({ onNotice, canManage = false }) {
   const [testing, setTesting] = useState(false);
   const [testRecipient, setTestRecipient] = useState('');
   const [loadError, setLoadError] = useState('');
+  const [expoLink, setExpoLink] = useState(readStoredExpoLink);
+
+  const normalizedExpoLink = normalizeExpoLink(expoLink);
+  const expoLinkIsValid = isExpoGoLink(normalizedExpoLink);
+  const expoQrSvg = useMemo(
+    () => (expoLinkIsValid ? buildExpoQrSvg(normalizedExpoLink) : ''),
+    [expoLinkIsValid, normalizedExpoLink],
+  );
+  const expoQrSrc = expoQrSvg
+    ? `data:image/svg+xml;charset=utf-8,${encodeURIComponent(expoQrSvg)}`
+    : '';
+
+  useEffect(() => {
+    if (!expoLinkIsValid) return;
+    try {
+      window.localStorage.setItem(EXPO_LINK_STORAGE_KEY, normalizedExpoLink);
+    } catch {
+      // Remembering the last link is optional when storage is unavailable.
+    }
+  }, [expoLinkIsValid, normalizedExpoLink]);
 
   async function loadSettings() {
     setLoading(true);
@@ -115,9 +149,57 @@ export function Settings({ onNotice, canManage = false }) {
       <div>
         <p className="eyebrow">Workspace</p>
         <h1>Settings</h1>
-        <p>Configure outgoing email for reservation and guest communication.</p>
+        <p>Configure outgoing email and open the mobile app in Expo Go.</p>
       </div>
     </div>
+
+    <section className="panel settings-qr-panel">
+      <div className="settings-panel-heading">
+        <div><p className="eyebrow">Mobile app</p><h2>Expo Go QR</h2></div>
+        <span className={`pill ${expoQrSrc ? 'active' : 'inactive'}`}>
+          {expoQrSrc ? 'Ready to scan' : 'Waiting for link'}
+        </span>
+      </div>
+      <div className="settings-qr-body">
+        <div className="settings-qr-form">
+          <label>Expo Go link
+            <input
+              type="text"
+              value={expoLink}
+              onChange={(event) => setExpoLink(event.target.value)}
+              placeholder="exp://192.168.1.10:8081 or exps://...on.expo.app"
+              spellCheck="false"
+              autoCapitalize="off"
+              autoCorrect="off"
+            />
+          </label>
+          {expoLink.trim() && !expoLinkIsValid && (
+            <p className="settings-qr-error">Enter a link starting with exp:// or exps://.</p>
+          )}
+          <p className="settings-qr-hint">
+            Paste the Expo Go URL from the mobile deploy log (`mobile-url.txt` or the GitHub Actions artifact). The QR code is generated as soon as the link is valid.
+          </p>
+          <div className="settings-qr-actions">
+            <button className="secondary-button" type="button" onClick={() => setExpoLink('')} disabled={!expoLink}>
+              Clear
+            </button>
+          </div>
+        </div>
+        <div className="settings-qr-preview">
+          {expoQrSrc ? (
+            <>
+              <img className="settings-qr-image" src={expoQrSrc} alt="Expo Go QR code" />
+              <code className="settings-qr-link">{normalizedExpoLink}</code>
+            </>
+          ) : (
+            <div className="settings-qr-empty">
+              <Icon name="qr" size={42} />
+              <span>Paste an Expo Go link to create a QR code.</span>
+            </div>
+          )}
+        </div>
+      </div>
+    </section>
 
     <div className="settings-layout">
       <section className="panel settings-form-panel">
