@@ -68,6 +68,31 @@ class MobileLinkServiceTest {
     }
 
     @Test
+    void fallsBackToNextDevServerUrl() throws IOException {
+        HttpServer server = HttpServer.create(new InetSocketAddress(0), 0);
+        server.createContext("/_expo/open", exchange -> {
+            byte[] body = "{\"runtime\":\"expo\",\"url\":\"exps://fallback.on.expo.app\"}"
+                    .getBytes(StandardCharsets.UTF_8);
+            exchange.getResponseHeaders().add("Content-Type", "application/json");
+            exchange.sendResponseHeaders(200, body.length);
+            try (OutputStream output = exchange.getResponseBody()) {
+                output.write(body);
+            }
+        });
+        server.start();
+        try {
+            MobileLinkService service = new MobileLinkService(
+                    "http://127.0.0.1:1, http://127.0.0.1:" + server.getAddress().getPort());
+
+            MobileLinkResponse response = service.getLink();
+
+            assertEquals("exps://fallback.on.expo.app", response.url());
+        } finally {
+            server.stop(0);
+        }
+    }
+
+    @Test
     void returnsServiceUnavailableWhenDevServerIsUnreachable() {
         MobileLinkService service = new MobileLinkService("http://127.0.0.1:1");
 
