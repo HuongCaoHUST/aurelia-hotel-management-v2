@@ -48,7 +48,7 @@ Services:
 | Customer website | http://localhost/ |
 | Staff portal | http://localhost/staff/ |
 | Backend API | http://localhost:8080 |
-| Mobile app (Expo tunnel) | QR code / `exps://...on.expo.app` in `docker compose logs mobile` |
+| Mobile app (Expo tunnel) | QR code / `exps://...on.expo.app` in `docker compose logs mobile` (tự động lưu vào `mobile-url.txt` + artifact `mobile-expo-logs` khi deploy) |
 | MySQL | localhost:3307 |
 | MinIO API | http://localhost:9000 |
 | MinIO console | http://localhost:9001 |

@@ -164,7 +164,30 @@ jobs:
 
             docker compose -f docker-compose.deploy.yml pull
             docker compose -f docker-compose.deploy.yml up -d --remove-orphans
-            docker compose -f docker-compose.deploy.yml up -d --no-deps --force-recreate staff customer nginx
+            docker compose -f docker-compose.deploy.yml up -d --no-deps --force-recreate staff customer mobile nginx
+
+            echo "Waiting for mobile Expo tunnel URL ..."
+            mobile_log="./mobile-expo.log"
+            mobile_url_file="./mobile-url.txt"
+            rm -f "$mobile_url_file"
+            mobile_url=""
+            for i in $(seq 1 60); do
+              docker compose -f docker-compose.deploy.yml logs --no-color --tail=500 mobile 2>&1 \
+                | tr -d '\r' \
+                | sed -r 's/\x1B\[[0-9;?]*[A-Za-z]//g' > "$mobile_log" || true
+              mobile_url=$(grep -Eo 'exp[s]?://[^[:space:]]+' "$mobile_log" | tail -n 1 || true)
+              if [ -n "$mobile_url" ]; then
+                break
+              fi
+              sleep 2
+            done
+            if [ -n "$mobile_url" ]; then
+              printf '%s\n' "$mobile_url" > "$mobile_url_file"
+              echo "Expo URL: $mobile_url"
+            else
+              echo "WARN: Expo tunnel URL not ready after 120s; inspect mobile-expo.log"
+              docker compose -f docker-compose.deploy.yml logs --no-color --tail=80 mobile || true
+            fi
 
             echo "Waiting for the staff portal at /staff/ ..."
             staff_ok=0
@@ -197,3 +220,35 @@ jobs:
             fi
 
             echo "Deploy verified: staff at /staff/ and customer at /"
+
+      - name: Download mobile Expo logs
+        if: always()
+        env:
+          VPS_HOST: ${{ secrets.VPS_HOST }}
+          VPS_USER: ${{ secrets.VPS_USER }}
+          VPS_SSH_KEY: ${{ secrets.VPS_SSH_KEY }}
+          VPS_APP_DIR: ${{ secrets.VPS_APP_DIR }}
+        run: |
+          set -euo pipefail
+          mkdir -p ~/.ssh mobile-logs
+          printf '%s\n' "$VPS_SSH_KEY" > ~/.ssh/aurelia_deploy_key
+          chmod 600 ~/.ssh/aurelia_deploy_key
+          ssh-keyscan -H "$VPS_HOST" >> ~/.ssh/known_hosts 2>/dev/null
+          printf -v remote_log '%q' "$VPS_APP_DIR/mobile-expo.log"
+          printf -v remote_url '%q' "$VPS_APP_DIR/mobile-url.txt"
+          ssh -i ~/.ssh/aurelia_deploy_key "$VPS_USER@$VPS_HOST" "cat $remote_log" > mobile-logs/mobile-expo.log || true
+          ssh -i ~/.ssh/aurelia_deploy_key "$VPS_USER@$VPS_HOST" "cat $remote_url" > mobile-logs/mobile-url.txt || true
+          if [ -s mobile-logs/mobile-url.txt ]; then
+            echo "### Mobile Expo URL" >> "$GITHUB_STEP_SUMMARY"
+            echo '```' >> "$GITHUB_STEP_SUMMARY"
+            cat mobile-logs/mobile-url.txt >> "$GITHUB_STEP_SUMMARY"
+            echo '```' >> "$GITHUB_STEP_SUMMARY"
+          fi
+
+      - name: Upload mobile Expo logs
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: mobile-expo-logs
+          path: mobile-logs/
+          if-no-files-found: warn

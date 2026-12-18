@@ -55,6 +55,11 @@ Hoặc đặt `EXPO_TOKEN` (tạo tại https://expo.dev/settings/access-tokens)
 
 Quét mã QR bằng **Expo Go**. Container vẫn chạy nền sau khi thoát SSH; điện thoại có thể ở bất kỳ mạng nào.
 
+Sau mỗi lần deploy, GitHub Actions tự động recreate container `mobile`, chờ Expo in URL tunnel và lưu:
+
+- Trên server: `mobile-expo.log` (log container) và `mobile-url.txt` (URL Expo) trong thư mục app.
+- Trên GitHub Actions: URL được in trong log deploy + job summary; log và URL được đính kèm trong artifact `mobile-expo-logs`.
+
 Ghi chú:
 
 - `node_modules` và phiên đăng nhập Expo nằm trong volume riêng, không ghi vào thư mục dự án.
