@@ -20,7 +20,8 @@
       "adaptiveIcon": {
         "backgroundColor": "#1C1A18",
         "foregroundImage": "./assets/android-icon-foreground.png"
-      }
+      },
+      "package": "com.anonymous.aureliamobile"
     },
     "web": {
       "favicon": "./assets/favicon.png"
