@@ -15,7 +15,8 @@ const http = createHttpClient({
 export const authApi = createAuthApi(http);
 export const authService = createAuthService({ api: authApi, storage });
 export const staffApi = {
-  list: () => http.get('/auth/staff'),
+  list: () => http.get('/auth/staff?size=200').then((data) => data?.items || []),
+  page: (params) => http.get(`/auth/staff${toQuery(params)}`),
   create: (data) => http.post('/auth/staff', data),
   update: (id, data) => http.put(`/auth/staff/${id}`, data),
   delete: (id) => http.delete(`/auth/staff/${id}`),
@@ -40,6 +41,8 @@ export const roomApi = {
   updateStatus: (id, status) => http.put(`/rooms/${id}/status`, { status }),
   delete: (id) => http.delete(`/rooms/${id}`),
   image: (roomId, photoId) => http.getBlob(`/rooms/${roomId}/images/${photoId}`),
+  addImages: (id, data) => http.post(`/rooms/${id}/images`, data),
+  deleteImage: (id, photoId) => http.delete(`/rooms/${id}/images/${photoId}`),
 };
 export const amenityApi = {
   groups: () => http.get('/amenities/groups'),
@@ -61,8 +64,33 @@ export const accessApi = {
   replaceRolePermissions: (roleId, permissionIds) => http.put(`/roles/${roleId}/permissions`, { permissionIds }),
 };
 
+export const dashboardApi = {
+  summary: () => http.get('/dashboard/summary'),
+};
+
+export const notificationApi = {
+  list: () => http.get('/notifications'),
+  markRead: (id) => http.put(`/notifications/${id}/read`, {}),
+  markAllRead: () => http.put('/notifications/read-all', {}),
+};
+
+export const housekeepingApi = {
+  tasks: (params) => http.get(`/housekeeping/tasks${toQuery(params)}`),
+  options: () => http.get('/housekeeping/options'),
+  create: (data) => http.post('/housekeeping/tasks', data),
+  update: (id, data) => http.put(`/housekeeping/tasks/${id}`, data),
+  updateStatus: (id, status) => http.put(`/housekeeping/tasks/${id}/status`, { status }),
+  delete: (id) => http.delete(`/housekeeping/tasks/${id}`),
+};
+
+export const auditApi = {
+  list: (params) => http.get(`/audit-logs${toQuery(params)}`),
+  page: (params) => http.get(`/audit-logs${toQuery(params)}`),
+};
+
 export const guestApi = {
-  list: (q) => http.get(`/guests${toQuery({ q })}`),
+  list: (q) => http.get(`/guests${toQuery({ q, size: 200 })}`).then((data) => data?.items || []),
+  page: (params) => http.get(`/guests${toQuery(params)}`),
   get: (id) => http.get(`/guests/${id}`),
   create: (data) => http.post('/guests', data),
   update: (id, data) => http.put(`/guests/${id}`, data),
@@ -83,7 +111,9 @@ export const reservationApi = {
 };
 
 export const paymentApi = {
-  list: (params) => http.get(`/payments${toQuery(params)}`),
+  list: (params) => http.get(`/payments${toQuery({ ...params, size: 200 })}`).then((data) => data?.items || []),
+  page: (params) => http.get(`/payments${toQuery(params)}`),
+  summary: () => http.get('/payments/summary'),
   byReservation: (reservationId) => http.get(`/payments/reservation/${reservationId}`),
   create: (data) => http.post('/payments', data),
   refund: (id) => http.post(`/payments/${id}/refund`),
@@ -94,6 +124,18 @@ export const settingsApi = {
   getEmail: () => http.get('/settings/email'),
   updateEmail: (data) => http.put('/settings/email', data),
   testEmail: (recipient) => http.post('/settings/email/test', { recipient }),
+  getMobileLink: () => http.get('/settings/mobile-link'),
+};
+
+export const chatApi = {
+  list: () => http.get('/chat/conversations'),
+  get: (id) => http.get(`/chat/conversations/${id}`),
+  reply: (id, body) => http.post(`/chat/conversations/${id}/messages`, { body }),
+  uploadImage: (id, file) => {
+    const data = new FormData();
+    data.append('file', file);
+    return http.post(`/chat/conversations/${id}/images`, data);
+  },
 };
 
 function toQuery(params = {}) {

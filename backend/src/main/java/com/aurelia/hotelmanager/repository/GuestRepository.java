@@ -14,6 +14,8 @@ public interface GuestRepository extends JpaRepository<Guest, Long>, JpaSpecific
 
     Optional<Guest> findByEmailIgnoreCase(String email);
 
+    Optional<Guest> findFirstByPhone(String phone);
+
     Optional<Guest> findByIdentityNumber(String identityNumber);
 
     boolean existsByIdentityNumber(String identityNumber);

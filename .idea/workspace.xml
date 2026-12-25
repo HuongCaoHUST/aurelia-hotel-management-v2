@@ -1,0 +1,223 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<project version="4">
+  <component name="AutoImportSettings">
+    <option name="autoReloadType" value="NONE" />
+  </component>
+  <component name="ChangeListManager">
+    <list default="true" id="f4b653f0-9129-4865-b562-fb1f43abf162" name="Changes" comment="">
+      <change beforePath="$PROJECT_DIR$/.env.example" beforeDir="false" afterPath="$PROJECT_DIR$/.env.example" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/.gitignore" beforeDir="false" afterPath="$PROJECT_DIR$/.gitignore" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/Aurelia_Customer_Booking_UI_Spec.md" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/README.md" beforeDir="false" afterPath="$PROJECT_DIR$/README.md" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/SKILL.md" beforeDir="false" afterPath="$PROJECT_DIR$/SKILL.md" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/backend/Dockerfile" beforeDir="false" afterPath="$PROJECT_DIR$/backend/Dockerfile" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/backend/README.md" beforeDir="false" afterPath="$PROJECT_DIR$/backend/README.md" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/backend/pom.xml" beforeDir="false" afterPath="$PROJECT_DIR$/backend/pom.xml" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/backend/src/main/java/com/aurelia/hotelmanager/HotelManagerApplication.java" beforeDir="false" afterPath="$PROJECT_DIR$/backend/src/main/java/com/aurelia/hotelmanager/HotelManagerApplication.java" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/backend/src/main/java/com/aurelia/hotelmanager/config/ApiExceptionHandler.java" beforeDir="false" afterPath="$PROJECT_DIR$/backend/src/main/java/com/aurelia/hotelmanager/config/ApiExceptionHandler.java" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/backend/src/main/java/com/aurelia/hotelmanager/config/InitUserConfig.java" beforeDir="false" afterPath="$PROJECT_DIR$/backend/src/main/java/com/aurelia/hotelmanager/config/InitUserConfig.java" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/backend/src/main/java/com/aurelia/hotelmanager/config/JwtAuthenticationFilter.java" beforeDir="false" afterPath="$PROJECT_DIR$/backend/src/main/java/com/aurelia/hotelmanager/config/JwtAuthenticationFilter.java" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/backend/src/main/java/com/aurelia/hotelmanager/config/JwtService.java" beforeDir="false" afterPath="$PROJECT_DIR$/backend/src/main/java/com/aurelia/hotelmanager/config/JwtService.java" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/backend/src/main/java/com/aurelia/hotelmanager/config/MinioConfig.java" beforeDir="false" afterPath="$PROJECT_DIR$/backend/src/main/java/com/aurelia/hotelmanager/config/MinioConfig.java" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/backend/src/main/java/com/aurelia/hotelmanager/config/SecurityConfig.java" beforeDir="false" afterPath="$PROJECT_DIR$/backend/src/main/java/com/aurelia/hotelmanager/config/SecurityConfig.java" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/backend/src/main/java/com/aurelia/hotelmanager/controller/AccessControlController.java" beforeDir="false" afterPath="$PROJECT_DIR$/backend/src/main/java/com/aurelia/hotelmanager/controller/AccessControlController.java" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/backend/src/main/java/com/aurelia/hotelmanager/controller/AmenityController.java" beforeDir="false" afterPath="$PROJECT_DIR$/backend/src/main/java/com/aurelia/hotelmanager/controller/AmenityController.java" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/backend/src/main/java/com/aurelia/hotelmanager/controller/AuthController.java" beforeDir="false" afterPath="$PROJECT_DIR$/backend/src/main/java/com/aurelia/hotelmanager/controller/AuthController.java" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/backend/src/main/java/com/aurelia/hotelmanager/controller/AvatarController.java" beforeDir="false" afterPath="$PROJECT_DIR$/backend/src/main/java/com/aurelia/hotelmanager/controller/AvatarController.java" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/backend/src/main/java/com/aurelia/hotelmanager/controller/EmailSettingsController.java" beforeDir="false" afterPath="$PROJECT_DIR$/backend/src/main/java/com/aurelia/hotelmanager/controller/EmailSettingsController.java" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/backend/src/main/java/com/aurelia/hotelmanager/controller/GuestController.java" beforeDir="false" afterPath="$PROJECT_DIR$/backend/src/main/java/com/aurelia/hotelmanager/controller/GuestController.java" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/backend/src/main/java/com/aurelia/hotelmanager/controller/PaymentController.java" beforeDir="false" afterPath="$PROJECT_DIR$/backend/src/main/java/com/aurelia/hotelmanager/controller/PaymentController.java" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/backend/src/main/java/com/aurelia/hotelmanager/controller/PublicBookingController.java" beforeDir="false" afterPath="$PROJECT_DIR$/backend/src/main/java/com/aurelia/hotelmanager/controller/PublicBookingController.java" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/backend/src/main/java/com/aurelia/hotelmanager/controller/PublicRoomSearchController.java" beforeDir="false" afterPath="$PROJECT_DIR$/backend/src/main/java/com/aurelia/hotelmanager/controller/PublicRoomSearchController.java" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/backend/src/main/java/com/aurelia/hotelmanager/controller/ReservationController.java" beforeDir="false" afterPath="$PROJECT_DIR$/backend/src/main/java/com/aurelia/hotelmanager/controller/ReservationController.java" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/backend/src/main/java/com/aurelia/hotelmanager/controller/RoomController.java" beforeDir="false" afterPath="$PROJECT_DIR$/backend/src/main/java/com/aurelia/hotelmanager/controller/RoomController.java" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/backend/src/main/java/com/aurelia/hotelmanager/controller/RoomTypeController.java" beforeDir="false" afterPath="$PROJECT_DIR$/backend/src/main/java/com/aurelia/hotelmanager/controller/RoomTypeController.java" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/backend/src/main/java/com/aurelia/hotelmanager/controller/StaffAccountController.java" beforeDir="false" afterPath="$PROJECT_DIR$/backend/src/main/java/com/aurelia/hotelmanager/controller/StaffAccountController.java" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/backend/src/main/java/com/aurelia/hotelmanager/dto/request/AmenityGroupRequest.java" beforeDir="false" afterPath="$PROJECT_DIR$/backend/src/main/java/com/aurelia/hotelmanager/dto/request/AmenityGroupRequest.java" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/backend/src/main/java/com/aurelia/hotelmanager/dto/request/AmenityRequest.java" beforeDir="false" afterPath="$PROJECT_DIR$/backend/src/main/java/com/aurelia/hotelmanager/dto/request/AmenityRequest.java" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/backend/src/main/java/com/aurelia/hotelmanager/dto/request/CheckInRequest.java" beforeDir="false" afterPath="$PROJECT_DIR$/backend/src/main/java/com/aurelia/hotelmanager/dto/request/CheckInRequest.java" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/backend/src/main/java/com/aurelia/hotelmanager/dto/request/EmailSettingsRequest.java" beforeDir="false" afterPath="$PROJECT_DIR$/backend/src/main/java/com/aurelia/hotelmanager/dto/request/EmailSettingsRequest.java" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/backend/src/main/java/com/aurelia/hotelmanager/dto/request/GuestRequest.java" beforeDir="false" afterPath="$PROJECT_DIR$/backend/src/main/java/com/aurelia/hotelmanager/dto/request/GuestRequest.java" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/backend/src/main/java/com/aurelia/hotelmanager/dto/request/LoginRequest.java" beforeDir="false" afterPath="$PROJECT_DIR$/backend/src/main/java/com/aurelia/hotelmanager/dto/request/LoginRequest.java" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/backend/src/main/java/com/aurelia/hotelmanager/dto/request/PaymentRequest.java" beforeDir="false" afterPath="$PROJECT_DIR$/backend/src/main/java/com/aurelia/hotelmanager/dto/request/PaymentRequest.java" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/backend/src/main/java/com/aurelia/hotelmanager/dto/request/ReservationRequest.java" beforeDir="false" afterPath="$PROJECT_DIR$/backend/src/main/java/com/aurelia/hotelmanager/dto/request/ReservationRequest.java" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/backend/src/main/java/com/aurelia/hotelmanager/dto/request/ReservationRoomRequest.java" beforeDir="false" afterPath="$PROJECT_DIR$/backend/src/main/java/com/aurelia/hotelmanager/dto/request/ReservationRoomRequest.java" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/backend/src/main/java/com/aurelia/hotelmanager/dto/request/RolePermissionsUpdateRequest.java" beforeDir="false" afterPath="$PROJECT_DIR$/backend/src/main/java/com/aurelia/hotelmanager/dto/request/RolePermissionsUpdateRequest.java" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/backend/src/main/java/com/aurelia/hotelmanager/dto/request/RoleUpsertRequest.java" beforeDir="false" afterPath="$PROJECT_DIR$/backend/src/main/java/com/aurelia/hotelmanager/dto/request/RoleUpsertRequest.java" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/backend/src/main/java/com/aurelia/hotelmanager/dto/request/RoomAssignmentRequest.java" beforeDir="false" afterPath="$PROJECT_DIR$/backend/src/main/java/com/aurelia/hotelmanager/dto/request/RoomAssignmentRequest.java" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/backend/src/main/java/com/aurelia/hotelmanager/dto/request/RoomBulkCreateRequest.java" beforeDir="false" afterPath="$PROJECT_DIR$/backend/src/main/java/com/aurelia/hotelmanager/dto/request/RoomBulkCreateRequest.java" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/backend/src/main/java/com/aurelia/hotelmanager/dto/request/RoomRequest.java" beforeDir="false" afterPath="$PROJECT_DIR$/backend/src/main/java/com/aurelia/hotelmanager/dto/request/RoomRequest.java" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/backend/src/main/java/com/aurelia/hotelmanager/dto/request/RoomStatusUpdateRequest.java" beforeDir="false" afterPath="$PROJECT_DIR$/backend/src/main/java/com/aurelia/hotelmanager/dto/request/RoomStatusUpdateRequest.java" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/backend/src/main/java/com/aurelia/hotelmanager/dto/request/RoomTypeRequest.java" beforeDir="false" afterPath="$PROJECT_DIR$/backend/src/main/java/com/aurelia/hotelmanager/dto/request/RoomTypeRequest.java" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/backend/src/main/java/com/aurelia/hotelmanager/dto/request/RoomUpdateRequest.java" beforeDir="false" afterPath="$PROJECT_DIR$/backend/src/main/java/com/aurelia/hotelmanager/dto/request/RoomUpdateRequest.java" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/backend/src/main/java/com/aurelia/hotelmanager/dto/request/StaffAccountRequest.java" beforeDir="false" afterPath="$PROJECT_DIR$/backend/src/main/java/com/aurelia/hotelmanager/dto/request/StaffAccountRequest.java" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/backend/src/main/java/com/aurelia/hotelmanager/dto/request/StaffAccountUpdateRequest.java" beforeDir="false" afterPath="$PROJECT_DIR$/backend/src/main/java/com/aurelia/hotelmanager/dto/request/StaffAccountUpdateRequest.java" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/backend/src/main/java/com/aurelia/hotelmanager/dto/request/TestEmailRequest.java" beforeDir="false" afterPath="$PROJECT_DIR$/backend/src/main/java/com/aurelia/hotelmanager/dto/request/TestEmailRequest.java" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/backend/src/main/java/com/aurelia/hotelmanager/dto/response/AmenityGroupResponse.java" beforeDir="false" afterPath="$PROJECT_DIR$/backend/src/main/java/com/aurelia/hotelmanager/dto/response/AmenityGroupResponse.java" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/backend/src/main/java/com/aurelia/hotelmanager/dto/response/AmenityResponse.java" beforeDir="false" afterPath="$PROJECT_DIR$/backend/src/main/java/com/aurelia/hotelmanager/dto/response/AmenityResponse.java" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/backend/src/main/java/com/aurelia/hotelmanager/dto/response/AmenitySummaryResponse.java" beforeDir="false" afterPath="$PROJECT_DIR$/backend/src/main/java/com/aurelia/hotelmanager/dto/response/AmenitySummaryResponse.java" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/backend/src/main/java/com/aurelia/hotelmanager/dto/response/AvailabilityResponse.java" beforeDir="false" afterPath="$PROJECT_DIR$/backend/src/main/java/com/aurelia/hotelmanager/dto/response/AvailabilityResponse.java" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/backend/src/main/java/com/aurelia/hotelmanager/dto/response/AvatarResponse.java" beforeDir="false" afterPath="$PROJECT_DIR$/backend/src/main/java/com/aurelia/hotelmanager/dto/response/AvatarResponse.java" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/backend/src/main/java/com/aurelia/hotelmanager/dto/response/CheckInOptionResponse.java" beforeDir="false" afterPath="$PROJECT_DIR$/backend/src/main/java/com/aurelia/hotelmanager/dto/response/CheckInOptionResponse.java" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/backend/src/main/java/com/aurelia/hotelmanager/dto/response/CurrentUserResponse.java" beforeDir="false" afterPath="$PROJECT_DIR$/backend/src/main/java/com/aurelia/hotelmanager/dto/response/CurrentUserResponse.java" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/backend/src/main/java/com/aurelia/hotelmanager/dto/response/EmailSettingsResponse.java" beforeDir="false" afterPath="$PROJECT_DIR$/backend/src/main/java/com/aurelia/hotelmanager/dto/response/EmailSettingsResponse.java" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/backend/src/main/java/com/aurelia/hotelmanager/dto/response/GuestResponse.java" beforeDir="false" afterPath="$PROJECT_DIR$/backend/src/main/java/com/aurelia/hotelmanager/dto/response/GuestResponse.java" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/backend/src/main/java/com/aurelia/hotelmanager/dto/response/LoginResponse.java" beforeDir="false" afterPath="$PROJECT_DIR$/backend/src/main/java/com/aurelia/hotelmanager/dto/response/LoginResponse.java" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/backend/src/main/java/com/aurelia/hotelmanager/dto/response/PaymentResponse.java" beforeDir="false" afterPath="$PROJECT_DIR$/backend/src/main/java/com/aurelia/hotelmanager/dto/response/PaymentResponse.java" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/backend/src/main/java/com/aurelia/hotelmanager/dto/response/PermissionAccessResponse.java" beforeDir="false" afterPath="$PROJECT_DIR$/backend/src/main/java/com/aurelia/hotelmanager/dto/response/PermissionAccessResponse.java" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/backend/src/main/java/com/aurelia/hotelmanager/dto/response/ReservationResponse.java" beforeDir="false" afterPath="$PROJECT_DIR$/backend/src/main/java/com/aurelia/hotelmanager/dto/response/ReservationResponse.java" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/backend/src/main/java/com/aurelia/hotelmanager/dto/response/ReservationRoomResponse.java" beforeDir="false" afterPath="$PROJECT_DIR$/backend/src/main/java/com/aurelia/hotelmanager/dto/response/ReservationRoomResponse.java" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/backend/src/main/java/com/aurelia/hotelmanager/dto/response/RoleAccessResponse.java" beforeDir="false" afterPath="$PROJECT_DIR$/backend/src/main/java/com/aurelia/hotelmanager/dto/response/RoleAccessResponse.java" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/backend/src/main/java/com/aurelia/hotelmanager/dto/response/RoomOptionResponse.java" beforeDir="false" afterPath="$PROJECT_DIR$/backend/src/main/java/com/aurelia/hotelmanager/dto/response/RoomOptionResponse.java" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/backend/src/main/java/com/aurelia/hotelmanager/dto/response/RoomPhotoResponse.java" beforeDir="false" afterPath="$PROJECT_DIR$/backend/src/main/java/com/aurelia/hotelmanager/dto/response/RoomPhotoResponse.java" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/backend/src/main/java/com/aurelia/hotelmanager/dto/response/RoomResponse.java" beforeDir="false" afterPath="$PROJECT_DIR$/backend/src/main/java/com/aurelia/hotelmanager/dto/response/RoomResponse.java" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/backend/src/main/java/com/aurelia/hotelmanager/dto/response/RoomTypeResponse.java" beforeDir="false" afterPath="$PROJECT_DIR$/backend/src/main/java/com/aurelia/hotelmanager/dto/response/RoomTypeResponse.java" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/backend/src/main/java/com/aurelia/hotelmanager/dto/response/StaffAccountResponse.java" beforeDir="false" afterPath="$PROJECT_DIR$/backend/src/main/java/com/aurelia/hotelmanager/dto/response/StaffAccountResponse.java" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/backend/src/main/java/com/aurelia/hotelmanager/mapper/AmenityGroupMapper.java" beforeDir="false" afterPath="$PROJECT_DIR$/backend/src/main/java/com/aurelia/hotelmanager/mapper/AmenityGroupMapper.java" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/backend/src/main/java/com/aurelia/hotelmanager/mapper/AmenityMapper.java" beforeDir="false" afterPath="$PROJECT_DIR$/backend/src/main/java/com/aurelia/hotelmanager/mapper/AmenityMapper.java" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/backend/src/main/java/com/aurelia/hotelmanager/mapper/GuestMapper.java" beforeDir="false" afterPath="$PROJECT_DIR$/backend/src/main/java/com/aurelia/hotelmanager/mapper/GuestMapper.java" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/backend/src/main/java/com/aurelia/hotelmanager/mapper/PaymentMapper.java" beforeDir="false" afterPath="$PROJECT_DIR$/backend/src/main/java/com/aurelia/hotelmanager/mapper/PaymentMapper.java" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/backend/src/main/java/com/aurelia/hotelmanager/mapper/StaffAccountMapper.java" beforeDir="false" afterPath="$PROJECT_DIR$/backend/src/main/java/com/aurelia/hotelmanager/mapper/StaffAccountMapper.java" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/backend/src/main/java/com/aurelia/hotelmanager/model/AccountStatus.java" beforeDir="false" afterPath="$PROJECT_DIR$/backend/src/main/java/com/aurelia/hotelmanager/model/AccountStatus.java" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/backend/src/main/java/com/aurelia/hotelmanager/model/Amenity.java" beforeDir="false" afterPath="$PROJECT_DIR$/backend/src/main/java/com/aurelia/hotelmanager/model/Amenity.java" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/backend/src/main/java/com/aurelia/hotelmanager/model/AmenityGroup.java" beforeDir="false" afterPath="$PROJECT_DIR$/backend/src/main/java/com/aurelia/hotelmanager/model/AmenityGroup.java" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/backend/src/main/java/com/aurelia/hotelmanager/model/AmenityStatus.java" beforeDir="false" afterPath="$PROJECT_DIR$/backend/src/main/java/com/aurelia/hotelmanager/model/AmenityStatus.java" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/backend/src/main/java/com/aurelia/hotelmanager/model/BaseEntity.java" beforeDir="false" afterPath="$PROJECT_DIR$/backend/src/main/java/com/aurelia/hotelmanager/model/BaseEntity.java" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/backend/src/main/java/com/aurelia/hotelmanager/model/EmailSecurity.java" beforeDir="false" afterPath="$PROJECT_DIR$/backend/src/main/java/com/aurelia/hotelmanager/model/EmailSecurity.java" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/backend/src/main/java/com/aurelia/hotelmanager/model/EmailSetting.java" beforeDir="false" afterPath="$PROJECT_DIR$/backend/src/main/java/com/aurelia/hotelmanager/model/EmailSetting.java" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/backend/src/main/java/com/aurelia/hotelmanager/model/Guest.java" beforeDir="false" afterPath="$PROJECT_DIR$/backend/src/main/java/com/aurelia/hotelmanager/model/Guest.java" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/backend/src/main/java/com/aurelia/hotelmanager/model/Payment.java" beforeDir="false" afterPath="$PROJECT_DIR$/backend/src/main/java/com/aurelia/hotelmanager/model/Payment.java" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/backend/src/main/java/com/aurelia/hotelmanager/model/PaymentMethod.java" beforeDir="false" afterPath="$PROJECT_DIR$/backend/src/main/java/com/aurelia/hotelmanager/model/PaymentMethod.java" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/backend/src/main/java/com/aurelia/hotelmanager/model/PaymentStatus.java" beforeDir="false" afterPath="$PROJECT_DIR$/backend/src/main/java/com/aurelia/hotelmanager/model/PaymentStatus.java" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/backend/src/main/java/com/aurelia/hotelmanager/model/Permission.java" beforeDir="false" afterPath="$PROJECT_DIR$/backend/src/main/java/com/aurelia/hotelmanager/model/Permission.java" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/backend/src/main/java/com/aurelia/hotelmanager/model/Reservation.java" beforeDir="false" afterPath="$PROJECT_DIR$/backend/src/main/java/com/aurelia/hotelmanager/model/Reservation.java" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/backend/src/main/java/com/aurelia/hotelmanager/model/ReservationPaymentStatus.java" beforeDir="false" afterPath="$PROJECT_DIR$/backend/src/main/java/com/aurelia/hotelmanager/model/ReservationPaymentStatus.java" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/backend/src/main/java/com/aurelia/hotelmanager/model/ReservationRoom.java" beforeDir="false" afterPath="$PROJECT_DIR$/backend/src/main/java/com/aurelia/hotelmanager/model/ReservationRoom.java" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/backend/src/main/java/com/aurelia/hotelmanager/model/ReservationStatus.java" beforeDir="false" afterPath="$PROJECT_DIR$/backend/src/main/java/com/aurelia/hotelmanager/model/ReservationStatus.java" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/backend/src/main/java/com/aurelia/hotelmanager/model/Role.java" beforeDir="false" afterPath="$PROJECT_DIR$/backend/src/main/java/com/aurelia/hotelmanager/model/Role.java" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/backend/src/main/java/com/aurelia/hotelmanager/model/Room.java" beforeDir="false" afterPath="$PROJECT_DIR$/backend/src/main/java/com/aurelia/hotelmanager/model/Room.java" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/backend/src/main/java/com/aurelia/hotelmanager/model/RoomPhoto.java" beforeDir="false" afterPath="$PROJECT_DIR$/backend/src/main/java/com/aurelia/hotelmanager/model/RoomPhoto.java" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/backend/src/main/java/com/aurelia/hotelmanager/model/RoomStatus.java" beforeDir="false" afterPath="$PROJECT_DIR$/backend/src/main/java/com/aurelia/hotelmanager/model/RoomStatus.java" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/backend/src/main/java/com/aurelia/hotelmanager/model/RoomType.java" beforeDir="false" afterPath="$PROJECT_DIR$/backend/src/main/java/com/aurelia/hotelmanager/model/RoomType.java" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/backend/src/main/java/com/aurelia/hotelmanager/model/RoomTypeStatus.java" beforeDir="false" afterPath="$PROJECT_DIR$/backend/src/main/java/com/aurelia/hotelmanager/model/RoomTypeStatus.java" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/backend/src/main/java/com/aurelia/hotelmanager/model/User.java" beforeDir="false" afterPath="$PROJECT_DIR$/backend/src/main/java/com/aurelia/hotelmanager/model/User.java" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/backend/src/main/java/com/aurelia/hotelmanager/repository/AmenityGroupRepository.java" beforeDir="false" afterPath="$PROJECT_DIR$/backend/src/main/java/com/aurelia/hotelmanager/repository/AmenityGroupRepository.java" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/backend/src/main/java/com/aurelia/hotelmanager/repository/AmenityRepository.java" beforeDir="false" afterPath="$PROJECT_DIR$/backend/src/main/java/com/aurelia/hotelmanager/repository/AmenityRepository.java" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/backend/src/main/java/com/aurelia/hotelmanager/repository/EmailSettingRepository.java" beforeDir="false" afterPath="$PROJECT_DIR$/backend/src/main/java/com/aurelia/hotelmanager/repository/EmailSettingRepository.java" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/backend/src/main/java/com/aurelia/hotelmanager/repository/GuestRepository.java" beforeDir="false" afterPath="$PROJECT_DIR$/backend/src/main/java/com/aurelia/hotelmanager/repository/GuestRepository.java" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/backend/src/main/java/com/aurelia/hotelmanager/repository/PaymentRepository.java" beforeDir="false" afterPath="$PROJECT_DIR$/backend/src/main/java/com/aurelia/hotelmanager/repository/PaymentRepository.java" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/backend/src/main/java/com/aurelia/hotelmanager/repository/PermissionRepository.java" beforeDir="false" afterPath="$PROJECT_DIR$/backend/src/main/java/com/aurelia/hotelmanager/repository/PermissionRepository.java" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/backend/src/main/java/com/aurelia/hotelmanager/repository/ReservationRepository.java" beforeDir="false" afterPath="$PROJECT_DIR$/backend/src/main/java/com/aurelia/hotelmanager/repository/ReservationRepository.java" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/backend/src/main/java/com/aurelia/hotelmanager/repository/ReservationRoomRepository.java" beforeDir="false" afterPath="$PROJECT_DIR$/backend/src/main/java/com/aurelia/hotelmanager/repository/ReservationRoomRepository.java" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/backend/src/main/java/com/aurelia/hotelmanager/repository/RoleRepository.java" beforeDir="false" afterPath="$PROJECT_DIR$/backend/src/main/java/com/aurelia/hotelmanager/repository/RoleRepository.java" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/backend/src/main/java/com/aurelia/hotelmanager/repository/RoomPhotoRepository.java" beforeDir="false" afterPath="$PROJECT_DIR$/backend/src/main/java/com/aurelia/hotelmanager/repository/RoomPhotoRepository.java" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/backend/src/main/java/com/aurelia/hotelmanager/repository/RoomRepository.java" beforeDir="false" afterPath="$PROJECT_DIR$/backend/src/main/java/com/aurelia/hotelmanager/repository/RoomRepository.java" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/backend/src/main/java/com/aurelia/hotelmanager/repository/RoomTypeRepository.java" beforeDir="false" afterPath="$PROJECT_DIR$/backend/src/main/java/com/aurelia/hotelmanager/repository/RoomTypeRepository.java" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/backend/src/main/java/com/aurelia/hotelmanager/repository/UserRepository.java" beforeDir="false" afterPath="$PROJECT_DIR$/backend/src/main/java/com/aurelia/hotelmanager/repository/UserRepository.java" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/backend/src/main/java/com/aurelia/hotelmanager/service/AccessControlService.java" beforeDir="false" afterPath="$PROJECT_DIR$/backend/src/main/java/com/aurelia/hotelmanager/service/AccessControlService.java" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/backend/src/main/java/com/aurelia/hotelmanager/service/AmenitySeedService.java" beforeDir="false" afterPath="$PROJECT_DIR$/backend/src/main/java/com/aurelia/hotelmanager/service/AmenitySeedService.java" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/backend/src/main/java/com/aurelia/hotelmanager/service/AmenityService.java" beforeDir="false" afterPath="$PROJECT_DIR$/backend/src/main/java/com/aurelia/hotelmanager/service/AmenityService.java" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/backend/src/main/java/com/aurelia/hotelmanager/service/AvatarStorageService.java" beforeDir="false" afterPath="$PROJECT_DIR$/backend/src/main/java/com/aurelia/hotelmanager/service/AvatarStorageService.java" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/backend/src/main/java/com/aurelia/hotelmanager/service/EmailService.java" beforeDir="false" afterPath="$PROJECT_DIR$/backend/src/main/java/com/aurelia/hotelmanager/service/EmailService.java" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/backend/src/main/java/com/aurelia/hotelmanager/service/EmailSettingsService.java" beforeDir="false" afterPath="$PROJECT_DIR$/backend/src/main/java/com/aurelia/hotelmanager/service/EmailSettingsService.java" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/backend/src/main/java/com/aurelia/hotelmanager/service/GuestService.java" beforeDir="false" afterPath="$PROJECT_DIR$/backend/src/main/java/com/aurelia/hotelmanager/service/GuestService.java" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/backend/src/main/java/com/aurelia/hotelmanager/service/HotelUserDetailsService.java" beforeDir="false" afterPath="$PROJECT_DIR$/backend/src/main/java/com/aurelia/hotelmanager/service/HotelUserDetailsService.java" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/backend/src/main/java/com/aurelia/hotelmanager/service/PaymentService.java" beforeDir="false" afterPath="$PROJECT_DIR$/backend/src/main/java/com/aurelia/hotelmanager/service/PaymentService.java" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/backend/src/main/java/com/aurelia/hotelmanager/service/ReservationService.java" beforeDir="false" afterPath="$PROJECT_DIR$/backend/src/main/java/com/aurelia/hotelmanager/service/ReservationService.java" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/backend/src/main/java/com/aurelia/hotelmanager/service/RoomImageStorageService.java" beforeDir="false" afterPath="$PROJECT_DIR$/backend/src/main/java/com/aurelia/hotelmanager/service/RoomImageStorageService.java" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/backend/src/main/java/com/aurelia/hotelmanager/service/RoomService.java" beforeDir="false" afterPath="$PROJECT_DIR$/backend/src/main/java/com/aurelia/hotelmanager/service/RoomService.java" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/backend/src/main/java/com/aurelia/hotelmanager/service/RoomTypeService.java" beforeDir="false" afterPath="$PROJECT_DIR$/backend/src/main/java/com/aurelia/hotelmanager/service/RoomTypeService.java" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/backend/src/main/java/com/aurelia/hotelmanager/service/SecretCryptoService.java" beforeDir="false" afterPath="$PROJECT_DIR$/backend/src/main/java/com/aurelia/hotelmanager/service/SecretCryptoService.java" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/backend/src/main/java/com/aurelia/hotelmanager/service/StaffAccountService.java" beforeDir="false" afterPath="$PROJECT_DIR$/backend/src/main/java/com/aurelia/hotelmanager/service/StaffAccountService.java" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/backend/src/main/resources/application.properties" beforeDir="false" afterPath="$PROJECT_DIR$/backend/src/main/resources/application.properties" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/docker-compose.yml" beforeDir="false" afterPath="$PROJECT_DIR$/docker-compose.yml" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/frontend-customer/Dockerfile" beforeDir="false" afterPath="$PROJECT_DIR$/frontend-customer/Dockerfile" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/frontend-customer/index.html" beforeDir="false" afterPath="$PROJECT_DIR$/frontend-customer/index.html" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/frontend-customer/package.json" beforeDir="false" afterPath="$PROJECT_DIR$/frontend-customer/package.json" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/frontend-customer/public/css/customer-booking.css" beforeDir="false" afterPath="$PROJECT_DIR$/frontend-customer/public/css/customer-booking.css" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/frontend-customer/public/css/style.css" beforeDir="false" afterPath="$PROJECT_DIR$/frontend-customer/public/css/style.css" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/frontend-customer/public/images/video-halong.mp4" beforeDir="false" afterPath="$PROJECT_DIR$/frontend-customer/public/images/video-halong.mp4" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/frontend-customer/public/js/custom-swiper-2.js" beforeDir="false" afterPath="$PROJECT_DIR$/frontend-customer/public/js/custom-swiper-2.js" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/frontend-customer/public/js/customer-booking.js" beforeDir="false" afterPath="$PROJECT_DIR$/frontend-customer/public/js/customer-booking.js" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/frontend-customer/public/js/designesia.js" beforeDir="false" afterPath="$PROJECT_DIR$/frontend-customer/public/js/designesia.js" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/frontend-customer/vite.config.js" beforeDir="false" afterPath="$PROJECT_DIR$/frontend-customer/vite.config.js" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/frontend-staff/Dockerfile" beforeDir="false" afterPath="$PROJECT_DIR$/frontend-staff/Dockerfile" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/frontend-staff/index.html" beforeDir="false" afterPath="$PROJECT_DIR$/frontend-staff/index.html" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/frontend-staff/package.json" beforeDir="false" afterPath="$PROJECT_DIR$/frontend-staff/package.json" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/frontend-staff/src/app/App.jsx" beforeDir="false" afterPath="$PROJECT_DIR$/frontend-staff/src/app/App.jsx" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/frontend-staff/src/app/LoginLayout.jsx" beforeDir="false" afterPath="$PROJECT_DIR$/frontend-staff/src/app/LoginLayout.jsx" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/frontend-staff/src/app/access.js" beforeDir="false" afterPath="$PROJECT_DIR$/frontend-staff/src/app/access.js" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/frontend-staff/src/app/api.js" beforeDir="false" afterPath="$PROJECT_DIR$/frontend-staff/src/app/api.js" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/frontend-staff/src/app/app.css" beforeDir="false" afterPath="$PROJECT_DIR$/frontend-staff/src/app/app.css" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/frontend-staff/src/app/config.js" beforeDir="false" afterPath="$PROJECT_DIR$/frontend-staff/src/app/config.js" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/frontend-staff/src/components/ConfirmDialog.jsx" beforeDir="false" afterPath="$PROJECT_DIR$/frontend-staff/src/components/ConfirmDialog.jsx" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/frontend-staff/src/features/amenities/Amenities.jsx" beforeDir="false" afterPath="$PROJECT_DIR$/frontend-staff/src/features/amenities/Amenities.jsx" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/frontend-staff/src/features/auth/LoginPage.jsx" beforeDir="false" afterPath="$PROJECT_DIR$/frontend-staff/src/features/auth/LoginPage.jsx" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/frontend-staff/src/features/guests/Guests.jsx" beforeDir="false" afterPath="$PROJECT_DIR$/frontend-staff/src/features/guests/Guests.jsx" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/frontend-staff/src/features/payments/PaymentModal.jsx" beforeDir="false" afterPath="$PROJECT_DIR$/frontend-staff/src/features/payments/PaymentModal.jsx" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/frontend-staff/src/features/payments/Payments.jsx" beforeDir="false" afterPath="$PROJECT_DIR$/frontend-staff/src/features/payments/Payments.jsx" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/frontend-staff/src/features/permissions/Permissions.jsx" beforeDir="false" afterPath="$PROJECT_DIR$/frontend-staff/src/features/permissions/Permissions.jsx" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/frontend-staff/src/features/reservations/Reservations.jsx" beforeDir="false" afterPath="$PROJECT_DIR$/frontend-staff/src/features/reservations/Reservations.jsx" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/frontend-staff/src/features/rooms/DeleteConfirmModal.jsx" beforeDir="false" afterPath="$PROJECT_DIR$/frontend-staff/src/features/rooms/DeleteConfirmModal.jsx" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/frontend-staff/src/features/rooms/RoomTypes.jsx" beforeDir="false" afterPath="$PROJECT_DIR$/frontend-staff/src/features/rooms/RoomTypes.jsx" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/frontend-staff/src/features/rooms/Rooms.jsx" beforeDir="false" afterPath="$PROJECT_DIR$/frontend-staff/src/features/rooms/Rooms.jsx" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/frontend-staff/src/features/settings/Settings.jsx" beforeDir="false" afterPath="$PROJECT_DIR$/frontend-staff/src/features/settings/Settings.jsx" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/frontend-staff/src/features/stage/Icon.jsx" beforeDir="false" afterPath="$PROJECT_DIR$/frontend-staff/src/features/stage/Icon.jsx" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/frontend-staff/src/features/stage/StaffSidebar.jsx" beforeDir="false" afterPath="$PROJECT_DIR$/frontend-staff/src/features/stage/StaffSidebar.jsx" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/frontend-staff/src/features/stage/StaffStage.jsx" beforeDir="false" afterPath="$PROJECT_DIR$/frontend-staff/src/features/stage/StaffStage.jsx" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/frontend-staff/src/features/stage/sidebar-light.css" beforeDir="false" afterPath="$PROJECT_DIR$/frontend-staff/src/features/stage/sidebar-light.css" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/frontend-staff/src/main.jsx" beforeDir="false" afterPath="$PROJECT_DIR$/frontend-staff/src/main.jsx" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/frontend-staff/vite.config.js" beforeDir="false" afterPath="$PROJECT_DIR$/frontend-staff/vite.config.js" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/infra/nginx/default.conf" beforeDir="false" afterPath="$PROJECT_DIR$/infra/nginx/default.conf" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/packages/shared/package.json" beforeDir="false" afterPath="$PROJECT_DIR$/packages/shared/package.json" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/packages/shared/src/index.js" beforeDir="false" afterPath="$PROJECT_DIR$/packages/shared/src/index.js" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/runs/detect/train-2/args.yaml" beforeDir="false" afterPath="$PROJECT_DIR$/runs/detect/train-2/args.yaml" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/runs/detect/train-2/results.csv" beforeDir="false" afterPath="$PROJECT_DIR$/runs/detect/train-2/results.csv" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/runs/detect/train/args.yaml" beforeDir="false" afterPath="$PROJECT_DIR$/runs/detect/train/args.yaml" afterDir="false" />
+    </list>
+    <option name="SHOW_DIALOG" value="false" />
+    <option name="HIGHLIGHT_CONFLICTS" value="true" />
+    <option name="HIGHLIGHT_NON_ACTIVE_CHANGELIST" value="false" />
+    <option name="LAST_RESOLUTION" value="IGNORE" />
+  </component>
+  <component name="ClangdSettings">
+    <option name="formatViaClangd" value="false" />
+  </component>
+  <component name="Git.Settings">
+    <option name="RECENT_GIT_ROOT_PATH" value="$PROJECT_DIR$" />
+  </component>
+  <component name="ProjectColorInfo">{
+  &quot;associatedIndex&quot;: 4,
+  &quot;fromUser&quot;: false
+}</component>
+  <component name="ProjectId" id="3NyZy0nxCLMqjZb8fDEMLxVss8X" />
+  <component name="ProjectViewState">
+    <option name="hideEmptyMiddlePackages" value="true" />
+    <option name="showLibraryContents" value="true" />
+  </component>
+  <component name="PropertiesComponent"><![CDATA[{
+  "keyToString": {
+    "CidrDebugProfileConversion": "true",
+    "ModuleVcsDetector.initialDetectionPerformed": "true",
+    "RunOnceActivity.ShowReadmeOnStart": "true",
+    "RunOnceActivity.cidr.known.project.marker": "true",
+    "RunOnceActivity.git.unshallow": "true",
+    "RunOnceActivity.readMode.enableVisualFormatting": "true",
+    "cf.first.check.clang-format": "false",
+    "cidr.known.project.marker": "true",
+    "git-widget-placeholder": "khanh",
+    "kotlin-language-version-configured": "true",
+    "last_opened_file_path": "D:/k"
+  }
+}]]></component>
+  <component name="TaskManager">
+    <task active="true" id="Default" summary="Default task">
+      <changelist id="f4b653f0-9129-4865-b562-fb1f43abf162" name="Changes" comment="" />
+      <created>1798221517828</created>
+      <option name="number" value="Default" />
+      <option name="presentableId" value="Default" />
+      <updated>1798221517828</updated>
+    </task>
+    <servers />
+  </component>
+</project>

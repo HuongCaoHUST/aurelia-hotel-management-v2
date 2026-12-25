@@ -6,10 +6,10 @@ import jakarta.validation.constraints.Size;
 import java.util.List;
 
 public record RoleUpsertRequest(
-        @NotBlank(message = "Tên role không được để trống")
-        @Size(max = 80, message = "Tên role không được vượt quá 80 ký tự")
+        @NotBlank(message = "Role name is required")
+        @Size(max = 80, message = "Role name must not exceed 80 characters")
         String name,
-        @Size(max = 500, message = "Mô tả không được vượt quá 500 ký tự")
+        @Size(max = 500, message = "Description must not exceed 500 characters")
         String description,
         List<Long> permissionIds
 ) {

@@ -55,9 +55,9 @@ public class AmenityService {
 
     @Transactional
     public AmenityGroupResponse createGroup(AmenityGroupRequest request) {
-        String name = normalizeRequired(request.getName(), "Tên nhóm tiện ích không được để trống");
+        String name = normalizeRequired(request.getName(), "Amenity group name is required");
         if (amenityGroupRepository.existsByNameIgnoreCase(name)) {
-            throw new ResponseStatusException(HttpStatus.CONFLICT, "Nhóm tiện ích đã tồn tại");
+            throw new ResponseStatusException(HttpStatus.CONFLICT, "Amenity group already exists");
         }
         AmenityGroup group = AmenityGroup.builder()
                 .name(name)
@@ -70,9 +70,9 @@ public class AmenityService {
     @Transactional
     public AmenityGroupResponse updateGroup(Long id, AmenityGroupRequest request) {
         AmenityGroup group = findGroup(id);
-        String name = normalizeRequired(request.getName(), "Tên nhóm tiện ích không được để trống");
+        String name = normalizeRequired(request.getName(), "Amenity group name is required");
         if (amenityGroupRepository.existsByNameIgnoreCaseAndIdNot(name, id)) {
-            throw new ResponseStatusException(HttpStatus.CONFLICT, "Nhóm tiện ích đã tồn tại");
+            throw new ResponseStatusException(HttpStatus.CONFLICT, "Amenity group already exists");
         }
         group.setName(name);
         group.setDescription(normalizeOptional(request.getDescription()));
@@ -92,7 +92,7 @@ public class AmenityService {
         AmenityGroup group = findGroup(id);
         if (amenityRepository.existsByGroupId(id)) {
             throw new ResponseStatusException(HttpStatus.CONFLICT,
-                    "Không thể xóa nhóm đang chứa tiện ích");
+                    "Cannot delete a group that still contains amenities");
         }
         amenityGroupRepository.delete(group);
     }
@@ -100,9 +100,9 @@ public class AmenityService {
     @Transactional
     public AmenityResponse createAmenity(AmenityRequest request) {
         AmenityGroup group = findGroup(request.getGroupId());
-        String name = normalizeRequired(request.getName(), "Tên tiện ích không được để trống");
+        String name = normalizeRequired(request.getName(), "Amenity name is required");
         if (amenityRepository.existsByNameIgnoreCaseAndGroupId(name, group.getId())) {
-            throw new ResponseStatusException(HttpStatus.CONFLICT, "Tiện ích đã tồn tại trong nhóm này");
+            throw new ResponseStatusException(HttpStatus.CONFLICT, "Amenity already exists in this group");
         }
         Amenity amenity = Amenity.builder()
                 .name(name)
@@ -120,9 +120,9 @@ public class AmenityService {
     public AmenityResponse updateAmenity(Long id, AmenityRequest request) {
         Amenity amenity = findAmenity(id);
         AmenityGroup group = findGroup(request.getGroupId());
-        String name = normalizeRequired(request.getName(), "Tên tiện ích không được để trống");
+        String name = normalizeRequired(request.getName(), "Amenity name is required");
         if (amenityRepository.existsByNameIgnoreCaseAndGroupIdAndIdNot(name, group.getId(), id)) {
-            throw new ResponseStatusException(HttpStatus.CONFLICT, "Tiện ích đã tồn tại trong nhóm này");
+            throw new ResponseStatusException(HttpStatus.CONFLICT, "Amenity already exists in this group");
         }
         amenity.setName(name);
         amenity.setIcon(normalizeOptional(request.getIcon()));
@@ -139,7 +139,7 @@ public class AmenityService {
         Amenity amenity = findAmenity(id);
         if (roomTypeRepository.existsByAmenities_Id(id)) {
             throw new ResponseStatusException(HttpStatus.CONFLICT,
-                    "Không thể xóa tiện ích đang được gắn với loại phòng");
+                    "Cannot delete an amenity assigned to a room type");
         }
         amenityRepository.delete(amenity);
     }
@@ -147,13 +147,13 @@ public class AmenityService {
     private AmenityGroup findGroup(Long id) {
         return amenityGroupRepository.findById(id)
                 .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND,
-                        "Không tìm thấy nhóm tiện ích"));
+                        "Amenity group not found"));
     }
 
     private Amenity findAmenity(Long id) {
         return amenityRepository.findById(id)
                 .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND,
-                        "Không tìm thấy tiện ích"));
+                        "Amenity not found"));
     }
 
     private AmenityStatus resolveStatus(AmenityGroup group, AmenityStatus requested) {

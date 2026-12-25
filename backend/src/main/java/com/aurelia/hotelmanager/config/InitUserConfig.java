@@ -44,12 +44,12 @@ public class InitUserConfig {
             Role adminRole = roleRepository.findByName("ADMIN")
                     .orElseGet(() -> roleRepository.save(Role.builder()
                             .name("ADMIN")
-                            .description("Quản trị viên hệ thống")
+                            .description("System administrator")
                             .build()));
-            ensureRole(roleRepository, "MANAGER", "Oversees daily hotel performance");
-            ensureRole(roleRepository, "RECEPTIONIST", "Reservations and guest arrivals");
-            ensureRole(roleRepository, "HOUSEKEEPER", "Room readiness and service");
-            ensureRole(roleRepository, "TECHNICIAN", "Repairs and room operations");
+            Role managerRole = ensureRole(roleRepository, "MANAGER", "Oversees daily hotel performance");
+            Role receptionistRole = ensureRole(roleRepository, "RECEPTIONIST", "Reservations and guest arrivals");
+            Role housekeeperRole = ensureRole(roleRepository, "HOUSEKEEPER", "Room readiness and service");
+            Role technicianRole = ensureRole(roleRepository, "TECHNICIAN", "Repairs and room operations");
 
             Permission dashboardView = permissionRepository.findByCode("DASHBOARD_VIEW")
                     .orElseGet(() -> permissionRepository.save(Permission.builder()
@@ -165,6 +165,36 @@ public class InitUserConfig {
                             .name("Manage amenities")
                             .description("Create, update and delete hotel amenities")
                             .build()));
+            Permission viewHousekeeping = permissionRepository.findByCode("HOUSEKEEPING_VIEW")
+                    .orElseGet(() -> permissionRepository.save(Permission.builder()
+                            .code("HOUSEKEEPING_VIEW")
+                            .name("View housekeeping board")
+                            .description("View cleaning and maintenance tasks")
+                            .build()));
+            Permission manageHousekeeping = permissionRepository.findByCode("HOUSEKEEPING_MANAGE")
+                    .orElseGet(() -> permissionRepository.save(Permission.builder()
+                            .code("HOUSEKEEPING_MANAGE")
+                            .name("Manage housekeeping board")
+                            .description("Create, assign, update and delete housekeeping tasks")
+                            .build()));
+            Permission viewAuditLog = permissionRepository.findByCode("AUDIT_VIEW")
+                    .orElseGet(() -> permissionRepository.save(Permission.builder()
+                            .code("AUDIT_VIEW")
+                            .name("View audit log")
+                            .description("View the staff activity and access log")
+                            .build()));
+            Permission viewChat = permissionRepository.findByCode("CHAT_VIEW")
+                    .orElseGet(() -> permissionRepository.save(Permission.builder()
+                            .code("CHAT_VIEW")
+                            .name("View guest messages")
+                            .description("View customer chat conversations")
+                            .build()));
+            Permission manageChat = permissionRepository.findByCode("CHAT_MANAGE")
+                    .orElseGet(() -> permissionRepository.save(Permission.builder()
+                            .code("CHAT_MANAGE")
+                            .name("Reply to guest messages")
+                            .description("Reply to customer chat conversations")
+                            .build()));
             Permission deleteStaffAccount = permissionRepository.findByCode("STAFF_DELETE")
                     .orElseGet(() -> permissionRepository.save(Permission.builder()
                             .code("STAFF_DELETE")
@@ -191,7 +221,17 @@ public class InitUserConfig {
             adminRole.getPermissions().add(manageSettings);
             adminRole.getPermissions().add(viewAmenities);
             adminRole.getPermissions().add(manageAmenities);
+            adminRole.getPermissions().add(viewHousekeeping);
+            adminRole.getPermissions().add(manageHousekeeping);
+            adminRole.getPermissions().add(viewAuditLog);
+            adminRole.getPermissions().add(viewChat);
+            adminRole.getPermissions().add(manageChat);
             roleRepository.save(adminRole);
+
+            addPermissions(roleRepository, managerRole, viewHousekeeping, manageHousekeeping, viewChat, manageChat);
+            addPermissions(roleRepository, housekeeperRole, viewHousekeeping, manageHousekeeping);
+            addPermissions(roleRepository, technicianRole, viewHousekeeping, manageHousekeeping);
+            addPermissions(roleRepository, receptionistRole, viewHousekeeping, viewChat, manageChat);
 
             userRepository.findByEmail(adminEmail).ifPresentOrElse(user -> {
                 user.getRoles().add(adminRole);
@@ -218,6 +258,13 @@ public class InitUserConfig {
 
             seedDefaultAmenities(amenitySeedService);
         };
+    }
+
+    private void addPermissions(RoleRepository roleRepository, Role role, Permission... permissions) {
+        for (Permission permission : permissions) {
+            role.getPermissions().add(permission);
+        }
+        roleRepository.save(role);
     }
 
     private void seedDefaultAmenities(AmenitySeedService amenitySeedService) {

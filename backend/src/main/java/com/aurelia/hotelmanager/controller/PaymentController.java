@@ -1,7 +1,9 @@
 package com.aurelia.hotelmanager.controller;
 
 import com.aurelia.hotelmanager.dto.request.PaymentRequest;
+import com.aurelia.hotelmanager.dto.response.PageResponse;
 import com.aurelia.hotelmanager.dto.response.PaymentResponse;
+import com.aurelia.hotelmanager.dto.response.PaymentSummaryResponse;
 import com.aurelia.hotelmanager.model.PaymentMethod;
 import com.aurelia.hotelmanager.model.PaymentStatus;
 import com.aurelia.hotelmanager.service.PaymentService;
@@ -29,11 +31,18 @@ public class PaymentController {
     private final PaymentService paymentService;
 
     @GetMapping
-    public List<PaymentResponse> list(
+    public PageResponse<PaymentResponse> list(
             @RequestParam(required = false) PaymentStatus status,
             @RequestParam(required = false) PaymentMethod method,
-            @RequestParam(required = false) String q) {
-        return paymentService.list(status, method, q);
+            @RequestParam(required = false) String q,
+            @RequestParam(defaultValue = "0") int page,
+            @RequestParam(defaultValue = "20") int size) {
+        return paymentService.list(status, method, q, page, size);
+    }
+
+    @GetMapping("/summary")
+    public PaymentSummaryResponse summary() {
+        return paymentService.summary();
     }
 
     @GetMapping("/reservation/{reservationId}")

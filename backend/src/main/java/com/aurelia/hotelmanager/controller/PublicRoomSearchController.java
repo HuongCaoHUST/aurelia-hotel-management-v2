@@ -20,9 +20,10 @@ public class PublicRoomSearchController {
     private final ReservationService reservationService;
 
     @GetMapping("/search")
-    public List<AvailabilityResponse> searchRooms(
+    public List<AvailabilityResponse> search(
             @RequestParam @DateTimeFormat(iso = DateTimeFormat.ISO.DATE) LocalDate checkIn,
-            @RequestParam @DateTimeFormat(iso = DateTimeFormat.ISO.DATE) LocalDate checkOut) {
-        return reservationService.availability(checkIn, checkOut, null);
+            @RequestParam @DateTimeFormat(iso = DateTimeFormat.ISO.DATE) LocalDate checkOut,
+            @RequestParam(required = false) Integer guests) {
+        return reservationService.availability(checkIn, checkOut, guests);
     }
 }

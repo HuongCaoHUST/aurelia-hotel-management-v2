@@ -43,7 +43,7 @@ public class AccessControlService {
     public RoleAccessResponse createRole(String name, String description, List<Long> permissionIds) {
         String normalizedName = normalizeRoleName(name);
         if (roleRepository.existsByName(normalizedName)) {
-            throw new ResponseStatusException(HttpStatus.CONFLICT, "Role đã tồn tại");
+            throw new ResponseStatusException(HttpStatus.CONFLICT, "Role already exists");
         }
 
         Role role = Role.builder()
@@ -60,7 +60,7 @@ public class AccessControlService {
         String normalizedName = normalizeRoleName(name);
         roleRepository.findByName(normalizedName).ifPresent(existing -> {
             if (!existing.getId().equals(roleId)) {
-                throw new ResponseStatusException(HttpStatus.CONFLICT, "Role đã tồn tại");
+                throw new ResponseStatusException(HttpStatus.CONFLICT, "Role already exists");
             }
         });
 
@@ -74,10 +74,10 @@ public class AccessControlService {
     public void deleteRole(Long roleId) {
         Role role = findRole(roleId);
         if ("ADMIN".equalsIgnoreCase(role.getName())) {
-            throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Không thể xóa role ADMIN");
+            throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Cannot delete the ADMIN role");
         }
         if (userRepository.existsByRoles_Id(roleId)) {
-            throw new ResponseStatusException(HttpStatus.CONFLICT, "Không thể xóa role đang được gán cho tài khoản");
+            throw new ResponseStatusException(HttpStatus.CONFLICT, "Cannot delete a role assigned to an account");
         }
         roleRepository.delete(role);
     }
@@ -91,7 +91,7 @@ public class AccessControlService {
 
     private Role findRole(Long roleId) {
         return roleRepository.findById(roleId)
-                .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Không tìm thấy role"));
+                .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Role not found"));
     }
 
     private List<Permission> resolvePermissions(List<Long> permissionIds) {
@@ -103,7 +103,7 @@ public class AccessControlService {
                         .toList();
         List<Permission> permissions = permissionRepository.findAllById(normalizedIds);
         if (permissions.size() != normalizedIds.size()) {
-            throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Danh sách permission không hợp lệ");
+            throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Permission list is invalid");
         }
         return permissions;
     }
@@ -111,7 +111,7 @@ public class AccessControlService {
     private String normalizeRoleName(String name) {
         String normalized = name == null ? "" : name.trim().replaceAll("\\s+", "_").toUpperCase(Locale.ROOT);
         if (normalized.isBlank()) {
-            throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Tên role không được để trống");
+            throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Role name is required");
         }
         return normalized;
     }

@@ -105,6 +105,63 @@ public class RoomService {
     }
 
     @Transactional
+    public RoomResponse addImages(Long id, List<MultipartFile> images) {
+        Room room = findRoom(id);
+        List<MultipartFile> validImages = images == null
+                ? List.of()
+                : images.stream().filter(file -> file != null && !file.isEmpty()).toList();
+        if (validImages.isEmpty()) {
+            throw new ResponseStatusException(HttpStatus.BAD_REQUEST,
+                    "Please choose at least one room image");
+        }
+        int existingCount = room.getPhotos().size();
+        if (existingCount + validImages.size() > MAX_IMAGES_PER_ROOM) {
+            throw new ResponseStatusException(HttpStatus.BAD_REQUEST,
+                    "A room can have up to " + MAX_IMAGES_PER_ROOM + " images");
+        }
+
+        List<String> uploadedKeys = new ArrayList<>();
+        try {
+            int displayOrder = existingCount;
+            for (MultipartFile file : validImages) {
+                RoomImageStorageService.StoredImage stored = roomImageStorageService.upload(room, file);
+                uploadedKeys.add(stored.objectKey());
+                room.getPhotos().add(RoomPhoto.builder()
+                        .room(room)
+                        .objectKey(stored.objectKey())
+                        .contentType(stored.contentType())
+                        .originalFilename(stored.originalFilename())
+                        .fileSize(stored.fileSize())
+                        .displayOrder(displayOrder++)
+                        .build());
+            }
+            return toResponse(roomRepository.save(room));
+        } catch (RuntimeException exception) {
+            uploadedKeys.forEach(roomImageStorageService::delete);
+            throw exception;
+        }
+    }
+
+    @Transactional
+    public RoomResponse deleteImage(Long id, Long photoId) {
+        Room room = findRoom(id);
+        RoomPhoto photo = room.getPhotos().stream()
+                .filter(item -> item.getId() != null && item.getId().equals(photoId))
+                .findFirst()
+                .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND,
+                        "Room image not found"));
+
+        room.getPhotos().remove(photo);
+        int displayOrder = 0;
+        for (RoomPhoto item : room.getPhotos()) {
+            item.setDisplayOrder(displayOrder++);
+        }
+        Room saved = roomRepository.save(room);
+        roomImageStorageService.delete(photo.getObjectKey());
+        return toResponse(saved);
+    }
+
+    @Transactional
     public RoomResponse update(Long id, RoomUpdateRequest request) {
         Room room = findRoom(id);
         String roomNumber = normalizeRoomNumber(request.getRoomNumber());

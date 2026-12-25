@@ -3,6 +3,7 @@ package com.aurelia.hotelmanager.controller;
 import com.aurelia.hotelmanager.dto.request.StaffAccountRequest;
 import com.aurelia.hotelmanager.dto.request.StaffAccountUpdateRequest;
 import com.aurelia.hotelmanager.dto.response.AvatarResponse;
+import com.aurelia.hotelmanager.dto.response.PageResponse;
 import com.aurelia.hotelmanager.dto.response.StaffAccountResponse;
 import com.aurelia.hotelmanager.model.User;
 import com.aurelia.hotelmanager.repository.UserRepository;
@@ -25,6 +26,7 @@ import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestPart;
 import org.springframework.web.bind.annotation.ResponseStatus;
 import org.springframework.web.bind.annotation.RequestMapping;
+import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
 import org.springframework.web.multipart.MultipartFile;
 import org.springframework.web.server.ResponseStatusException;
@@ -42,8 +44,13 @@ public class StaffAccountController {
     private final AvatarStorageService avatarStorageService;
 
     @GetMapping
-    public List<StaffAccountResponse> list() {
-        return staffAccountService.list();
+    public PageResponse<StaffAccountResponse> list(
+            @RequestParam(required = false) String q,
+            @RequestParam(required = false) String status,
+            @RequestParam(defaultValue = "newest") String sort,
+            @RequestParam(defaultValue = "0") int page,
+            @RequestParam(defaultValue = "20") int size) {
+        return staffAccountService.list(status, sort, q, page, size);
     }
 
     @PostMapping(consumes = MediaType.APPLICATION_JSON_VALUE)
@@ -93,6 +100,6 @@ public class StaffAccountController {
     private User findUser(Long id) {
         return userRepository.findById(id)
                 .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND,
-                        "Không tìm thấy tài khoản nhân viên"));
+                        "Staff account not found"));
     }
 }

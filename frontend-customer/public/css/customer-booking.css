@@ -4,45 +4,34 @@
 ========================================= */
 
 :root {
-    --aurelia-bg: #F7F4EF;
-    --aurelia-surface: #FFFDF9;
-    --aurelia-white: #FFFFFF;
+    --aurelia-bg: #f7f4ef;
+    --aurelia-surface: #fffdf9;
+    --aurelia-white: #ffffff;
     --aurelia-text: #252321;
-    --aurelia-text-secondary: #5F5952;
-    --aurelia-muted: #77716B;
-    --aurelia-primary: #AB8965;
+    --aurelia-text-secondary: #5d554e;
+    --aurelia-muted: #88817a;
+    --aurelia-primary: #CC9A84;
     --aurelia-primary-dark: #876847;
-    --aurelia-border: #E8E0D6;
-    --aurelia-border-input: #DDD5CA;
-    --aurelia-error: #B54747;
+    --aurelia-border: #e4ded6;
+    --aurelia-border-input: #e4ded6;
+    --aurelia-error: #a7625d;
 }
 
-*,
-:root {
-    --body-font: 'Be Vietnam Pro', -apple-system, BlinkMacSystemFont, sans-serif;
-    --mainmenu-font: 'Be Vietnam Pro', -apple-system, BlinkMacSystemFont, sans-serif;
-    --title-font: 'Playfair Display', Georgia, serif;
-}
-
-body,
-header.aurelia-header #mainmenu,
-header.aurelia-header #mainmenu a.menu-item,
-header.aurelia-header .aurelia-nav-cta,
-a.btn-main,
-.btn-main,
 .aurelia-booking-section,
 .aurelia-booking-section input,
 .aurelia-booking-section select,
 .aurelia-booking-section textarea,
 .aurelia-booking-section button {
-    font-family: 'Be Vietnam Pro', -apple-system, BlinkMacSystemFont, sans-serif !important;
+    font-family: 'DM Sans', Arial, sans-serif !important;
 }
 
-h1, h2, h3, h4,
-.aurelia-booking-heading h2,
-.aurelia-room-content h4,
+.aurelia-booking-section h1,
+.aurelia-booking-section h2,
+.aurelia-booking-section h3,
+.aurelia-booking-section h4,
+.aurelia-booking-section h5,
 .aurelia-modal-body h3 {
-    font-family: 'Playfair Display', Georgia, serif !important;
+    font-family: Georgia, 'Times New Roman', serif !important;
 }
 .aurelia-booking-section [hidden] {
     display: none !important;
@@ -168,7 +157,7 @@ h1, h2, h3, h4,
 
 .aurelia-search-bar-grid {
     display: grid;
-    grid-template-columns: 1fr 1fr 1.45fr auto;
+    grid-template-columns: minmax(0, 1.65fr) minmax(0, 1.2fr) auto;
     gap: 14px;
     align-items: end;
 }
@@ -1271,77 +1260,6 @@ header.aurelia-header .aurelia-nav-cta:hover {
         scroll-margin-top: 76px;
     }
 
-    /* Break Hero out of 100vh + position:absolute lock so fixed header and inner blocks never collide */
-    #section-intro .v-center {
-        min-height: 0;
-        height: auto;
-        display: block;
-        background: transparent;
-    }
-
-    #section-intro .swiper {
-        position: relative !important;
-        height: auto !important;
-    }
-
-    #section-intro .swiper-wrapper {
-        align-items: stretch;
-    }
-
-    #section-intro .swiper-slide {
-        height: auto !important;
-        display: flex;
-    }
-
-    #section-intro .swiper-inner {
-        position: relative !important;
-        top: auto !important;
-        width: 100%;
-        height: auto !important;
-        min-height: 100vh;
-        min-height: 100svh;
-        display: flex;
-        align-items: center;
-        padding: 92px 0 72px;
-        background-size: cover !important;
-        background-position: center center !important;
-    }
-
-    #section-intro .sw-overlay {
-        position: absolute !important;
-        inset: 0;
-        z-index: 0;
-        pointer-events: none;
-    }
-
-    #section-intro .swiper-inner > .abs.abs-centered {
-        z-index: 1;
-        pointer-events: none;
-    }
-
-    #section-intro .sw-caption {
-        position: relative !important;
-        top: auto !important;
-        transform: none !important;
-        width: 100%;
-        z-index: 3 !important;
-    }
-
-    #section-intro .spacer-double,
-    #section-intro .spacer-single {
-        display: none;
-    }
-
-    #section-intro .sw-caption .row {
-        --bs-gutter-y: 0;
-    }
-}
-
-@media (min-width: 768px) and (max-width: 992px) {
-    #section-intro .sw-caption {
-        padding-left: 64px;
-        padding-right: 64px;
-    }
 }
 
 @media (max-width: 991px) {
@@ -1367,80 +1285,6 @@ header.aurelia-header .aurelia-nav-cta:hover {
 }
 
 @media (max-width: 767px) {
-    #section-intro .slider-extra {
-        margin-bottom: 10px !important;
-    }
-
-    #section-intro h1.slider-title {
-        font-size: clamp(28px, 7.6vw, 36px) !important;
-        line-height: 1.2 !important;
-        letter-spacing: -0.01em !important;
-        margin-bottom: 14px !important;
-    }
-
-    #section-intro p.slider-teaser {
-        font-size: 14.5px !important;
-        line-height: 1.6 !important;
-        padding-left: 4px !important;
-        padding-right: 4px !important;
-        margin-bottom: 0 !important;
-    }
-
-    #section-intro .spacer-30 {
-        height: 18px;
-    }
-
-    #section-intro .sw-text-wrapper .btn-main {
-        margin-bottom: 0 !important;
-    }
-
-    #section-intro .swiper-inner > .abs.abs-centered.w-40 {
-        width: 65%;
-        max-width: 260px;
-    }
-
-    #section-intro .swiper-button-prev,
-    #section-intro .swiper-button-next {
-        top: auto !important;
-        bottom: 16px !important;
-        margin-top: 0 !important;
-        width: 34px !important;
-        height: 34px !important;
-        border-radius: 50% !important;
-        background: rgba(24, 24, 24, 0.55);
-        border: 1px solid rgba(255, 255, 255, 0.25);
-        z-index: 10;
-    }
-
-    #section-intro .swiper-button-prev::after,
-    #section-intro .swiper-button-next::after {
-        font-size: 13px !important;
-    }
-
-    #section-intro .swiper-button-prev {
-        left: 20px !important;
-        right: auto !important;
-    }
-
-    #section-intro .swiper-button-next {
-        left: 62px !important;
-        right: auto !important;
-    }
-
-    #section-intro .swiper-pagination {
-        bottom: 23px !important;
-        right: 20px !important;
-        left: auto !important;
-        width: auto !important;
-        font-size: 16px !important;
-        line-height: 1;
-        z-index: 10;
-    }
-
-    #section-intro .swiper-pagination-current,
-    #section-intro .swiper-pagination-total {
-        font-size: 16px !important;
-    }
 
     .aurelia-room-card {
         grid-template-columns: 1fr;
@@ -1562,5 +1406,808 @@ header.aurelia-header .aurelia-nav-cta:hover {
         width: 20px !important;
         height: 20px !important;
         font-size: 11px !important;
+    }
+}
+
+/* =========================================================
+   STAFF DESIGN SYSTEM THEME
+   Matches frontend-staff: cream + gold, DM Sans / Georgia,
+   square edges, thin borders and soft shadows.
+   ========================================================= */
+
+.aurelia-booking-section {
+    background: var(--aurelia-bg);
+    border-top: 1px solid var(--aurelia-border);
+    border-bottom: 1px solid var(--aurelia-border);
+    color: var(--aurelia-text);
+}
+
+.aurelia-booking-heading h2 {
+    margin-bottom: 10px;
+    font-family: Georgia, 'Times New Roman', serif;
+    font-size: clamp(34px, 3.6vw, 48px);
+    font-weight: 400;
+    letter-spacing: -.03em;
+}
+
+.aurelia-booking-heading p {
+    color: var(--aurelia-muted);
+    font-size: 14px;
+}
+
+.aurelia-booking-eyebrow {
+    font-size: 11px;
+    font-weight: 600;
+    letter-spacing: .22em;
+}
+
+/* Stepper — staff navigation chips */
+.aurelia-step-item {
+    padding: 10px 16px;
+    border-radius: 0;
+    font-size: 11px;
+    font-weight: 600;
+    letter-spacing: .08em;
+    text-transform: uppercase;
+}
+
+.aurelia-step-item.is-active {
+    background: var(--aurelia-surface);
+    color: var(--aurelia-text);
+    box-shadow: inset 3px 0 var(--aurelia-primary);
+}
+
+.aurelia-step-item.is-completed {
+    border-color: #cdb99f;
+    color: var(--aurelia-primary-dark);
+}
+
+.aurelia-step-num {
+    border-radius: 50%;
+    background: #f4eadc;
+    color: var(--aurelia-primary-dark);
+    font-size: 11px;
+    font-weight: 600;
+}
+
+.aurelia-step-item.is-active .aurelia-step-num {
+    background: var(--aurelia-primary);
+    color: #fff;
+}
+
+.aurelia-step-item.is-completed .aurelia-step-num {
+    background: #f4eadc;
+    color: var(--aurelia-primary-dark);
+}
+
+.aurelia-step-divider {
+    background: var(--aurelia-border);
+}
+
+/* Search panel & fields */
+.aurelia-search-panel {
+    padding: 22px 24px;
+    border: 1px solid var(--aurelia-border);
+    border-radius: 0;
+    background: var(--aurelia-surface);
+    box-shadow: 0 12px 34px rgba(59, 48, 39, .045);
+}
+
+.aurelia-field label {
+    margin: 0;
+    color: #5d554e;
+    font-size: 11px;
+    font-weight: 600;
+    letter-spacing: .06em;
+    line-height: 1.2;
+    text-transform: uppercase;
+}
+
+.aurelia-field input,
+.aurelia-field textarea,
+.aurelia-field select,
+.aurelia-occupancy-trigger,
+.aurelia-room-select,
+.aurelia-room-modal input,
+.aurelia-room-modal select {
+    border: 1px solid var(--aurelia-border);
+    border-radius: 0;
+    background: #fff;
+    color: var(--aurelia-text);
+    font-size: 13px;
+}
+
+.aurelia-field input,
+.aurelia-field select {
+    min-height: 44px;
+}
+
+.aurelia-occupancy-trigger {
+    height: 52px;
+    min-height: 52px;
+    padding: 0 14px;
+}
+
+.aurelia-field input:focus,
+.aurelia-field textarea:focus,
+.aurelia-field select:focus,
+.aurelia-occupancy-trigger:hover,
+.aurelia-occupancy-trigger[aria-expanded="true"] {
+    border-color: var(--aurelia-primary);
+    box-shadow: 0 0 0 3px rgba(204, 154, 132, .12);
+}
+
+.aurelia-occupancy-popover {
+    border: 1px solid var(--aurelia-border);
+    border-radius: 0;
+    background: var(--aurelia-surface);
+    box-shadow: 0 14px 30px rgba(59, 48, 39, .14);
+}
+
+.aurelia-occupancy-row {
+    border-bottom: 1px solid #f0ebe5;
+}
+
+.aurelia-occupancy-label strong {
+    font-size: 13px;
+    font-weight: 600;
+}
+
+.aurelia-occupancy-label small {
+    font-size: 11px;
+    color: var(--aurelia-muted);
+}
+
+.aurelia-counter {
+    border: 1px solid var(--aurelia-border);
+    border-radius: 0;
+    background: #fff;
+}
+
+.aurelia-counter button {
+    background: #fbfaf8;
+    color: var(--aurelia-primary-dark);
+    font-size: 17px;
+}
+
+.aurelia-counter button:hover:not(:disabled) {
+    background: #f4eee7;
+}
+
+.aurelia-occupancy-done {
+    border: 1px solid var(--aurelia-primary);
+    border-radius: 0;
+    background: transparent;
+    color: var(--aurelia-primary-dark);
+    font-size: 11px;
+    font-weight: 600;
+    letter-spacing: .06em;
+    text-transform: uppercase;
+}
+
+.aurelia-occupancy-done:hover {
+    background: var(--aurelia-primary);
+    color: #fff;
+}
+
+/* Buttons — staff primary / secondary */
+.aurelia-primary-button {
+    min-height: 44px;
+    padding: 0 20px;
+    border: 1px solid var(--aurelia-primary);
+    border-radius: 0;
+    background: var(--aurelia-primary);
+    color: #fff;
+    font-size: 12px;
+    font-weight: 600;
+    letter-spacing: .04em;
+    text-transform: uppercase;
+}
+
+.aurelia-primary-button:hover:not(:disabled) {
+    border-color: var(--aurelia-primary-dark);
+    background: var(--aurelia-primary-dark);
+}
+
+.aurelia-outline-button,
+.aurelia-back-button {
+    border: 1px solid var(--aurelia-primary);
+    border-radius: 0;
+    background: transparent;
+    color: var(--aurelia-primary-dark);
+    font-size: 12px;
+    font-weight: 600;
+    letter-spacing: .04em;
+}
+
+.aurelia-outline-button:hover:not(:disabled),
+.aurelia-back-button:hover:not(:disabled) {
+    border-color: var(--aurelia-primary);
+    background: var(--aurelia-primary);
+    color: #fff;
+}
+
+.aurelia-text-link,
+.aurelia-room-detail {
+    color: var(--aurelia-primary-dark);
+    font-size: 12px;
+}
+
+.aurelia-text-link:hover,
+.aurelia-room-detail:hover {
+    color: var(--aurelia-text);
+    text-decoration: underline;
+}
+
+/* Results heading & recommendation */
+.aurelia-results-heading h3 {
+    font-family: Georgia, 'Times New Roman', serif;
+    font-weight: 400;
+    letter-spacing: -.02em;
+}
+
+.aurelia-recommend-box {
+    border: 1px solid var(--aurelia-border);
+    border-radius: 0;
+    background: #fbfaf8;
+    box-shadow: none;
+}
+
+.aurelia-recommend-info > span {
+    color: var(--aurelia-primary-dark);
+    font-size: 10px;
+    font-weight: 600;
+    letter-spacing: .12em;
+    text-transform: uppercase;
+}
+
+/* Room cards — staff room-card language */
+.aurelia-room-card {
+    border: 1px solid var(--aurelia-border);
+    border-radius: 0;
+    background: var(--aurelia-surface);
+    box-shadow: 0 10px 25px rgba(91, 72, 52, .035);
+    transition: transform .18s ease, box-shadow .18s ease, border-color .18s ease;
+}
+
+.aurelia-room-card:hover {
+    border-color: #cdb99f;
+    box-shadow: 0 12px 28px rgba(59, 48, 39, .11);
+    transform: translateY(-2px);
+}
+
+.aurelia-room-card.is-selected {
+    border-color: var(--aurelia-primary);
+    box-shadow: 0 0 0 3px rgba(204, 154, 132, .14);
+}
+
+.aurelia-room-media,
+.aurelia-room-media img {
+    border-radius: 0;
+}
+
+.aurelia-room-tag {
+    color: var(--aurelia-primary);
+    font-size: 10px;
+    font-weight: 600;
+    letter-spacing: .16em;
+}
+
+.aurelia-room-content h4 {
+    font-size: 24px;
+    font-weight: 400;
+    letter-spacing: -.02em;
+}
+
+.aurelia-room-desc {
+    color: var(--aurelia-muted);
+    font-size: 13px;
+    line-height: 1.55;
+}
+
+.aurelia-room-meta span {
+    color: var(--aurelia-muted);
+    font-size: 12px;
+}
+
+.aurelia-room-stock-badge {
+    padding: 5px 9px;
+    border-radius: 20px;
+    background: #e3f1ed;
+    color: #4f7d72;
+    font-size: 10px;
+    font-weight: 600;
+}
+
+.aurelia-perk-badge {
+    padding: 4px 9px;
+    border: 0;
+    border-radius: 20px;
+    background: #f4eadc;
+    color: var(--aurelia-primary-dark);
+    font-size: 10.5px;
+    font-weight: 500;
+}
+
+.aurelia-room-stay-label,
+.aurelia-room-night-rate {
+    color: var(--aurelia-muted);
+    font-size: 11px;
+}
+
+.aurelia-room-price {
+    font-family: Georgia, 'Times New Roman', serif;
+    font-size: 22px;
+    font-weight: 400;
+    color: var(--aurelia-text);
+}
+
+.aurelia-room-select {
+    min-height: 38px;
+    height: 38px;
+    padding: 0 10px;
+}
+
+.aurelia-capacity-hint {
+    border-radius: 0;
+    background: #f7ecd9;
+    color: #9b754c;
+}
+
+/* Sticky summary — staff panel */
+.aurelia-booking-summary {
+    border: 1px solid var(--aurelia-border);
+    border-radius: 0;
+    background: var(--aurelia-surface);
+    box-shadow: 0 12px 34px rgba(59, 48, 39, .045);
+}
+
+.aurelia-booking-summary h4 {
+    font-family: Georgia, 'Times New Roman', serif;
+    font-size: 21px;
+    font-weight: 400;
+    letter-spacing: -.02em;
+}
+
+.aurelia-summary-date-box {
+    border: 1px solid var(--aurelia-border);
+    border-radius: 0;
+    background: #fbfaf8;
+}
+
+.aurelia-summary-row {
+    border-bottom: 1px solid #f0ebe5;
+}
+
+.aurelia-summary-row span {
+    color: var(--aurelia-muted);
+    font-size: 12px;
+}
+
+.aurelia-summary-row strong {
+    color: var(--aurelia-text);
+    font-size: 13px;
+    font-weight: 600;
+}
+
+.aurelia-summary-selected-header {
+    border-bottom: 1px solid #f0ebe5;
+}
+
+.aurelia-summary-room-items li {
+    border-bottom: 1px solid #f0ebe5;
+    font-size: 13px;
+}
+
+.aurelia-summary-total strong {
+    font-family: Georgia, 'Times New Roman', serif;
+    font-size: 24px;
+    font-weight: 400;
+    color: var(--aurelia-text);
+}
+
+.aurelia-summary-note {
+    color: var(--aurelia-muted);
+    font-size: 11px;
+    line-height: 1.6;
+}
+
+/* Guest & confirmation cards */
+.aurelia-guest-card,
+.aurelia-confirm-card {
+    border: 1px solid var(--aurelia-border);
+    border-radius: 0;
+    background: var(--aurelia-surface);
+    box-shadow: 0 12px 34px rgba(59, 48, 39, .045);
+}
+
+.aurelia-guest-header h3,
+.aurelia-confirm-card h3 {
+    font-size: 28px;
+    font-weight: 400;
+    letter-spacing: -.02em;
+}
+
+.aurelia-guest-policy {
+    color: var(--aurelia-muted);
+    font-size: 11px;
+    line-height: 1.6;
+}
+
+.aurelia-confirm-badge {
+    border-radius: 20px;
+    background: #e3f1ed;
+    color: #4f7d72;
+    font-size: 11px;
+    font-weight: 600;
+    letter-spacing: .08em;
+}
+
+.aurelia-confirm-code-box {
+    border: 2px dashed var(--aurelia-border);
+    border-radius: 0;
+    background: #fbfaf8;
+}
+
+.aurelia-confirm-code-box strong {
+    font-family: Georgia, 'Times New Roman', serif;
+    font-weight: 400;
+    color: var(--aurelia-primary-dark);
+}
+
+.aurelia-confirm-block h5 {
+    font-weight: 600;
+}
+
+.aurelia-confirm-block p span {
+    color: var(--aurelia-muted);
+}
+
+/* Room detail modal */
+.aurelia-room-modal-backdrop {
+    background: rgba(37, 35, 33, .48);
+}
+
+.aurelia-room-modal-content {
+    border: 1px solid rgba(255, 255, 255, .45);
+    border-radius: 0;
+    background: var(--aurelia-surface);
+    box-shadow: 0 24px 70px rgba(41, 31, 22, .2);
+}
+
+.aurelia-modal-close {
+    display: grid;
+    width: 34px;
+    height: 34px;
+    place-items: center;
+    border-radius: 0;
+    color: var(--aurelia-muted);
+    font-size: 25px;
+    line-height: 1;
+}
+
+.aurelia-modal-close:hover {
+    color: var(--aurelia-text);
+}
+
+.aurelia-modal-body h3 {
+    font-size: 30px;
+    font-weight: 400;
+    letter-spacing: -.02em;
+}
+
+.aurelia-modal-meta span {
+    color: var(--aurelia-muted);
+    font-size: 12px;
+}
+
+.aurelia-modal-price span,
+.aurelia-modal-price small {
+    color: var(--aurelia-muted);
+    font-size: 11px;
+}
+
+.aurelia-modal-price strong {
+    font-family: Georgia, 'Times New Roman', serif;
+    font-weight: 400;
+    color: var(--aurelia-text);
+}
+
+/* Alerts */
+.aurelia-error {
+    color: #a7625d;
+    font-size: 12px;
+}
+
+.aurelia-capacity-warning {
+    border: 1px solid #efc9c4;
+    border-radius: 0;
+    background: #fff1ef;
+    color: #a45149;
+}
+
+/* Performance: the frosted circle uses a costly backdrop blur on every scroll frame */
+.box-slider-decor {
+    -webkit-backdrop-filter: none !important;
+    backdrop-filter: none !important;
+    background: rgba(255, 255, 255, .05);
+}
+
+/* Performance: remove the heavy blur used by the decorative shape masks */
+.shape-mask-1 {
+    -webkit-backdrop-filter: none !important;
+    backdrop-filter: none !important;
+    background: rgba(255, 255, 255, .04);
+}
+
+/* WOW.js is disabled, so keep its targets visible instead of waiting for scroll */
+.wow {
+    visibility: visible !important;
+}
+
+/* Stay dates + calendar range picker (matches the staff Reservations picker) */
+.aurelia-dates-wrap {
+    position: relative;
+}
+
+.aurelia-dates-trigger {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr) auto;
+    align-items: center;
+    width: 100%;
+    height: 52px;
+    min-height: 52px;
+    column-gap: 12px;
+    padding: 0 12px;
+    border: 1px solid var(--aurelia-border);
+    border-radius: 0;
+    background: #fff;
+    color: var(--aurelia-text);
+    font: inherit;
+    line-height: 1.2;
+    text-align: left;
+    cursor: pointer;
+    transition: border-color .2s ease, box-shadow .2s ease;
+}
+
+.aurelia-dates-trigger:hover,
+.aurelia-dates-trigger[aria-expanded="true"] {
+    border-color: var(--aurelia-primary);
+    box-shadow: 0 0 0 3px rgba(204, 154, 132, .12);
+}
+
+.aurelia-search-submit .aurelia-primary-button {
+    height: 52px;
+    min-height: 52px;
+}
+
+.aurelia-dates-part {
+    display: grid;
+    gap: 1px;
+    min-width: 0;
+}
+
+.aurelia-dates-part small {
+    color: var(--aurelia-muted);
+    font-size: 9px;
+    font-weight: 600;
+    letter-spacing: .06em;
+    line-height: 1.2;
+    text-transform: uppercase;
+}
+
+.aurelia-dates-part strong {
+    color: var(--aurelia-text);
+    font-size: 13px;
+    font-weight: 600;
+    line-height: 1.2;
+    white-space: nowrap;
+}
+
+.aurelia-dates-arrow {
+    color: var(--aurelia-primary);
+    font-size: 15px;
+    flex-shrink: 0;
+}
+
+.aurelia-dates-nights {
+    justify-self: end;
+    padding: 4px 8px;
+    border-radius: 20px;
+    background: #f4eadc;
+    color: var(--aurelia-primary-dark);
+    font-size: 10px;
+    font-weight: 600;
+    line-height: 1.2;
+    white-space: nowrap;
+}
+
+.aurelia-calendar {
+    position: absolute;
+    z-index: 130;
+    top: calc(100% + 8px);
+    left: 0;
+    width: min(390px, calc(100vw - 40px));
+    padding: 14px;
+    border: 1px solid var(--aurelia-border);
+    border-radius: 0;
+    background: var(--aurelia-surface);
+    box-shadow: 0 16px 40px rgba(37, 35, 33, .14);
+}
+
+.aurelia-calendar[hidden] {
+    display: none !important;
+}
+
+.aurelia-calendar-summary {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    margin-bottom: 10px;
+    padding-bottom: 10px;
+    border-bottom: 1px solid var(--aurelia-border);
+}
+
+.aurelia-calendar-summary > span:not(.aurelia-calendar-arrow):not(.aurelia-calendar-nights) {
+    display: grid;
+    flex: 1;
+    gap: 1px;
+    min-width: 0;
+}
+
+.aurelia-calendar-summary small {
+    color: var(--aurelia-muted);
+    font-size: 9px;
+    letter-spacing: .06em;
+    line-height: 1.2;
+    text-transform: uppercase;
+}
+
+.aurelia-calendar-summary strong {
+    color: var(--aurelia-text);
+    font-size: 12px;
+    font-weight: 600;
+    line-height: 1.2;
+    white-space: nowrap;
+}
+
+.aurelia-calendar-arrow {
+    color: var(--aurelia-primary);
+    font-size: 15px;
+}
+
+.aurelia-calendar-nights {
+    margin-left: auto;
+    padding: 4px 8px;
+    border-radius: 20px;
+    background: #f4eadc;
+    color: var(--aurelia-primary-dark);
+    font-size: 10px;
+    font-weight: 600;
+    line-height: 1.2;
+    white-space: nowrap;
+}
+
+.aurelia-calendar-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    margin-bottom: 8px;
+}
+
+.aurelia-calendar-head strong {
+    color: var(--aurelia-text);
+    font-family: Georgia, 'Times New Roman', serif;
+    font-size: 16px;
+    font-weight: 400;
+}
+
+.aurelia-calendar-nav {
+    display: grid;
+    width: 30px;
+    height: 30px;
+    place-items: center;
+    border: 1px solid var(--aurelia-border);
+    border-radius: 0;
+    background: var(--aurelia-surface);
+    color: var(--aurelia-primary-dark);
+    font-size: 18px;
+    line-height: 1;
+    cursor: pointer;
+}
+
+.aurelia-calendar-nav:hover {
+    border-color: var(--aurelia-primary);
+    background: #fbf6ef;
+}
+
+.aurelia-calendar-weekdays,
+.aurelia-calendar-grid {
+    display: grid;
+    grid-template-columns: repeat(7, 1fr);
+    gap: 4px;
+}
+
+.aurelia-calendar-weekdays {
+    margin-bottom: 4px;
+}
+
+.aurelia-calendar-weekdays span {
+    color: var(--aurelia-muted);
+    font-size: 9px;
+    letter-spacing: .06em;
+    text-align: center;
+    text-transform: uppercase;
+}
+
+.aurelia-calendar-day {
+    display: grid;
+    height: 34px;
+    place-items: center;
+    padding: 0;
+    border: 1px solid transparent;
+    border-radius: 2px;
+    background: transparent;
+    color: var(--aurelia-text);
+    font: inherit;
+    font-size: 12px;
+    cursor: pointer;
+}
+
+.aurelia-calendar-day:hover:not(:disabled) {
+    border-color: #e2d3bf;
+    background: #fbf6ef;
+}
+
+.aurelia-calendar-day.is-outside {
+    color: #c4bcb3;
+}
+
+.aurelia-calendar-day.is-today {
+    box-shadow: inset 0 0 0 1px var(--aurelia-primary);
+}
+
+.aurelia-calendar-day.is-in-range {
+    background: #f4eadc;
+}
+
+.aurelia-calendar-day.is-start,
+.aurelia-calendar-day.is-end {
+    border-color: var(--aurelia-primary);
+    background: var(--aurelia-primary);
+    color: #fff;
+}
+
+.aurelia-calendar-day.is-start:hover,
+.aurelia-calendar-day.is-end:hover {
+    border-color: var(--aurelia-primary-dark);
+    background: var(--aurelia-primary-dark);
+}
+
+.aurelia-calendar-day:disabled {
+    color: #d3ccc4;
+    opacity: .6;
+    cursor: not-allowed;
+}
+
+.aurelia-calendar-hint {
+    margin-top: 8px;
+    color: var(--aurelia-muted);
+    font-size: 11px;
+    text-align: center;
+}
+
+@media (max-width: 575px) {
+    .aurelia-dates-trigger {
+        gap: 8px;
+    }
+
+    .aurelia-dates-part strong {
+        font-size: 12px;
+    }
+
+    .aurelia-dates-nights {
+        font-size: 9px;
     }
 }

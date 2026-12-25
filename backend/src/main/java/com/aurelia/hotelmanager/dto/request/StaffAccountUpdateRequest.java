@@ -9,19 +9,19 @@ import lombok.Data;
 @Data
 public class StaffAccountUpdateRequest {
 
-    @NotBlank(message = "Họ tên là bắt buộc")
+    @NotBlank(message = "Full name is required")
     private String fullName;
 
-    @NotBlank(message = "Email là bắt buộc")
-    @Email(message = "Email không hợp lệ")
+    @NotBlank(message = "Email is required")
+    @Email(message = "Email is invalid")
     private String email;
 
     private String department;
 
-    @NotBlank(message = "Vai trò là bắt buộc")
+    @NotBlank(message = "Role is required")
     private String roleName;
 
-    @NotNull(message = "Trạng thái tài khoản là bắt buộc")
+    @NotNull(message = "Account status is required")
     private Boolean enabled;
 
     private AccountStatus status;

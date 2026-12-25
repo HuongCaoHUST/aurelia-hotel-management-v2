@@ -1,0 +1,254 @@
+name: CI / Docker Publish
+
+on:
+  push:
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  backend-test:
+    name: Backend tests (Maven)
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+
+    steps:
+      - name: Checkout source
+        uses: actions/checkout@v4
+
+      - name: Set up JDK 22
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '22'
+          cache: maven
+
+      - name: Run backend tests
+        working-directory: backend
+        run: mvn -B -ntp test
+
+  frontend-build:
+    name: Frontend build (staff + customer)
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+
+    steps:
+      - name: Checkout source
+        uses: actions/checkout@v4
+
+      - name: Set up Node 22
+        uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+          cache: npm
+          cache-dependency-path: |
+            frontend-staff/package-lock.json
+            frontend-customer/package-lock.json
+
+      - name: Test shared package
+        working-directory: packages/shared
+        run: npm test
+
+      - name: Test & build staff UI
+        working-directory: frontend-staff
+        run: |
+          npm ci
+          npm test --if-present
+          npm run build
+
+      - name: Test & build customer UI
+        working-directory: frontend-customer
+        run: |
+          npm ci
+          npm test --if-present
+          npm run build
+
+  publish:
+    name: Build & push images to Docker Hub
+    if: github.event_name == 'workflow_dispatch' || (github.event_name == 'push' && (github.ref == 'refs/heads/master' || github.ref == 'refs/heads/main'))
+    needs:
+      - backend-test
+      - frontend-build
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+
+    steps:
+      - name: Checkout source
+        uses: actions/checkout@v4
+
+      - name: Set up Docker Buildx
+        uses: docker/setup-buildx-action@v3
+
+      - name: Login Docker Hub
+        uses: docker/login-action@v3
+        with:
+          username: ${{ secrets.DOCKER_USERNAME }}
+          password: ${{ secrets.DOCKER_PASSWORD }}
+
+      - name: Build & Push backend
+        uses: docker/build-push-action@v5
+        with:
+          context: ./backend
+          push: true
+          tags: ${{ secrets.DOCKER_USERNAME }}/aurelia-backend:latest
+
+      - name: Build & Push staff UI
+        uses: docker/build-push-action@v5
+        with:
+          context: .
+          file: ./frontend-staff/Dockerfile
+          push: true
+          build-args: |
+            VITE_API_BASE_URL=/api
+            VITE_BASE_PATH=/staff/
+          tags: ${{ secrets.DOCKER_USERNAME }}/aurelia-staff:latest
+
+      - name: Build & Push customer UI
+        uses: docker/build-push-action@v5
+        with:
+          context: ./frontend-customer
+          push: true
+          build-args: |
+            VITE_API_BASE_URL=/api
+            VITE_BASE_PATH=/
+          tags: ${{ secrets.DOCKER_USERNAME }}/aurelia-customer:latest
+
+      - name: Build & Push mobile app
+        uses: docker/build-push-action@v5
+        with:
+          context: ./mobile-app
+          push: true
+          tags: ${{ secrets.DOCKER_USERNAME }}/aurelia-mobile:latest
+
+  deploy:
+    name: Deploy
+    if: github.event_name == 'workflow_dispatch' || (github.event_name == 'push' && (github.ref == 'refs/heads/master' || github.ref == 'refs/heads/main'))
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    needs:
+      - publish
+
+    steps:
+      - name: Deploy
+        uses: appleboy/ssh-action@v1
+        with:
+          host: ${{ secrets.VPS_HOST }}
+          username: ${{ secrets.VPS_USER }}
+          key: ${{ secrets.VPS_SSH_KEY }}
+          script_stop: true
+          script: |
+            cd ${{ secrets.VPS_APP_DIR }}
+
+            # Always deploy the exact images built by this workflow, even if the
+            # server .env still maps a service to an old/wrong image.
+            export BACKEND_IMAGE="${{ secrets.DOCKER_USERNAME }}/aurelia-backend:latest"
+            export STAFF_IMAGE="${{ secrets.DOCKER_USERNAME }}/aurelia-staff:latest"
+            export CUSTOMER_IMAGE="${{ secrets.DOCKER_USERNAME }}/aurelia-customer:latest"
+            export MOBILE_IMAGE="${{ secrets.DOCKER_USERNAME }}/aurelia-mobile:latest"
+
+            if [ "$STAFF_IMAGE" = "$CUSTOMER_IMAGE" ]; then
+              echo "ERROR: STAFF_IMAGE and CUSTOMER_IMAGE point to the same image"
+              exit 1
+            fi
+
+            # Keep compose/nginx config in sync when the VPS checkout is clean.
+            if [ -d .git ]; then
+              git pull --ff-only || echo "WARN: could not update VPS checkout; using current files"
+            fi
+
+            docker compose -f docker-compose.deploy.yml pull
+            docker compose -f docker-compose.deploy.yml up -d --remove-orphans
+            docker compose -f docker-compose.deploy.yml up -d --no-deps --force-recreate staff customer mobile nginx
+
+            echo "Waiting for mobile Expo tunnel URL ..."
+            mobile_log="./mobile-expo.log"
+            mobile_url_file="./mobile-url.txt"
+            rm -f "$mobile_url_file"
+            mobile_url=""
+            for i in $(seq 1 60); do
+              docker compose -f docker-compose.deploy.yml logs --no-color --tail=500 mobile 2>&1 \
+                | tr -d '\r' \
+                | sed -r 's/\x1B\[[0-9;?]*[A-Za-z]//g' > "$mobile_log" || true
+              mobile_url=$(grep -Eo 'exp[s]?://[^[:space:]]+' "$mobile_log" | tail -n 1 || true)
+              if [ -n "$mobile_url" ]; then
+                break
+              fi
+              sleep 2
+            done
+            if [ -n "$mobile_url" ]; then
+              printf '%s\n' "$mobile_url" > "$mobile_url_file"
+              echo "Expo URL: $mobile_url"
+            else
+              echo "WARN: Expo tunnel URL not ready after 120s; inspect mobile-expo.log"
+              docker compose -f docker-compose.deploy.yml logs --no-color --tail=80 mobile || true
+            fi
+
+            echo "Waiting for the staff portal at /staff/ ..."
+            staff_ok=0
+            for i in $(seq 1 15); do
+              if curl -fsS http://localhost/staff/ | grep -q "Aurelia Staff Portal"; then
+                staff_ok=1
+                break
+              fi
+              sleep 3
+            done
+            if [ "$staff_ok" != "1" ]; then
+              echo "ERROR: /staff/ is not serving the staff portal"
+              curl -s http://localhost/staff/ | head -n 5 || true
+              exit 1
+            fi
+
+            echo "Waiting for the customer site at / ..."
+            customer_ok=0
+            for i in $(seq 1 15); do
+              if curl -fsS http://localhost/ | grep -q "aurelia-booking-section"; then
+                customer_ok=1
+                break
+              fi
+              sleep 3
+            done
+            if [ "$customer_ok" != "1" ]; then
+              echo "ERROR: / is not serving the customer site"
+              curl -s http://localhost/ | head -n 5 || true
+              exit 1
+            fi
+
+            echo "Deploy verified: staff at /staff/ and customer at /"
+
+      - name: Download mobile Expo logs
+        if: always()
+        env:
+          VPS_HOST: ${{ secrets.VPS_HOST }}
+          VPS_USER: ${{ secrets.VPS_USER }}
+          VPS_SSH_KEY: ${{ secrets.VPS_SSH_KEY }}
+          VPS_APP_DIR: ${{ secrets.VPS_APP_DIR }}
+        run: |
+          set -euo pipefail
+          mkdir -p ~/.ssh mobile-logs
+          printf '%s\n' "$VPS_SSH_KEY" > ~/.ssh/aurelia_deploy_key
+          chmod 600 ~/.ssh/aurelia_deploy_key
+          ssh-keyscan -H "$VPS_HOST" >> ~/.ssh/known_hosts 2>/dev/null
+          printf -v remote_log '%q' "$VPS_APP_DIR/mobile-expo.log"
+          printf -v remote_url '%q' "$VPS_APP_DIR/mobile-url.txt"
+          ssh -i ~/.ssh/aurelia_deploy_key "$VPS_USER@$VPS_HOST" "cat $remote_log" > mobile-logs/mobile-expo.log || true
+          ssh -i ~/.ssh/aurelia_deploy_key "$VPS_USER@$VPS_HOST" "cat $remote_url" > mobile-logs/mobile-url.txt || true
+          if [ -s mobile-logs/mobile-url.txt ]; then
+            echo "### Mobile Expo URL" >> "$GITHUB_STEP_SUMMARY"
+            echo '```' >> "$GITHUB_STEP_SUMMARY"
+            cat mobile-logs/mobile-url.txt >> "$GITHUB_STEP_SUMMARY"
+            echo '```' >> "$GITHUB_STEP_SUMMARY"
+          fi
+
+      - name: Upload mobile Expo logs
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: mobile-expo-logs
+          path: mobile-logs/
+          if-no-files-found: warn

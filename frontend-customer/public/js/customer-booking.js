@@ -5,24 +5,30 @@ document.addEventListener("DOMContentLoaded", () => {
     if (!searchForm) return;
 
     const API_BASE = "/api/public/booking";
-    const AVAILABILITY_ENDPOINT = "/api/public/rooms/search"; // Thay bằng endpoint tìm phòng trống mới của bạn
+    const AVAILABILITY_ENDPOINT = "/api/public/rooms/search"; // Replace with your own availability endpoint
 
-    // Các phần tử thanh tìm kiếm
+    // Search bar elements
     const checkinInput = $("booking-checkin");
     const checkoutInput = $("booking-checkout");
+    const datesWrap = document.querySelector(".aurelia-dates-wrap");
+    const datesTrigger = $("booking-dates-trigger");
+    const calendarEl = $("booking-calendar");
+    const checkinLabel = $("booking-checkin-label");
+    const checkoutLabel = $("booking-checkout-label");
+    const nightsLabelEl = $("booking-nights-label");
     const occupancyTrigger = $("booking-occupancy-trigger");
     const occupancyPopover = $("booking-occupancy-popover");
     const occupancyText = $("booking-occupancy-text");
     const occupancyDoneBtn = $("booking-occupancy-done");
     const searchError = $("booking-search-error");
 
-    // Các phần tử Bước 1 & Gợi ý
+    // Step 1 & recommendation elements
     const stayInfoEl = $("booking-stay-info");
     const recommendBox = $("aurelia-smart-recommend");
     const recommendText = $("aurelia-recommend-text");
     const applyRecommendBtn = $("aurelia-apply-recommend");
 
-    // Danh sách thẻ phòng từ HTML
+    // Room cards from the HTML
     const roomCards = Array.from(document.querySelectorAll(".aurelia-room-card"));
     const roomList = roomCards.map((card) => ({
         card,
@@ -39,7 +45,7 @@ document.addEventListener("DOMContentLoaded", () => {
         description: card.dataset.description || ""
     }));
 
-    // Modal chi tiết phòng
+    // Room detail modal
     const roomModal = $("aurelia-room-modal");
     const modalImage = $("aurelia-modal-image");
     const modalTitle = $("aurelia-modal-title");
@@ -51,27 +57,25 @@ document.addEventListener("DOMContentLoaded", () => {
     const modalSelectBtn = $("aurelia-modal-select");
     let activeModalRoom = null;
 
-    // Hàm tiện ích định dạng
-    const formatMoney = (amount) => `${Number(amount || 0).toLocaleString("vi-VN")}đ`;
+    // Formatting helpers
+    const formatMoney = (amount) => `${Number(amount || 0).toLocaleString("en-US")} VND`;
 
-    const toDateStr = (date) => {
-        const y = date.getFullYear();
-        const m = String(date.getMonth() + 1).padStart(2, "0");
-        const d = String(date.getDate()).padStart(2, "0");
-        return `${y}-${m}-${d}`;
-    };
+    const pluralize = (n, singular, plural) => `${n} ${n === 1 ? singular : plural}`;
+    const nightsLabel = (n) => pluralize(n, "night", "nights");
+    const adultsLabel = (n) => pluralize(n, "adult", "adults");
+    const childrenLabel = (n) => pluralize(n, "child", "children");
+    const roomsLabel = (n) => pluralize(n, "room", "rooms");
+    const guestsLabel = (n) => pluralize(n, "guest", "guests");
 
-    const parseDateStr = (str) => {
-        if (!str) return null;
-        const [y, m, d] = str.split("-").map(Number);
-        return new Date(y, m - 1, d);
-    };
-
-    const formatDisplayDate = (str) => {
-        const d = parseDateStr(str);
-        if (!d) return "—";
-        return `${String(d.getDate()).padStart(2, "0")}/${String(d.getMonth() + 1).padStart(2, "0")}/${d.getFullYear()}`;
-    };
+    // Pure date helpers (also covered by node:test in test/date-utils.test.js)
+    const {
+        toDateStr,
+        parseDateStr,
+        formatDisplayDate,
+        nightsBetween,
+        buildMonthGrid,
+        pickRange
+    } = window.AureliaDateUtils;
 
     const today = new Date();
     today.setHours(0, 0, 0, 0);
@@ -80,7 +84,7 @@ document.addEventListener("DOMContentLoaded", () => {
     const dayAfter = new Date(today);
     dayAfter.setDate(dayAfter.getDate() + 2);
 
-    // Trạng thái đặt phòng
+    // Booking state
     const state = {
         step: 1,
         checkin: toDateStr(tomorrow),
@@ -92,6 +96,13 @@ document.addEventListener("DOMContentLoaded", () => {
         selectedCounts: new Map(),
         recommendedPlan: []
     };
+
+    // Calendar range picker state
+    let calendarMonth = new Date(today.getFullYear(), today.getMonth(), 1);
+    let calendarStart = state.checkin;
+    let calendarEnd = state.checkout;
+    let calendarHover = null;
+    let calendarOpen = false;
 
     const totalGuests = () => state.adults + state.children;
 
@@ -110,7 +121,7 @@ document.addEventListener("DOMContentLoaded", () => {
     const getTotalCapacity = () => getSelectedRooms().reduce((sum, r) => sum + r.qty * r.capacity, 0);
     const getTotalAmount = () => getSelectedRooms().reduce((sum, r) => sum + r.qty * r.price * state.nights, 0);
 
-    // Đồng bộ ngày nhận/trả phòng
+    // Sync check-in / check-out dates
     const syncDates = () => {
         const minIn = toDateStr(today);
         checkinInput.min = minIn;
@@ -130,7 +141,112 @@ document.addEventListener("DOMContentLoaded", () => {
         state.nights = Math.max(1, diff);
     };
 
-    // Cập nhật bộ đếm Khách & Phòng
+    const updateDateLabels = () => {
+        const start = calendarOpen ? calendarStart : state.checkin;
+        const end = calendarOpen ? calendarEnd : state.checkout;
+        checkinLabel.textContent = start ? formatDisplayDate(start) : "Select date";
+        checkoutLabel.textContent = end ? formatDisplayDate(end) : "Select date";
+        const nights = nightsBetween(start, end);
+        nightsLabelEl.textContent = end
+            ? pluralize(nights || 1, "night", "nights")
+            : (start ? "Pick check-out" : "Pick check-in");
+    };
+
+    const renderCalendar = () => {
+        const first = new Date(calendarMonth.getFullYear(), calendarMonth.getMonth(), 1);
+        const todayIso = toDateStr(today);
+        const previewEnd = calendarEnd || (calendarStart && calendarHover && calendarHover > calendarStart ? calendarHover : null);
+        const nights = nightsBetween(calendarStart, calendarEnd);
+        const monthLabel = first.toLocaleDateString("en-US", { month: "long", year: "numeric" });
+
+        let html = `
+            <div class="aurelia-calendar-summary">
+                <span><small>Check-in</small><strong>${calendarStart ? formatDisplayDate(calendarStart) : "Select date"}</strong></span>
+                <span class="aurelia-calendar-arrow">→</span>
+                <span><small>Check-out</small><strong>${calendarEnd ? formatDisplayDate(calendarEnd) : "Select date"}</strong></span>
+                <span class="aurelia-calendar-nights">${calendarEnd ? pluralize(nights || 1, "night", "nights") : (calendarStart ? "Pick check-out" : "Pick check-in")}</span>
+            </div>
+            <div class="aurelia-calendar-head">
+                <button type="button" class="aurelia-calendar-nav" data-calendar-nav="-1" aria-label="Previous month">‹</button>
+                <strong>${monthLabel}</strong>
+                <button type="button" class="aurelia-calendar-nav" data-calendar-nav="1" aria-label="Next month">›</button>
+            </div>
+            <div class="aurelia-calendar-weekdays">${["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"].map((day) => `<span>${day}</span>`).join("")}</div>
+            <div class="aurelia-calendar-grid">`;
+
+        buildMonthGrid(calendarMonth).forEach((date) => {
+            const iso = toDateStr(date);
+            const outside = date.getMonth() !== first.getMonth();
+            const disabled = iso < todayIso;
+            const classes = ["aurelia-calendar-day"];
+            if (outside) classes.push("is-outside");
+            if (iso === calendarStart) classes.push("is-start");
+            if (iso === calendarEnd) classes.push("is-end");
+            if (calendarStart && previewEnd && iso > calendarStart && iso < previewEnd) classes.push("is-in-range");
+            if (iso === todayIso) classes.push("is-today");
+            html += `<button type="button" class="${classes.join(" ")}" data-calendar-date="${iso}" ${disabled ? "disabled" : ""}>${date.getDate()}</button>`;
+        });
+
+        html += `</div>
+            <div class="aurelia-calendar-hint">${
+                !calendarStart ? "Choose a check-in date"
+                    : !calendarEnd ? "Now choose a check-out date"
+                        : `${pluralize(nights || 1, "night", "nights")} selected`
+            }</div>`;
+        calendarEl.innerHTML = html;
+    };
+
+    const applyDateRange = (start, end) => {
+        state.checkin = start;
+        state.checkout = end;
+        checkinInput.value = start;
+        checkoutInput.value = end;
+        syncDates();
+        calendarStart = state.checkin;
+        calendarEnd = state.checkout;
+        updateDateLabels();
+        renderRoomCards();
+        updateSmartRecommendation();
+        updateSummary();
+    };
+
+    const openCalendar = () => {
+        calendarStart = state.checkin;
+        calendarEnd = state.checkout;
+        calendarHover = null;
+        const base = parseDateStr(calendarStart) || today;
+        calendarMonth = new Date(base.getFullYear(), base.getMonth(), 1);
+        calendarOpen = true;
+        renderCalendar();
+        updateDateLabels();
+        calendarEl.hidden = false;
+        datesTrigger.setAttribute("aria-expanded", "true");
+    };
+
+    const closeCalendar = () => {
+        calendarOpen = false;
+        calendarHover = null;
+        calendarEl.hidden = true;
+        datesTrigger.setAttribute("aria-expanded", "false");
+        updateDateLabels();
+    };
+
+    const pickCalendarDate = (iso) => {
+        if (!iso || iso < toDateStr(today)) return;
+        const next = pickRange(calendarStart, calendarEnd, iso);
+        calendarStart = next.start;
+        calendarEnd = next.end;
+        if (calendarStart && calendarEnd) {
+            applyDateRange(calendarStart, calendarEnd);
+            closeCalendar();
+            return;
+        }
+        calendarHover = null;
+        renderCalendar();
+        updateDateLabels();
+    };
+
+    // Update the Guests & Rooms counter
     const updateOccupancyUI = () => {
         const adultVal = document.querySelector('[data-counter-value="adults"]');
         const childVal = document.querySelector('[data-counter-value="children"]');
@@ -148,12 +264,12 @@ document.addEventListener("DOMContentLoaded", () => {
         if (decChild) decChild.disabled = state.children <= 0;
         if (decRoom) decRoom.disabled = state.desiredRooms <= 1;
 
-        occupancyText.textContent = `${state.adults} người lớn · ${state.children} trẻ em · ${state.desiredRooms} phòng`;
+        occupancyText.textContent = `${adultsLabel(state.adults)} · ${childrenLabel(state.children)} · ${roomsLabel(state.desiredRooms)}`;
     };
 
-    // Gọi API Backend lấy số lượng phòng trống thực tế
-    
-        const ROOM_KEYWORDS = [
+    // Call the backend API to get real-time room availability
+
+    const ROOM_KEYWORDS = [
         ["standard", "tiêu chuẩn"],
         ["deluxe", "cao cấp"],
         ["premier", "superior"],
@@ -169,19 +285,19 @@ document.addEventListener("DOMContentLoaded", () => {
         if (titleEl) titleEl.textContent = room.name;
 
         const metaFirstSpan = room.card.querySelector(".aurelia-room-meta span");
-        if (metaFirstSpan) metaFirstSpan.textContent = `Tối đa ${room.capacity} khách/phòng`;
+        if (metaFirstSpan) metaFirstSpan.textContent = `Up to ${room.capacity} guests/room`;
 
         const badge = room.card.querySelector(".aurelia-room-stock-badge");
         if (badge) {
-            if (room.stock <= 0) badge.textContent = "Hết phòng";
-            else if (room.stock === 1) badge.textContent = "Chỉ còn 1 phòng duy nhất";
-            else if (room.stock <= 3) badge.textContent = `Chỉ còn ${room.stock} phòng`;
-            else badge.textContent = `Còn ${room.stock} phòng trống`;
+            if (room.stock <= 0) badge.textContent = "Sold out";
+            else if (room.stock === 1) badge.textContent = "Only 1 room left";
+            else if (room.stock <= 3) badge.textContent = `Only ${room.stock} rooms left`;
+            else badge.textContent = `${room.stock} rooms available`;
         }
 
         const nightRateEl = room.card.querySelector(".aurelia-room-night-rate");
         if (nightRateEl) {
-            nightRateEl.textContent = `${formatMoney(room.price)} / đêm`;
+            nightRateEl.textContent = `${formatMoney(room.price)} / night`;
         }
     };
 
@@ -190,14 +306,14 @@ document.addEventListener("DOMContentLoaded", () => {
         const response = await fetch(`${AVAILABILITY_ENDPOINT}?${params.toString()}`);
         if (!response.ok) {
             const errData = await response.json().catch(() => ({}));
-            throw new Error(errData.message || "Không thể kiểm tra phòng trống từ máy chủ.");
+            throw new Error(errData.message || "Unable to check room availability from the server.");
         }
 
         const apiRooms = await response.json();
         const usedCardIndexes = new Set();
         const matchedApiIndexes = new Set();
 
-        // 1. Khớp theo ID hoặc tên chính xác trước
+        // 1. Match by ID or exact name first
         apiRooms.forEach((item, apiIdx) => {
             const apiName = normalizeText(item.roomTypeName);
             const cardIdx = roomList.findIndex(
@@ -219,7 +335,7 @@ document.addEventListener("DOMContentLoaded", () => {
             }
         });
 
-        // 2. Khớp theo nhóm từ khóa (VD: Superior <-> Premier, Executive <-> Luxury)
+        // 2. Match by keyword group (e.g. Superior <-> Premier, Executive <-> Luxury)
         apiRooms.forEach((item, apiIdx) => {
             if (matchedApiIndexes.has(apiIdx)) return;
             const apiName = normalizeText(item.roomTypeName);
@@ -244,7 +360,7 @@ document.addEventListener("DOMContentLoaded", () => {
             }
         });
 
-        // 3. Khớp nốt các hạng phòng còn lại trong DB vào các thẻ chưa dùng hoặc tạo thẻ mới
+        // 3. Map remaining room types in the DB to unused cards or create new cards
         const roomListContainer = document.querySelector(".aurelia-room-list");
         apiRooms.forEach((item, apiIdx) => {
             if (matchedApiIndexes.has(apiIdx)) return;
@@ -272,9 +388,9 @@ document.addEventListener("DOMContentLoaded", () => {
                     price: Number(item.basePrice),
                     stock: Number(item.availableRooms),
                     image: roomList[0].image,
-                    bed: "Giường tiêu chuẩn",
+                    bed: "Standard bed",
                     area: "30 m²",
-                    description: item.description || "Không gian nghỉ dưỡng tiện nghi tại Aurelia Hotel."
+                    description: item.description || "Comfortable accommodation at Aurelia Hotel."
                 };
                 if (newRoom.selectEl) {
                     newRoom.selectEl.addEventListener("change", () => {
@@ -291,7 +407,7 @@ document.addEventListener("DOMContentLoaded", () => {
             }
         });
 
-        // 4. Các thẻ HTML thừa không có trong DB sẽ đặt tồn kho = 0
+        // 4. Extra HTML cards not in the DB get zero stock
         roomList.forEach((room, idx) => {
             if (!usedCardIndexes.has(idx)) {
                 room.stock = 0;
@@ -305,7 +421,7 @@ document.addEventListener("DOMContentLoaded", () => {
         });
     };
 
-    // Tính toán & hiển thị gợi ý tối ưu
+    // Calculate & display the best-fit recommendation
     const updateSmartRecommendation = () => {
         const guests = totalGuests();
         const available = roomList.filter((r) => r.stock > 0);
@@ -313,16 +429,16 @@ document.addEventListener("DOMContentLoaded", () => {
 
         if (!available.length) {
             recommendBox.hidden = false;
-            recommendText.innerHTML = `Hiện không còn phòng trống từ <strong>${formatDisplayDate(state.checkin)}</strong> đến <strong>${formatDisplayDate(state.checkout)}</strong>.`;
+            recommendText.innerHTML = `No rooms are available from <strong>${formatDisplayDate(state.checkin)}</strong> to <strong>${formatDisplayDate(state.checkout)}</strong>.`;
             applyRecommendBtn.hidden = true;
             return;
         }
 
-        // Tìm phương án kết hợp đủ sức chứa và đạt ít nhất số phòng mong muốn
+        // Find a combination that fits the guests and meets the desired room count
         const sortedByCap = [...available].sort((a, b) => a.price - b.price);
         let plan = [];
 
-        // Ưu tiên tìm 1 loại phòng đơn đáp ứng đủ khách & số phòng mong muốn
+        // Prefer a single room type that fits the guests and desired room count
         const singleTypeFit = sortedByCap.find(
             (r) => r.stock >= state.desiredRooms && r.capacity * state.desiredRooms >= guests
         );
@@ -332,7 +448,7 @@ document.addEventListener("DOMContentLoaded", () => {
             const qty = Math.min(singleTypeFit.stock, Math.max(state.desiredRooms, minNeededForGuests));
             plan.push({ room: singleTypeFit, qty });
         } else {
-            // Kết hợp từ phòng sức chứa lớn nhất xuống
+            // Combine from the largest-capacity rooms down
             const descCap = [...available].sort((a, b) => b.capacity - a.capacity || a.price - b.price);
             let remGuests = guests;
             let remRooms = state.desiredRooms;
@@ -359,20 +475,20 @@ document.addEventListener("DOMContentLoaded", () => {
             const totalPlanPrice = plan.reduce((s, p) => s + p.qty * p.room.price * state.nights, 0);
             recommendBox.hidden = false;
             applyRecommendBtn.hidden = false;
-            recommendText.innerHTML = `Đề xuất ${desc} (tổng ${formatMoney(totalPlanPrice)} cho ${state.nights} đêm) phù hợp cho ${guests} khách.`;
+            recommendText.innerHTML = `Suggested ${desc} (total ${formatMoney(totalPlanPrice)} for ${nightsLabel(state.nights)}) for ${guestsLabel(guests)}.`;
         } else {
             recommendBox.hidden = false;
             applyRecommendBtn.hidden = true;
-            recommendText.innerHTML = `Số lượng phòng trống hiện tại chưa đủ sức chứa cho đoàn <strong>${guests} khách</strong> trong ngày này.`;
+            recommendText.innerHTML = `Current availability cannot accommodate <strong>${guestsLabel(guests)}</strong> on these dates.`;
         }
     };
 
-    // Render dropdown <select> và giá theo số đêm trên từng thẻ phòng
+    // Render the <select> dropdowns and per-night prices on each room card
     const renderRoomCards = () => {
         const guests = totalGuests();
 
         if (stayInfoEl) {
-            stayInfoEl.textContent = `${formatDisplayDate(state.checkin)} – ${formatDisplayDate(state.checkout)} (${state.nights} đêm) · ${state.adults} người lớn, ${state.children} trẻ em`;
+            stayInfoEl.textContent = `${formatDisplayDate(state.checkin)} – ${formatDisplayDate(state.checkout)} (${nightsLabel(state.nights)}) · ${adultsLabel(state.adults)}, ${childrenLabel(state.children)}`;
         }
 
         roomList.forEach((room) => {
@@ -381,7 +497,7 @@ document.addEventListener("DOMContentLoaded", () => {
 
             const stayLabel = room.card.querySelector(".aurelia-room-stay-label");
             const stayPrice = room.card.querySelector(".aurelia-room-price");
-            if (stayLabel) stayLabel.textContent = `Tổng cho ${state.nights} đêm`;
+            if (stayLabel) stayLabel.textContent = `Total for ${nightsLabel(state.nights)}`;
             if (stayPrice) stayPrice.textContent = formatMoney(room.price * state.nights);
 
             const hintEl = room.card.querySelector(".aurelia-capacity-hint");
@@ -389,7 +505,7 @@ document.addEventListener("DOMContentLoaded", () => {
                 if (room.stock > 0 && room.capacity < guests) {
                     const needed = Math.ceil(guests / room.capacity);
                     hintEl.hidden = false;
-                    hintEl.textContent = `Mỗi phòng tối đa ${room.capacity} khách — đoàn ${guests} khách cần ít nhất ${needed} phòng loại này (hoặc kết hợp phòng khác).`;
+                    hintEl.textContent = `Each room fits up to ${room.capacity} guests — your group of ${guestsLabel(guests)} needs at least ${roomsLabel(needed)} of this type (or a mix of room types).`;
                 } else {
                     hintEl.hidden = true;
                 }
@@ -397,15 +513,15 @@ document.addEventListener("DOMContentLoaded", () => {
 
             if (room.selectEl) {
                 if (room.stock <= 0) {
-                    room.selectEl.innerHTML = `<option value="0">Hết phòng</option>`;
+                    room.selectEl.innerHTML = `<option value="0">Sold out</option>`;
                     room.selectEl.disabled = true;
                 } else {
                     room.selectEl.disabled = false;
-                    const options = [`<option value="0" ${selectedQty === 0 ? "selected" : ""}>0 phòng</option>`];
+                    const options = [`<option value="0" ${selectedQty === 0 ? "selected" : ""}>0 rooms</option>`];
                     for (let i = 1; i <= room.stock; i++) {
                         const subTotal = formatMoney(i * room.price * state.nights);
                         options.push(
-                            `<option value="${i}" ${selectedQty === i ? "selected" : ""}>${i} phòng (${subTotal})</option>`
+                            `<option value="${i}" ${selectedQty === i ? "selected" : ""}>${roomsLabel(i)} (${subTotal})</option>`
                         );
                     }
                     room.selectEl.innerHTML = options.join("");
@@ -414,19 +530,19 @@ document.addEventListener("DOMContentLoaded", () => {
         });
     };
 
-    // Cập nhật cột tóm tắt bên phải
+    // Update the sticky summary column on the right
     const updateSummary = () => {
         $("summary-checkin").textContent = formatDisplayDate(state.checkin);
         $("summary-checkout").textContent = formatDisplayDate(state.checkout);
-        $("summary-nights").textContent = `${state.nights} đêm`;
+        $("summary-nights").textContent = nightsLabel(state.nights);
         $("summary-guests").textContent =
             state.children > 0
-                ? `${state.adults} người lớn, ${state.children} trẻ em`
-                : `${state.adults} người lớn`;
+                ? `${adultsLabel(state.adults)}, ${childrenLabel(state.children)}`
+                : adultsLabel(state.adults);
 
         const selected = getSelectedRooms();
         const totalRoomsCount = getTotalSelectedRooms();
-        $("summary-rooms-count").textContent = `${totalRoomsCount} phòng`;
+        $("summary-rooms-count").textContent = roomsLabel(totalRoomsCount);
 
         const listEl = $("summary-room-list");
         const warningEl = $("booking-capacity-warning");
@@ -436,7 +552,7 @@ document.addEventListener("DOMContentLoaded", () => {
         roomErrEl.textContent = "";
 
         if (!selected.length) {
-            listEl.innerHTML = `<li class="is-empty">Vui lòng chọn ít nhất 1 phòng ở danh sách bên trái.</li>`;
+            listEl.innerHTML = `<li class="is-empty">Please select at least 1 room from the list on the left.</li>`;
             warningEl.hidden = true;
             continueBtn.disabled = true;
         } else {
@@ -454,7 +570,7 @@ document.addEventListener("DOMContentLoaded", () => {
             const guests = totalGuests();
             if (cap < guests) {
                 warningEl.hidden = false;
-                warningEl.textContent = `Sức chứa các phòng đã chọn là ${cap} khách, còn thiếu chỗ cho ${guests - cap} khách nữa. Vui lòng chọn thêm phòng.`;
+                warningEl.textContent = `The selected rooms fit ${guestsLabel(cap)}, ${guestsLabel(guests - cap)} short of your group. Please add more rooms.`;
                 continueBtn.disabled = true;
             } else {
                 warningEl.hidden = true;
@@ -465,7 +581,7 @@ document.addEventListener("DOMContentLoaded", () => {
         $("summary-total").textContent = formatMoney(getTotalAmount());
     };
 
-    // Điều hướng giữa 3 bước
+    // Navigate between the 3 steps
     const goToStep = (step) => {
         state.step = step;
 
@@ -503,7 +619,7 @@ document.addEventListener("DOMContentLoaded", () => {
         }
     };
 
-    // Sự kiện Popover Khách & Phòng
+    // Guests & Rooms popover events
     occupancyTrigger.addEventListener("click", (e) => {
         e.stopPropagation();
         const isOpen = !occupancyPopover.hidden;
@@ -520,6 +636,9 @@ document.addEventListener("DOMContentLoaded", () => {
         if (!occupancyPopover.contains(e.target) && !occupancyTrigger.contains(e.target)) {
             occupancyPopover.hidden = true;
             occupancyTrigger.setAttribute("aria-expanded", "false");
+        }
+        if (calendarOpen && datesWrap && !datesWrap.contains(e.target)) {
+            closeCalendar();
         }
     });
 
@@ -538,19 +657,44 @@ document.addEventListener("DOMContentLoaded", () => {
         });
     });
 
-    // Tự động chỉnh ngày trả phòng tối thiểu khi đổi ngày nhận phòng
-    checkinInput.addEventListener("change", () => {
-        if (!checkinInput.value) return;
-        const d = parseDateStr(checkinInput.value);
-        d.setDate(d.getDate() + 1);
-        const minOut = toDateStr(d);
-        checkoutInput.min = minOut;
-        if (!checkoutInput.value || parseDateStr(checkoutInput.value) <= parseDateStr(checkinInput.value)) {
-            checkoutInput.value = minOut;
-        }
+    // Stay dates calendar
+    datesTrigger.addEventListener("click", (event) => {
+        event.stopPropagation();
+        if (calendarOpen) closeCalendar();
+        else openCalendar();
     });
 
-    // Submit thanh tìm kiếm -> gọi API kiểm tra phòng trống
+    calendarEl.addEventListener("click", (event) => {
+        event.stopPropagation();
+        const nav = event.target.closest("[data-calendar-nav]");
+        if (nav) {
+            calendarMonth = new Date(
+                calendarMonth.getFullYear(),
+                calendarMonth.getMonth() + Number(nav.dataset.calendarNav),
+                1
+            );
+            renderCalendar();
+            return;
+        }
+        const day = event.target.closest("[data-calendar-date]");
+        if (day && !day.disabled) pickCalendarDate(day.dataset.calendarDate);
+    });
+
+    calendarEl.addEventListener("mouseover", (event) => {
+        const day = event.target.closest("[data-calendar-date]");
+        if (!day || day.disabled) return;
+        if (calendarHover === day.dataset.calendarDate) return;
+        calendarHover = day.dataset.calendarDate;
+        renderCalendar();
+    });
+
+    calendarEl.addEventListener("mouseleave", () => {
+        if (!calendarHover) return;
+        calendarHover = null;
+        renderCalendar();
+    });
+
+    // Submit the search bar -> call the availability API
     searchForm.addEventListener("submit", async (e) => {
         e.preventDefault();
         searchError.textContent = "";
@@ -560,13 +704,13 @@ document.addEventListener("DOMContentLoaded", () => {
         const start = parseDateStr(checkinInput.value);
         const end = parseDateStr(checkoutInput.value);
         if (!start || !end || start < today || end <= start) {
-            searchError.textContent = "Vui lòng chọn ngày nhận phòng và ngày trả phòng hợp lệ.";
+            searchError.textContent = "Please choose a valid check-in and check-out date.";
             return;
         }
 
         const submitBtn = searchForm.querySelector('button[type="submit"]');
         submitBtn.disabled = true;
-        submitBtn.textContent = "Đang tìm...";
+        submitBtn.textContent = "Searching...";
 
         try {
             await fetchAvailability(checkinInput.value, checkoutInput.value);
@@ -578,14 +722,14 @@ document.addEventListener("DOMContentLoaded", () => {
             updateSummary();
             if (state.step !== 1) goToStep(1);
         } catch (err) {
-            searchError.textContent = err.message || "Không thể kết nối tới máy chủ.";
+            searchError.textContent = err.message || "Unable to reach the server.";
         } finally {
             submitBtn.disabled = false;
-            submitBtn.textContent = "Tìm phòng trống";
+            submitBtn.textContent = "Check availability";
         }
     });
 
-    // Áp dụng đề xuất phòng thông minh
+    // Apply the smart room recommendation
     applyRecommendBtn.addEventListener("click", () => {
         if (!state.recommendedPlan.length) return;
         state.selectedCounts.clear();
@@ -596,7 +740,7 @@ document.addEventListener("DOMContentLoaded", () => {
         updateSummary();
     });
 
-    // Thay đổi <select> số lượng phòng trên từng thẻ phòng
+    // Change the <select> quantity on each room card
     roomList.forEach((room) => {
         if (room.selectEl) {
             room.selectEl.addEventListener("change", () => {
@@ -609,26 +753,26 @@ document.addEventListener("DOMContentLoaded", () => {
             });
         }
 
-        // Mở modal xem chi tiết phòng
+        // Open the room detail modal
         if (room.detailBtn) {
             room.detailBtn.addEventListener("click", () => {
                 activeModalRoom = room;
                 modalImage.src = room.image;
                 modalTitle.textContent = room.name;
                 modalDesc.textContent = room.description;
-                modalCapacity.textContent = `Sức chứa tối đa: ${room.capacity} khách/phòng`;
-                modalBed.textContent = `Loại giường: ${room.bed}`;
-                modalArea.textContent = `Diện tích: ${room.area}`;
+                modalCapacity.textContent = `Max capacity: ${room.capacity} guests/room`;
+                modalBed.textContent = `Bed type: ${room.bed}`;
+                modalArea.textContent = `Size: ${room.area}`;
                 modalPrice.textContent = formatMoney(room.price);
 
                 const currentQty = state.selectedCounts.get(room.name) || 0;
                 modalSelectBtn.disabled = room.stock <= 0 || currentQty >= room.stock;
                 modalSelectBtn.textContent =
                     room.stock <= 0
-                        ? "Đã hết phòng"
+                        ? "Sold out"
                         : currentQty >= room.stock
-                            ? "Đã chọn tối đa số phòng trống"
-                            : "+ Thêm 1 phòng này vào đơn";
+                            ? "Maximum available rooms selected"
+                            : "+ Add 1 room to booking";
 
                 roomModal.classList.add("is-open");
                 roomModal.setAttribute("aria-hidden", "false");
@@ -636,7 +780,7 @@ document.addEventListener("DOMContentLoaded", () => {
         }
     });
 
-    // Đóng & thao tác trên Modal chi tiết phòng
+    // Close & interact with the room detail modal
     document.querySelectorAll("[data-modal-close]").forEach((el) => {
         el.addEventListener("click", () => {
             roomModal.classList.remove("is-open");
@@ -656,7 +800,7 @@ document.addEventListener("DOMContentLoaded", () => {
         roomModal.setAttribute("aria-hidden", "true");
     });
 
-    // Chuyển bước 1 <-> 2
+    // Move between step 1 and 2
     $("booking-continue").addEventListener("click", () => {
         if (getTotalSelectedRooms() === 0 || getTotalCapacity() < totalGuests()) return;
         goToStep(2);
@@ -666,7 +810,7 @@ document.addEventListener("DOMContentLoaded", () => {
     $("booking-back-to-rooms").addEventListener("click", () => goToStep(1));
     $("booking-change-rooms").addEventListener("click", () => goToStep(1));
 
-    // Submit thông tin khách hàng ở Bước 2 -> Gửi đơn lên Backend
+    // Submit guest details in step 2 -> send the booking to the backend
     const guestForm = $("aurelia-guest-form");
     const submitError = $("booking-submit-error");
     const submitBtn = $("booking-submit-btn");
@@ -682,21 +826,21 @@ document.addEventListener("DOMContentLoaded", () => {
         const specialRequests = $("guest-note").value.trim();
 
         if (!fullName) {
-            submitError.textContent = "Vui lòng nhập họ và tên người đặt phòng.";
+            submitError.textContent = "Please enter the guest's full name.";
             return;
         }
         if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
-            submitError.textContent = "Địa chỉ email không hợp lệ.";
+            submitError.textContent = "Invalid email address.";
             return;
         }
         if (!/^[0-9+\s().-]{8,15}$/.test(phone)) {
-            submitError.textContent = "Số điện thoại không hợp lệ (8–15 chữ số).";
+            submitError.textContent = "Invalid phone number (8–15 digits).";
             return;
         }
 
         const selectedRooms = getSelectedRooms();
         if (selectedRooms.some((r) => !r.roomTypeId)) {
-            submitError.textContent = "Hạng phòng chưa đồng bộ mã từ hệ thống. Vui lòng quay lại bấm 'Tìm phòng trống'.";
+            submitError.textContent = "Room type is not synced with the system. Please go back and click 'Check availability'.";
             return;
         }
 
@@ -717,7 +861,7 @@ document.addEventListener("DOMContentLoaded", () => {
         };
 
         submitBtn.disabled = true;
-        submitBtn.textContent = "Đang xác nhận đặt phòng...";
+        submitBtn.textContent = "Confirming your booking...";
 
         try {
             const response = await fetch(`${API_BASE}/reservations`, {
@@ -728,28 +872,28 @@ document.addEventListener("DOMContentLoaded", () => {
 
             const result = await response.json().catch(() => ({}));
             if (!response.ok) {
-                throw new Error(result.message || "Đặt phòng thất bại. Vui lòng thử lại.");
+                throw new Error(result.message || "Booking failed. Please try again.");
             }
 
             $("confirm-booking-code").textContent = result.reservationCode;
             $("confirm-guest-name").textContent = fullName;
             $("confirm-guest-contact").textContent = `${email} · ${phone}`;
             $("confirm-guest-arrival").textContent = arrivalTime;
-            $("confirm-stay-dates").textContent = `${formatDisplayDate(state.checkin)} – ${formatDisplayDate(state.checkout)} (${state.nights} đêm)`;
+            $("confirm-stay-dates").textContent = `${formatDisplayDate(state.checkin)} – ${formatDisplayDate(state.checkout)} (${nightsLabel(state.nights)})`;
             $("confirm-stay-rooms").textContent = selectedRooms.map((r) => `${r.qty} × ${r.name}`).join(", ");
             $("confirm-stay-total").textContent = formatMoney(result.totalAmount ?? getTotalAmount());
 
             goToStep(3);
             $("section_form").scrollIntoView({ behavior: "smooth", block: "start" });
         } catch (err) {
-            submitError.textContent = err.message || "Lỗi kết nối máy chủ khi gửi đơn đặt phòng.";
+            submitError.textContent = err.message || "Unable to reach the server while submitting your booking.";
         } finally {
             submitBtn.disabled = false;
-            submitBtn.textContent = "Hoàn tất đặt phòng";
+            submitBtn.textContent = "Complete booking";
         }
     });
 
-    // Đặt thêm phòng mới sau khi hoàn tất
+    // Book another room after finishing
     $("booking-new-btn").addEventListener("click", async () => {
         state.selectedCounts.clear();
         guestForm.reset();
@@ -765,14 +909,17 @@ document.addEventListener("DOMContentLoaded", () => {
         goToStep(1);
     });
 
-    // Khởi tạo trang
+    // Initialize the page
     (async () => {
         syncDates();
+        calendarStart = state.checkin;
+        calendarEnd = state.checkout;
+        updateDateLabels();
         updateOccupancyUI();
         try {
             await fetchAvailability(state.checkin, state.checkout);
         } catch (err) {
-            console.warn("Không thể tải tồn kho ban đầu:", err.message);
+            console.warn("Unable to load initial availability:", err.message);
         }
         renderRoomCards();
         updateSmartRecommendation();

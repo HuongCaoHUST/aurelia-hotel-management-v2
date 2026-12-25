@@ -70,6 +70,7 @@ public class ReservationService {
     private final RoomTypeRepository roomTypeRepository;
     private final RoomRepository roomRepository;
     private final PaymentRepository paymentRepository;
+    private final HousekeepingService housekeepingService;
 
     public List<ReservationResponse> list(ReservationStatus status,
                                           LocalDate from,
@@ -338,7 +339,13 @@ public class ReservationService {
                 .filter(room -> room != null)
                 .forEach(room -> room.setStatus(RoomStatus.CLEANING));
         reservation.setStatus(ReservationStatus.CHECKED_OUT);
-        return toResponse(reservationRepository.save(reservation));
+        Reservation saved = reservationRepository.save(reservation);
+        ReservationResponse response = toResponse(saved);
+        saved.getRooms().stream()
+                .map(ReservationRoom::getRoom)
+                .filter(room -> room != null)
+                .forEach(room -> housekeepingService.createCheckoutCleaningTask(saved, room));
+        return response;
     }
 
     @Transactional

@@ -1,6 +1,11 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import { settingsApi } from '../../app/api.js';
 import { Icon } from '../stage/Icon.jsx';
+import {
+  buildExpoQrSvg,
+  isExpoGoLink,
+  normalizeExpoLink,
+} from './expoQr.js';
 
 const emptyForm = {
   enabled: false,
@@ -22,6 +27,39 @@ export function Settings({ onNotice, canManage = false }) {
   const [testing, setTesting] = useState(false);
   const [testRecipient, setTestRecipient] = useState('');
   const [loadError, setLoadError] = useState('');
+  const [expoLink, setExpoLink] = useState('');
+  const [expoLinkLoading, setExpoLinkLoading] = useState(true);
+  const [expoLinkError, setExpoLinkError] = useState('');
+
+  const normalizedExpoLink = normalizeExpoLink(expoLink);
+  const expoLinkIsValid = isExpoGoLink(normalizedExpoLink);
+  const expoQrSvg = useMemo(
+    () => (expoLinkIsValid ? buildExpoQrSvg(normalizedExpoLink) : ''),
+    [expoLinkIsValid, normalizedExpoLink],
+  );
+  const expoQrSrc = expoQrSvg
+    ? `data:image/svg+xml;charset=utf-8,${encodeURIComponent(expoQrSvg)}`
+    : '';
+
+  async function loadMobileLink({ silent = false } = {}) {
+    if (!silent) setExpoLinkLoading(true);
+    try {
+      const data = await settingsApi.getMobileLink();
+      const url = normalizeExpoLink(data?.url);
+      if (!isExpoGoLink(url)) {
+        throw new Error('The mobile Expo container has not published an Expo Go link yet.');
+      }
+      setExpoLink(url);
+      setExpoLinkError('');
+    } catch (error) {
+      if (!silent) {
+        setExpoLink('');
+        setExpoLinkError(error.message || 'Could not fetch the Expo Go link.');
+      }
+    } finally {
+      if (!silent) setExpoLinkLoading(false);
+    }
+  }
 
   async function loadSettings() {
     setLoading(true);
@@ -50,6 +88,12 @@ export function Settings({ onNotice, canManage = false }) {
 
   useEffect(() => {
     loadSettings();
+  }, []);
+
+  useEffect(() => {
+    loadMobileLink();
+    const timer = window.setInterval(() => loadMobileLink({ silent: true }), 15000);
+    return () => window.clearInterval(timer);
   }, []);
 
   function update(key) {
@@ -99,26 +143,63 @@ export function Settings({ onNotice, canManage = false }) {
     }
   }
 
-  if (loading) {
-    return <p className="data-state">Loading settings…</p>;
-  }
-
-  if (loadError) {
-    return <section className="panel data-state settings-load-error">
-      <p>{loadError}</p>
-      <button className="secondary-button" type="button" onClick={loadSettings}>Try again</button>
-    </section>;
-  }
-
   return <>
     <div className="page-heading">
       <div>
         <p className="eyebrow">Workspace</p>
         <h1>Settings</h1>
-        <p>Configure outgoing email for reservation and guest communication.</p>
+        <p>Configure outgoing email and open the mobile app in Expo Go.</p>
       </div>
     </div>
 
+    <section className="panel settings-qr-panel">
+      <div className="settings-panel-heading">
+        <div><p className="eyebrow">Mobile app</p><h2>Expo Go QR</h2></div>
+        <span className={`pill ${expoQrSrc ? 'active' : 'inactive'}`}>
+          {expoLinkLoading ? 'Fetching link…' : expoQrSrc ? 'Ready to scan' : 'Link unavailable'}
+        </span>
+      </div>
+      <div className="settings-qr-body">
+        <div className="settings-qr-form">
+          <p className="settings-qr-hint">
+            The Expo Go link is read automatically from the running mobile container and refreshed every 15 seconds.
+          </p>
+          {expoLinkError && <p className="settings-qr-error">{expoLinkError}</p>}
+          <div className="settings-qr-actions">
+            <button
+              className="secondary-button"
+              type="button"
+              onClick={() => loadMobileLink()}
+              disabled={expoLinkLoading}
+            >
+              <Icon name="refresh" size={15} /> {expoLinkLoading ? 'Fetching…' : 'Refresh link'}
+            </button>
+          </div>
+        </div>
+        <div className="settings-qr-preview">
+          {expoQrSrc ? (
+            <>
+              <img className="settings-qr-image" src={expoQrSrc} alt="Expo Go QR code" />
+              <code className="settings-qr-link">{normalizedExpoLink}</code>
+            </>
+          ) : (
+            <div className="settings-qr-empty">
+              <Icon name="qr" size={42} />
+              <span>{expoLinkLoading ? 'Fetching the Expo Go link…' : 'No Expo Go link available yet.'}</span>
+            </div>
+          )}
+        </div>
+      </div>
+    </section>
+
+    {loading ? (
+      <p className="data-state">Loading settings…</p>
+    ) : loadError ? (
+      <section className="panel data-state settings-load-error">
+        <p>{loadError}</p>
+        <button className="secondary-button" type="button" onClick={loadSettings}>Try again</button>
+      </section>
+    ) : (
     <div className="settings-layout">
       <section className="panel settings-form-panel">
         <div className="settings-panel-heading">
@@ -199,5 +280,6 @@ export function Settings({ onNotice, canManage = false }) {
         </section>
       </aside>
     </div>
+    )}
   </>;
 }

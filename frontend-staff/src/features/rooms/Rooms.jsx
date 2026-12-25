@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import { roomApi, roomTypeApi } from '../../app/api.js';
 import { DeleteConfirmModal } from './DeleteConfirmModal.jsx';
 
@@ -198,6 +198,11 @@ export function Rooms({ onNotice }) {
     return saved;
   }
 
+  function applyRoomUpdate(updated) {
+    setRooms((current) => sortRooms(current.map((item) => item.id === updated.id ? updated : item)));
+    setSelectedRoom(updated);
+  }
+
   return <>
     <div className="page-heading rooms-heading">
       <div>
@@ -276,6 +281,7 @@ export function Rooms({ onNotice }) {
       onEdit={() => { setEditingRoom(selectedRoom); setSelectedRoom(null); }}
       onDelete={() => setDeleteConfirmRoom(selectedRoom)}
       onStatusChange={(status) => changeRoomStatus(selectedRoom, status)}
+      onRoomUpdated={applyRoomUpdate}
     />}
     {editingRoom && <RoomEditModal room={editingRoom} roomTypes={roomTypes} saving={saving} onClose={() => !saving && setEditingRoom(null)} onSubmit={updateRoom} />}
     {deleteConfirmRoom && <DeleteConfirmModal entityLabel="Room" itemName={`room ${deleteConfirmRoom.roomNumber}`} itemDetails={`${deleteConfirmRoom.roomTypeName} · Floor ${deleteConfirmRoom.floor}`} description="This action permanently removes this room and cannot be undone." warning="Deletion is blocked when this room is linked to a reservation." dialogId="delete-room" isDeleting={deletingRoomId === deleteConfirmRoom.id} onClose={() => setDeleteConfirmRoom(null)} onConfirm={() => removeRoom(deleteConfirmRoom)} />}
@@ -322,11 +328,14 @@ function RoomImage({ room, photo, className = 'room-card-image', loadingClassNam
   return source ? <img className={className} src={source} alt={`${room.roomNumber} - ${photo.originalFilename || 'room image'}`} /> : <div className={loadingClassName} />;
 }
 
-function RoomDetailsModal({ room, onClose, onEdit, onDelete, onStatusChange }) {
+function RoomDetailsModal({ room, onClose, onEdit, onDelete, onStatusChange, onRoomUpdated }) {
   const photoCount = room.photos?.length || 0;
   const [activeIndex, setActiveIndex] = useState(0);
   const [nextStatus, setNextStatus] = useState(room.status);
   const [isSavingStatus, setSavingStatus] = useState(false);
+  const [isUploading, setUploading] = useState(false);
+  const [uploadError, setUploadError] = useState('');
+  const fileInputRef = useRef(null);
   const activePhoto = room.photos?.[activeIndex];
   const thumbnailStart = Math.min(Math.max(activeIndex - 2, 0), Math.max(photoCount - 5, 0));
   const thumbnails = room.photos?.slice(thumbnailStart, thumbnailStart + 5) || [];
@@ -335,12 +344,48 @@ function RoomDetailsModal({ room, onClose, onEdit, onDelete, onStatusChange }) {
     setNextStatus(room.status);
   }, [room.id, room.status]);
 
+  useEffect(() => {
+    setActiveIndex((current) => Math.min(current, Math.max(photoCount - 1, 0)));
+  }, [photoCount]);
+
   async function saveStatus() {
     setSavingStatus(true);
     try {
       await onStatusChange(nextStatus);
     } finally {
       setSavingStatus(false);
+    }
+  }
+
+  async function handleUpload(event) {
+    const files = Array.from(event.target.files || []);
+    event.target.value = '';
+    if (!files.length) return;
+    setUploading(true);
+    setUploadError('');
+    try {
+      const formData = new FormData();
+      files.forEach((file) => formData.append('images', file));
+      const updated = await roomApi.addImages(room.id, formData);
+      onRoomUpdated?.(updated);
+    } catch (error) {
+      setUploadError(error.message || 'Could not upload room images.');
+    } finally {
+      setUploading(false);
+    }
+  }
+
+  async function handleDeletePhoto() {
+    if (!activePhoto) return;
+    setUploading(true);
+    setUploadError('');
+    try {
+      const updated = await roomApi.deleteImage(room.id, activePhoto.id);
+      onRoomUpdated?.(updated);
+    } catch (error) {
+      setUploadError(error.message || 'Could not delete room image.');
+    } finally {
+      setUploading(false);
     }
   }
 
@@ -379,6 +424,13 @@ function RoomDetailsModal({ room, onClose, onEdit, onDelete, onStatusChange }) {
             </select></label>
             <button className="secondary-button" type="button" onClick={saveStatus} disabled={isSavingStatus || nextStatus === room.status}>{isSavingStatus ? 'Saving…' : 'Update status'}</button>
           </div>
+          <div className="room-status-editor">
+            <label>Room images<span className="field-hint">{photoCount}/10 images</span></label>
+            <input ref={fileInputRef} type="file" accept="image/jpeg,image/png,image/gif,image/webp" multiple hidden onChange={handleUpload} />
+            <button className="secondary-button" type="button" onClick={() => fileInputRef.current?.click()} disabled={isUploading || photoCount >= 10}>{isUploading ? 'Uploading…' : 'Add images'}</button>
+            <button className="secondary-button" type="button" onClick={handleDeletePhoto} disabled={isUploading || !activePhoto}>Delete current</button>
+          </div>
+          {uploadError && <p className="field-hint" style={{ color: '#a7625d' }}>{uploadError}</p>}
           <div className="room-details-actions">
             <button className="secondary-button" type="button" onClick={onEdit}>Edit room</button>
             <button className="danger-button" type="button" onClick={() => onDelete(room)}>Delete room</button>
@@ -390,15 +442,51 @@ function RoomDetailsModal({ room, onClose, onEdit, onDelete, onStatusChange }) {
 }
 
 function RoomModal({ roomTypes, saving, onClose, onSubmit }) {
+  const [previews, setPreviews] = useState([]);
+
+  useEffect(() => () => {
+    previews.forEach((preview) => URL.revokeObjectURL(preview.url));
+  }, [previews]);
+
+  function handleImageChange(event) {
+    const files = Array.from(event.target.files || []);
+    setPreviews(files.map((file) => ({
+      name: file.name,
+      url: URL.createObjectURL(file),
+    })));
+  }
+
   return <div className="modal-backdrop" role="presentation" onMouseDown={(event) => event.target === event.currentTarget && onClose()}>
-    <div className="account-modal" role="dialog" aria-modal="true" aria-labelledby="room-modal-title">
+    <div className="account-modal wide-modal room-form-modal" role="dialog" aria-modal="true" aria-labelledby="room-modal-title">
       <div className="modal-heading"><div><p className="eyebrow">Room inventory</p><h2 id="room-modal-title">Add room</h2><p>Add a room number, room type and room images.</p></div><button className="close-button" type="button" onClick={onClose} aria-label="Close"><svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round"><path d="m6 6 12 12M18 6 6 18" /></svg></button></div>
       {!roomTypes.length ? <div className="room-modal-empty"><p>Create a room type before adding a room.</p><button className="secondary-button" type="button" onClick={onClose}>Close</button></div> : <form className="account-form" onSubmit={onSubmit}>
-        <div className="form-row"><label>Room number<input name="roomNumber" placeholder="101" maxLength="20" required /></label><label>Floor<input name="floor" type="number" min="0" step="1" placeholder="1" required /></label></div>
-        <label>Room type<select name="roomTypeId" defaultValue="" required><option value="" disabled>Select room type</option>{roomTypes.map((roomType) => <option value={roomType.id} key={roomType.id}>{roomType.name}</option>)}</select></label>
-        <label>Status<select name="status" defaultValue="AVAILABLE"><option value="AVAILABLE">Available</option><option value="CLEANING">Cleaning</option><option value="MAINTENANCE">Maintenance</option><option value="OUT_OF_SERVICE">Out of service</option></select></label>
-        <label>Room images <span className="field-hint">Up to 10 images, 100 MB each</span><input name="images" type="file" accept="image/jpeg,image/png,image/gif,image/webp" multiple /></label>
-        <label>Notes<textarea name="notes" placeholder="Optional room notes" maxLength="500" /></label>
+        <div className="room-form-layout">
+          <div className="room-form-fields">
+            <div className="form-row"><label>Room number<input name="roomNumber" placeholder="101" maxLength="20" required /></label><label>Floor<input name="floor" type="number" min="0" step="1" placeholder="1" required /></label></div>
+            <label>Room type<select name="roomTypeId" defaultValue="" required><option value="" disabled>Select room type</option>{roomTypes.map((roomType) => <option value={roomType.id} key={roomType.id}>{roomType.name}</option>)}</select></label>
+            <label>Status<select name="status" defaultValue="AVAILABLE"><option value="AVAILABLE">Available</option><option value="CLEANING">Cleaning</option><option value="MAINTENANCE">Maintenance</option><option value="OUT_OF_SERVICE">Out of service</option></select></label>
+            <label>Notes<textarea name="notes" placeholder="Optional room notes" maxLength="500" /></label>
+          </div>
+          <div className="room-form-media">
+            <label className={`room-image-upload ${previews.length ? 'has-files' : ''}`.trim()}>
+              <input name="images" type="file" accept="image/jpeg,image/png,image/gif,image/webp" multiple onChange={handleImageChange} />
+              <span className="room-image-upload-icon" aria-hidden="true">
+                <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round"><rect x="3" y="4" width="18" height="16" rx="2" /><circle cx="9" cy="10" r="2" /><path d="m21 15-5-5L5 20" /></svg>
+              </span>
+              <span className="room-image-upload-copy">
+                <strong>{previews.length ? `${previews.length} image${previews.length === 1 ? '' : 's'} selected` : 'Choose room images'}</strong>
+                <small>{previews.length ? 'Click to replace the current selection' : 'JPEG, PNG, GIF or WebP · max 100 MB per request'}</small>
+              </span>
+              <span className="room-image-upload-button">{previews.length ? 'Change' : 'Browse'}</span>
+            </label>
+            {previews.length ? <div className="room-image-previews" aria-label="Selected room images">
+              {previews.map((preview) => <figure className="room-image-preview" key={preview.url}>
+                <img src={preview.url} alt={preview.name} />
+                <figcaption title={preview.name}>{preview.name}</figcaption>
+              </figure>)}
+            </div> : <div className="room-image-placeholder"><span>⌂</span><p>Preview selected images here</p></div>}
+          </div>
+        </div>
         <div className="form-actions"><button className="secondary-button" type="button" onClick={onClose} disabled={saving}>Cancel</button><button className="primary-button" type="submit" disabled={saving}>{saving ? 'Saving…' : 'Save room'}</button></div>
       </form>}
     </div>

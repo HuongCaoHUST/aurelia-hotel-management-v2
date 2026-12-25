@@ -5,3 +5,6 @@ dist/
 template
 .agent
 color.txt
+mobile-expo.log
+mobile-url.txt
+mobile-logs/

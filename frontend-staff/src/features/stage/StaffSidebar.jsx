@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react';
-import { amenityPermissions, guestPermissions, paymentPermissions, reservationPermissions, settingsPermissions, staffPermissions } from '../../app/access.js';
+import { amenityPermissions, chatPermissions, guestPermissions, housekeepingPermissions, paymentPermissions, reservationPermissions, settingsPermissions, staffPermissions } from '../../app/access.js';
 import sidebarLogo from '../../logo/main2.png';
 import { Icon } from './Icon.jsx';
 
@@ -7,8 +7,9 @@ export const navItems = [
   { id: 'dashboard', label: 'Overview', icon: 'grid', permission: staffPermissions.viewDashboard },
   { id: 'reservations', label: 'Reservations', icon: 'calendar', permissions: reservationPermissions },
   { id: 'guests', label: 'Guests', icon: 'users', permissions: guestPermissions },
+  { id: 'messages', label: 'Messages', icon: 'message', permissions: chatPermissions },
   { id: 'payments', label: 'Payments', icon: 'receipt', permissions: paymentPermissions },
-  { id: 'accounts', label: 'Staff accounts', icon: 'users', permission: staffPermissions.manageStaffAccounts, children: [
+  { id: 'accounts', label: 'Staff accounts', icon: 'users', permissions: [staffPermissions.manageStaffAccounts, staffPermissions.viewAuditLog], children: [
     { id: 'list', label: 'Staff list' },
     { id: 'permissions', label: 'Permissions' },
     { id: 'audit', label: 'Access log' },
@@ -17,6 +18,7 @@ export const navItems = [
     { id: 'rooms', label: 'Room type' },
     { id: 'room-list', label: 'Rooms' },
   ] },
+  { id: 'housekeeping', label: 'Housekeeping', icon: 'broom', permissions: housekeepingPermissions },
   { id: 'amenities', label: 'Amenities', icon: 'sparkle', permissions: amenityPermissions },
   { id: 'settings', label: 'Settings', icon: 'settings', permissions: settingsPermissions },
 ];

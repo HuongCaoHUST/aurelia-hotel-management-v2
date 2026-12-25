@@ -2,6 +2,7 @@ package com.aurelia.hotelmanager.controller;
 
 import com.aurelia.hotelmanager.dto.request.GuestRequest;
 import com.aurelia.hotelmanager.dto.response.GuestResponse;
+import com.aurelia.hotelmanager.dto.response.PageResponse;
 import com.aurelia.hotelmanager.service.GuestService;
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
@@ -29,8 +30,11 @@ public class GuestController {
     private final GuestService guestService;
 
     @GetMapping
-    public List<GuestResponse> list(@RequestParam(required = false) String q) {
-        return guestService.list(q);
+    public PageResponse<GuestResponse> list(
+            @RequestParam(required = false) String q,
+            @RequestParam(defaultValue = "0") int page,
+            @RequestParam(defaultValue = "20") int size) {
+        return guestService.list(q, page, size);
     }
 
     @GetMapping("/{id}")

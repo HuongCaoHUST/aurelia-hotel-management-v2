@@ -1,7 +1,9 @@
 package com.aurelia.hotelmanager.service;
 
 import com.aurelia.hotelmanager.dto.request.PaymentRequest;
+import com.aurelia.hotelmanager.dto.response.PageResponse;
 import com.aurelia.hotelmanager.dto.response.PaymentResponse;
+import com.aurelia.hotelmanager.dto.response.PaymentSummaryResponse;
 import com.aurelia.hotelmanager.mapper.PaymentMapper;
 import com.aurelia.hotelmanager.model.Payment;
 import com.aurelia.hotelmanager.model.PaymentMethod;
@@ -31,16 +33,36 @@ public class PaymentService {
     private final ReservationRepository reservationRepository;
     private final PaymentMapper paymentMapper;
 
-    public List<PaymentResponse> list(PaymentStatus status,
-                                      PaymentMethod method,
-                                      String query) {
+    public PageResponse<PaymentResponse> list(PaymentStatus status,
+                                              PaymentMethod method,
+                                              String query,
+                                              int page,
+                                              int size) {
         String needle = normalizeQuery(query);
-        return paymentRepository.findAllByOrderByCreatedAtDesc().stream()
+        List<PaymentResponse> payments = paymentRepository.findAllByOrderByCreatedAtDesc().stream()
                 .filter(payment -> status == null || payment.getStatus() == status)
                 .filter(payment -> method == null || payment.getMethod() == method)
                 .filter(payment -> matches(payment, needle))
                 .map(paymentMapper::toResponse)
                 .toList();
+        return PageResponse.of(payments, page, size);
+    }
+
+    public PaymentSummaryResponse summary() {
+        BigDecimal paid = BigDecimal.ZERO;
+        BigDecimal pending = BigDecimal.ZERO;
+        BigDecimal refunded = BigDecimal.ZERO;
+        for (Payment payment : paymentRepository.findAll()) {
+            BigDecimal amount = payment.getAmount() == null ? BigDecimal.ZERO : payment.getAmount();
+            switch (payment.getStatus()) {
+                case PAID -> paid = paid.add(amount);
+                case PENDING -> pending = pending.add(amount);
+                case REFUNDED -> refunded = refunded.add(amount);
+                default -> {
+                }
+            }
+        }
+        return new PaymentSummaryResponse(paid, pending, refunded);
     }
 
     public List<PaymentResponse> listByReservation(Long reservationId) {

@@ -4,6 +4,8 @@ export const staffPermissions = {
   deleteStaffAccounts: 'STAFF_DELETE',
   viewAmenities: 'AMENITY_VIEW',
   manageAmenities: 'AMENITY_MANAGE',
+  viewHousekeeping: 'HOUSEKEEPING_VIEW',
+  manageHousekeeping: 'HOUSEKEEPING_MANAGE',
   manageRooms: 'ROOM_MANAGE_ROOMS',
   viewGuests: 'GUEST_VIEW',
   manageGuests: 'GUEST_MANAGE',
@@ -13,6 +15,9 @@ export const staffPermissions = {
   managePayments: 'PAYMENT_MANAGE',
   viewSettings: 'SETTINGS_VIEW',
   manageSettings: 'SETTINGS_MANAGE',
+  viewAuditLog: 'AUDIT_VIEW',
+  viewChat: 'CHAT_VIEW',
+  manageChat: 'CHAT_MANAGE',
 };
 
 export const guestPermissions = [staffPermissions.viewGuests, staffPermissions.manageGuests];
@@ -20,6 +25,8 @@ export const reservationPermissions = [staffPermissions.viewReservations, staffP
 export const paymentPermissions = [staffPermissions.viewPayments, staffPermissions.managePayments];
 export const settingsPermissions = [staffPermissions.viewSettings, staffPermissions.manageSettings];
 export const amenityPermissions = [staffPermissions.viewAmenities, staffPermissions.manageAmenities];
+export const housekeepingPermissions = [staffPermissions.viewHousekeeping, staffPermissions.manageHousekeeping];
+export const chatPermissions = [staffPermissions.viewChat, staffPermissions.manageChat];
 
 export function getRoleNames(user) {
   return (user?.roles || []).map((role) => typeof role === 'string' ? role : role?.name).filter(Boolean);

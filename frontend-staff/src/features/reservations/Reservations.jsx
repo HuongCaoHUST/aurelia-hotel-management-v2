@@ -56,7 +56,7 @@ const INVOICE_PRINT_STYLES = `
   .invoice-brand strong { display: block; font-family: Georgia, serif; font-size: 22px; letter-spacing: .08em; }
   .invoice-brand span, .invoice-brand small { display: block; margin-top: 3px; color: #666; font-size: 11px; }
   .invoice-heading { text-align: right; }
-  .invoice-heading p { margin: 0 0 4px; color: #ab8965; font-size: 12px; font-weight: 600; letter-spacing: .18em; }
+  .invoice-heading p { margin: 0 0 4px; color: #CC9A84; font-size: 12px; font-weight: 600; letter-spacing: .18em; }
   .invoice-heading strong { display: block; font-family: Georgia, serif; font-size: 24px; font-weight: 400; }
   .invoice-heading span { display: block; margin-top: 4px; color: #777; font-size: 11px; }
   .invoice-meta { display: grid; grid-template-columns: 1.1fr 1.2fr .9fr; gap: 18px; padding: 20px 0; }
@@ -75,7 +75,7 @@ const INVOICE_PRINT_STYLES = `
   .invoice-totals span { color: #6f675f; }
   .invoice-totals strong { color: #252321; }
   .invoice-totals .is-due { padding-top: 10px; font-size: 14px; }
-  .invoice-totals .is-due strong { color: #ab8965; font-family: Georgia, serif; font-size: 20px; font-weight: 400; }
+  .invoice-totals .is-due strong { color: #CC9A84; font-family: Georgia, serif; font-size: 20px; font-weight: 400; }
   .invoice-note { margin: 20px 0 26px; color: #6f675f; font-size: 12px; line-height: 1.6; }
   .invoice-signatures { display: grid; grid-template-columns: 1fr 1fr; gap: 40px; margin-top: 34px; }
   .invoice-signatures > div { display: grid; gap: 30px; }
