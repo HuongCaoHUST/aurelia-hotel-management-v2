@@ -90,3 +90,65 @@ Ghi chú:
 
 - Không cần macOS/Xcode để chạy trên Expo Go.
 - Nếu thêm thư viện có native code, cần tạo development build thay vì dùng Expo Go.
+
+## Build file APK Android (local, vẫn giữ Expo Go)
+
+Thư mục `android/` đã nằm trong `.gitignore` nên ai cần build `.apk` local thì tự tạo tạm (vẫn dùng `npm start` với Expo Go bình thường).
+
+
+### 1. Tạo thư mục `android/` và build
+
+```powershell
+cd mobile-app
+npm install
+npx expo prebuild --platform android
+cd android
+.\gradlew.bat assembleRelease -PreactNativeArchitectures=arm64-v8a
+```
+
+*(macOS/Linux dùng `./gradlew assembleRelease` thay cho `.\gradlew.bat assembleRelease`.)*
+
+File APK xuất ra tại:
+
+```text
+mobile-app/android/app/build/outputs/apk/release/app-release.apk
+```
+
+### 2. Sửa lỗi thường gặp trên Windows
+
+**Lỗi `Filename longer than 260 characters` của `ninja`:**  
+Chạy lệnh sau tại thư mục `mobile-app/android` để chèn đủ cả `CMAKE_OBJECT_PATH_MAX=120` (ép CMake băm ngắn đường dẫn object bằng MD5) và `buildStagingDirectory` (dời thư mục tạm `.cxx` ra gốc ổ đĩa hiện tại, ví dụ `D:/c` hoặc `C:/c`), xóa cache cũ rồi build lại:
+
+```powershell
+$staging = "$((Get-Location).Drive.Name):/c"
+$gradle = "app\build.gradle"
+$content = Get-Content $gradle -Raw
+
+if ($content -notmatch "CMAKE_OBJECT_PATH_MAX") {
+    $cmakeArg = "`n        externalNativeBuild {`n            cmake {`n                arguments `"-DCMAKE_OBJECT_PATH_MAX=120`"`n            }`n        }"
+    $content = $content -replace '(?m)(buildConfigField\s+"String",\s+"REACT_NATIVE_RELEASE_LEVEL".*)$', "`$1$cmakeArg"
+}
+
+if ($content -notmatch "buildStagingDirectory") {
+    $stagingBlock = "`n    externalNativeBuild {`n        cmake {`n            buildStagingDirectory file(`"$staging`")`n        }`n    }"
+    $content = $content -replace "(?m)^(\s*signingConfigs\s*\{)", "$stagingBlock`n`$1"
+}
+
+Set-Content $gradle $content
+Remove-Item -Recurse -Force "build", "app\build", "app\.cxx", $staging -ErrorAction SilentlyContinue
+.\gradlew.bat assembleRelease -PreactNativeArchitectures=arm64-v8a
+```
+
+> Nếu máy nào vẫn bị quá 260 ký tự, copy thư mục `mobile-app` sang đường dẫn ngắn hơn (ví dụ `D:\k`) rồi chạy lại lệnh trên tại `D:\k\android`.
+
+**Lỗi timeout khi tải Gradle lần đầu (`timeout (10000ms)`):**  
+Tăng timeout trong `android/gradle/wrapper/gradle-wrapper.properties`:
+
+```powershell
+(Get-Content "gradle\wrapper\gradle-wrapper.properties") -replace "networkTimeout=10000", "networkTimeout=120000" | Set-Content "gradle\wrapper\gradle-wrapper.properties"
+```
+
+### 3. Dọn sau khi build (tùy chọn)
+
+Sau khi lấy file `.apk`, có thể xóa thư mục `android/` và thư mục tạm `C:\c` (hoặc `D:\c`) cho gọn máy.
+
