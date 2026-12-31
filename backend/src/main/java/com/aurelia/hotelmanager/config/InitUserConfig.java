@@ -201,37 +201,48 @@ public class InitUserConfig {
                             .name("Delete staff accounts")
                             .description("Permanently remove staff accounts")
                             .build()));
-            adminRole.getPermissions().add(dashboardView);
-            adminRole.getPermissions().add(manageRoles);
-            adminRole.getPermissions().add(updateAccount);
-            adminRole.getPermissions().add(deleteStaffAccount);
-            adminRole.getPermissions().add(createRole);
-            adminRole.getPermissions().add(updateRole);
-            adminRole.getPermissions().add(deleteRole);
-            adminRole.getPermissions().add(managePermissions);
-            adminRole.getPermissions().add(manageRoomTypes);
-            adminRole.getPermissions().add(manageRooms);
-            adminRole.getPermissions().add(viewGuests);
-            adminRole.getPermissions().add(manageGuests);
-            adminRole.getPermissions().add(viewReservations);
-            adminRole.getPermissions().add(manageReservations);
-            adminRole.getPermissions().add(viewPayments);
-            adminRole.getPermissions().add(managePayments);
-            adminRole.getPermissions().add(viewSettings);
-            adminRole.getPermissions().add(manageSettings);
-            adminRole.getPermissions().add(viewAmenities);
-            adminRole.getPermissions().add(manageAmenities);
-            adminRole.getPermissions().add(viewHousekeeping);
-            adminRole.getPermissions().add(manageHousekeeping);
-            adminRole.getPermissions().add(viewAuditLog);
-            adminRole.getPermissions().add(viewChat);
-            adminRole.getPermissions().add(manageChat);
-            roleRepository.save(adminRole);
+            // ADMIN: full access, including staff account and role administration.
+            addPermissions(roleRepository, adminRole,
+                    dashboardView, updateAccount,
+                    manageRoles, deleteStaffAccount,
+                    createRole, updateRole, deleteRole, managePermissions,
+                    manageRoomTypes, manageRooms,
+                    viewGuests, manageGuests,
+                    viewReservations, manageReservations,
+                    viewPayments, managePayments,
+                    viewSettings, manageSettings,
+                    viewAmenities, manageAmenities,
+                    viewHousekeeping, manageHousekeeping,
+                    viewAuditLog, viewChat, manageChat);
 
-            addPermissions(roleRepository, managerRole, viewHousekeeping, manageHousekeeping, viewChat, manageChat);
-            addPermissions(roleRepository, housekeeperRole, viewHousekeeping, manageHousekeeping);
-            addPermissions(roleRepository, technicianRole, viewHousekeeping, manageHousekeeping);
-            addPermissions(roleRepository, receptionistRole, viewHousekeeping, viewChat, manageChat);
+            // MANAGER: operates the hotel end to end, but does not administer accounts or roles.
+            addPermissions(roleRepository, managerRole,
+                    dashboardView, updateAccount,
+                    manageRoomTypes, manageRooms,
+                    viewGuests, manageGuests,
+                    viewReservations, manageReservations,
+                    viewPayments, managePayments,
+                    viewSettings, manageSettings,
+                    viewAmenities, manageAmenities,
+                    viewHousekeeping, manageHousekeeping,
+                    viewAuditLog, viewChat, manageChat);
+
+            // RECEPTIONIST: front desk work — reservations, guests, payments, chat and room readiness.
+            addPermissions(roleRepository, receptionistRole,
+                    dashboardView, updateAccount,
+                    viewGuests, manageGuests,
+                    viewReservations, manageReservations,
+                    viewPayments, managePayments,
+                    viewAmenities, viewHousekeeping,
+                    viewChat, manageChat);
+
+            // HOUSEKEEPER: room readiness and cleaning tasks only.
+            addPermissions(roleRepository, housekeeperRole,
+                    updateAccount, viewHousekeeping, manageHousekeeping);
+
+            // TECHNICIAN: repairs and maintenance tasks only.
+            addPermissions(roleRepository, technicianRole,
+                    updateAccount, viewHousekeeping, manageHousekeeping);
 
             userRepository.findByEmail(adminEmail).ifPresentOrElse(user -> {
                 user.getRoles().add(adminRole);
@@ -261,10 +272,13 @@ public class InitUserConfig {
     }
 
     private void addPermissions(RoleRepository roleRepository, Role role, Permission... permissions) {
+        boolean changed = false;
         for (Permission permission : permissions) {
-            role.getPermissions().add(permission);
+            changed |= role.getPermissions().add(permission);
         }
-        roleRepository.save(role);
+        if (changed) {
+            roleRepository.save(role);
+        }
     }
 
     private void seedDefaultAmenities(AmenitySeedService amenitySeedService) {
