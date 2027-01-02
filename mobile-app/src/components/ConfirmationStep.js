@@ -9,6 +9,7 @@ import {
 } from '../utils/date';
 import { styles } from '../styles';
 import { OutlineButton } from './ui';
+import BookingQr from './BookingQr';
 
 function ConfirmationStep({ guest, code, checkIn, checkOut, nights, adults, children, selectedRooms, total, onNew }) {
   const guestSummary = children > 0
@@ -30,6 +31,8 @@ function ConfirmationStep({ guest, code, checkIn, checkOut, nights, adults, chil
         <Text style={styles.codeLabel}>Your booking confirmation code</Text>
         <Text style={styles.codeValue}>{code}</Text>
       </View>
+
+      <BookingQr booking={{ code, name: guest.name, checkIn, checkOut }} />
 
       <View style={styles.confirmGrid}>
         <View style={styles.confirmBlock}>

@@ -27,6 +27,7 @@ import ChatWidget from '../components/ChatWidget';
 import { PrimaryButton } from '../components/ui';
 import { INITIAL_GUEST } from '../data/rooms';
 import { createReservation, mapAvailability, searchAvailability } from '../api/booking';
+import { saveBooking } from '../storage/bookings';
 import {
   adultsLabel,
   childrenLabel,
@@ -307,6 +308,23 @@ export default function BookingScreen() {
       setBookingTotal(
         reservation.totalAmount != null ? Number(reservation.totalAmount) : total,
       );
+
+      await saveBooking({
+        code: reservation.reservationCode || '',
+        name: fullName,
+        email,
+        phone,
+        checkIn,
+        checkOut,
+        nights,
+        adults,
+        children,
+        arrival: guest.arrival,
+        rooms: selectedRooms.map((room) => ({ name: room.name, qty: room.qty })),
+        total: reservation.totalAmount != null ? Number(reservation.totalAmount) : total,
+        createdAt: new Date().toISOString(),
+      });
+
       setStep(3);
     } catch (requestError) {
       setError(requestError.message || 'Unable to complete your booking.');
