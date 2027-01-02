@@ -8,6 +8,7 @@ import com.aurelia.hotelmanager.model.RoomType;
 import com.aurelia.hotelmanager.model.RoomTypeStatus;
 import com.aurelia.hotelmanager.repository.AmenityRepository;
 import com.aurelia.hotelmanager.repository.ReservationRoomRepository;
+import com.aurelia.hotelmanager.repository.RoomPhotoRepository;
 import com.aurelia.hotelmanager.repository.RoomTypeRepository;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
@@ -38,6 +39,8 @@ class RoomTypeServiceTest {
     private ReservationRoomRepository reservationRoomRepository;
     @Mock
     private AmenityRepository amenityRepository;
+    @Mock
+    private RoomPhotoRepository roomPhotoRepository;
 
     @InjectMocks
     private RoomTypeService service;

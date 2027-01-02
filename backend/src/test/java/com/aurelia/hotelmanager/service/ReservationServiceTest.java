@@ -10,6 +10,7 @@ import com.aurelia.hotelmanager.repository.GuestRepository;
 import com.aurelia.hotelmanager.repository.PaymentRepository;
 import com.aurelia.hotelmanager.repository.ReservationRepository;
 import com.aurelia.hotelmanager.repository.ReservationRoomRepository;
+import com.aurelia.hotelmanager.repository.RoomPhotoRepository;
 import com.aurelia.hotelmanager.repository.RoomRepository;
 import com.aurelia.hotelmanager.repository.RoomTypeRepository;
 import org.junit.jupiter.api.Test;
@@ -49,6 +50,8 @@ class ReservationServiceTest {
     private RoomTypeRepository roomTypeRepository;
     @Mock
     private RoomRepository roomRepository;
+    @Mock
+    private RoomPhotoRepository roomPhotoRepository;
     @Mock
     private PaymentRepository paymentRepository;
     @Mock
