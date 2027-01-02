@@ -4,18 +4,10 @@ import Ionicons from '@expo/vector-icons/Ionicons';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import AdminHeader from '../components/AdminHeader';
 import { cancelReservation, confirmReservation, fetchReservations } from '../api/admin';
+import { reservationStatusMeta } from '../utils/reservationStatus';
 import { formatDisplayDate, formatMoney } from '../utils/date';
 import { COLORS } from '../theme';
 import { styles } from '../styles';
-
-const STATUS_META = {
-  PENDING: { label: 'Pending', bg: '#F6E7CE', fg: '#8A6A2F' },
-  CONFIRMED: { label: 'Confirmed', bg: '#E3F1ED', fg: '#4F7D72' },
-  CHECKED_IN: { label: 'Checked in', bg: '#E3EDF6', fg: '#3E6B96' },
-  CHECKED_OUT: { label: 'Checked out', bg: '#ECE9E4', fg: '#6E675F' },
-  CANCELLED: { label: 'Cancelled', bg: '#F9E4E1', fg: '#A45149' },
-  NO_SHOW: { label: 'No show', bg: '#EDEAE6', fg: '#57514B' },
-};
 
 const STATUS_FILTERS = [
   { key: '', label: 'All' },
@@ -23,10 +15,6 @@ const STATUS_FILTERS = [
   { key: 'CONFIRMED', label: 'Confirmed' },
   { key: 'CHECKED_IN', label: 'Checked in' },
 ];
-
-function statusMeta(status) {
-  return STATUS_META[status] || { label: status || '—', bg: '#ECE9E4', fg: '#6E675F' };
-}
 
 function AdminReservationsScreen({ session, onLogout }) {
   const insets = useSafeAreaInsets();
@@ -108,7 +96,7 @@ function AdminReservationsScreen({ session, onLogout }) {
         </View>
       ) : (
         reservations.map((reservation) => {
-          const meta = statusMeta(reservation.status);
+          const meta = reservationStatusMeta(reservation.status);
           return (
             <View key={reservation.id} style={styles.reservationCard}>
               <View style={styles.reservationHeader}>
