@@ -9,5 +9,6 @@ public record AvailabilityResponse(
         Integer maxOccupancy,
         int totalRooms,
         int bookedRooms,
-        int availableRooms) {
+        int availableRooms,
+        String imageUrl) {
 }

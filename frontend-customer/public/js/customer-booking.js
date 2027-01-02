@@ -6,6 +6,11 @@ document.addEventListener("DOMContentLoaded", () => {
 
     const API_BASE = "/api/public/booking";
     const AVAILABILITY_ENDPOINT = "/api/public/rooms/search"; // Replace with your own availability endpoint
+    const API_ORIGIN = "/api";
+
+    // Backend returns a server path (e.g. /public/rooms/images/42). The customer
+    // site reaches the backend through the /api proxy, so prefix it accordingly.
+    const resolveImageUrl = (path) => (path ? `${API_ORIGIN}${path}` : "");
 
     // Search bar elements
     const checkinInput = $("booking-checkin");
@@ -284,6 +289,12 @@ document.addEventListener("DOMContentLoaded", () => {
         const titleEl = room.card.querySelector("h4");
         if (titleEl) titleEl.textContent = room.name;
 
+        const imgEl = room.card.querySelector(".aurelia-room-media img");
+        if (imgEl && room.image) {
+            imgEl.src = room.image;
+            room.card.dataset.image = room.image;
+        }
+
         const metaFirstSpan = room.card.querySelector(".aurelia-room-meta span");
         if (metaFirstSpan) metaFirstSpan.textContent = `Up to ${room.capacity} guests/room`;
 
@@ -331,6 +342,7 @@ document.addEventListener("DOMContentLoaded", () => {
                 room.price = Number(item.basePrice);
                 room.capacity = Number(item.maxOccupancy);
                 room.stock = Number(item.availableRooms);
+                room.image = item.imageUrl ? resolveImageUrl(item.imageUrl) : room.image;
                 syncCardDomWithRoom(room);
             }
         });
@@ -356,6 +368,7 @@ document.addEventListener("DOMContentLoaded", () => {
                 room.price = Number(item.basePrice);
                 room.capacity = Number(item.maxOccupancy);
                 room.stock = Number(item.availableRooms);
+                room.image = item.imageUrl ? resolveImageUrl(item.imageUrl) : room.image;
                 syncCardDomWithRoom(room);
             }
         });
@@ -374,6 +387,7 @@ document.addEventListener("DOMContentLoaded", () => {
                 room.price = Number(item.basePrice);
                 room.capacity = Number(item.maxOccupancy);
                 room.stock = Number(item.availableRooms);
+                room.image = item.imageUrl ? resolveImageUrl(item.imageUrl) : room.image;
                 syncCardDomWithRoom(room);
             } else if (roomList.length > 0 && roomListContainer) {
                 const templateCard = roomList[0].card.cloneNode(true);
@@ -387,7 +401,7 @@ document.addEventListener("DOMContentLoaded", () => {
                     capacity: Number(item.maxOccupancy),
                     price: Number(item.basePrice),
                     stock: Number(item.availableRooms),
-                    image: roomList[0].image,
+                    image: item.imageUrl ? resolveImageUrl(item.imageUrl) : roomList[0].image,
                     bed: "Standard bed",
                     area: "30 m²",
                     description: item.description || "Comfortable accommodation at Aurelia Hotel."

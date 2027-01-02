@@ -4,6 +4,12 @@ export const API_BASE_URL = (
   process.env.EXPO_PUBLIC_API_URL || 'https://et4711.smart-hvac.io.vn/api'
 ).replace(/\/+$/, '');
 
+// Backend returns a server path (e.g. /public/rooms/images/42). Build the full
+// URL so room photos load from MinIO/S3 through the public API.
+export function roomImageUrl(path) {
+  return path ? `${API_BASE_URL}${path}` : null;
+}
+
 export async function request(path, options = {}) {
   const { timeoutMs = 15000, ...fetchOptions } = options;
   const controller = new AbortController();
@@ -81,7 +87,9 @@ export function mapAvailability(items) {
         longDesc: local?.longDesc || local?.desc || '',
         meta: local?.meta || [`Up to ${item.maxOccupancy} guests/room`],
         perks: local?.perks || [],
-        image: local?.image || require('../../assets/room-1.jpg'),
+        image: item.imageUrl
+          ? { uri: roomImageUrl(item.imageUrl) }
+          : (local?.image || require('../../assets/room-1.jpg')),
       };
     })
     .sort((first, second) => first.price - second.price);

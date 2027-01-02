@@ -16,6 +16,7 @@ import com.aurelia.hotelmanager.model.ReservationPaymentStatus;
 import com.aurelia.hotelmanager.model.ReservationRoom;
 import com.aurelia.hotelmanager.model.ReservationStatus;
 import com.aurelia.hotelmanager.model.Room;
+import com.aurelia.hotelmanager.model.RoomPhoto;
 import com.aurelia.hotelmanager.model.RoomStatus;
 import com.aurelia.hotelmanager.model.RoomType;
 import com.aurelia.hotelmanager.model.RoomTypeStatus;
@@ -23,11 +24,13 @@ import com.aurelia.hotelmanager.repository.GuestRepository;
 import com.aurelia.hotelmanager.repository.PaymentRepository;
 import com.aurelia.hotelmanager.repository.ReservationRepository;
 import com.aurelia.hotelmanager.repository.ReservationRoomRepository;
+import com.aurelia.hotelmanager.repository.RoomPhotoRepository;
 import com.aurelia.hotelmanager.repository.RoomRepository;
 import com.aurelia.hotelmanager.repository.RoomTypeRepository;
 import jakarta.persistence.criteria.Join;
 import jakarta.persistence.criteria.Predicate;
 import lombok.RequiredArgsConstructor;
+import org.springframework.data.domain.PageRequest;
 import org.springframework.data.domain.Sort;
 import org.springframework.data.jpa.domain.Specification;
 import org.springframework.http.HttpStatus;
@@ -69,6 +72,7 @@ public class ReservationService {
     private final GuestRepository guestRepository;
     private final RoomTypeRepository roomTypeRepository;
     private final RoomRepository roomRepository;
+    private final RoomPhotoRepository roomPhotoRepository;
     private final PaymentRepository paymentRepository;
     private final HousekeepingService housekeepingService;
 
@@ -136,9 +140,16 @@ public class ReservationService {
                             roomType.getMaxOccupancy(),
                             totalRooms,
                             bookedRooms,
-                            Math.max(0, totalRooms - bookedRooms));
+                            Math.max(0, totalRooms - bookedRooms),
+                            representativeImageUrl(roomType.getId()));
                 })
                 .toList();
+    }
+
+    private String representativeImageUrl(Long roomTypeId) {
+        List<RoomPhoto> photos = roomPhotoRepository
+                .findRepresentativeByRoomTypeId(roomTypeId, PageRequest.of(0, 1));
+        return photos.isEmpty() ? null : "/public/rooms/images/" + photos.get(0).getId();
     }
 
     @Transactional

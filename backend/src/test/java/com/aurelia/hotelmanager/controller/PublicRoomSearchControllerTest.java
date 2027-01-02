@@ -22,6 +22,12 @@ class PublicRoomSearchControllerTest {
     @Mock
     private ReservationService reservationService;
 
+    @Mock
+    private com.aurelia.hotelmanager.repository.RoomPhotoRepository roomPhotoRepository;
+
+    @Mock
+    private com.aurelia.hotelmanager.service.RoomImageStorageService roomImageStorageService;
+
     @InjectMocks
     private PublicRoomSearchController controller;
 
@@ -30,7 +36,8 @@ class PublicRoomSearchControllerTest {
         LocalDate checkIn = LocalDate.of(2026, 12, 10);
         LocalDate checkOut = LocalDate.of(2026, 12, 12);
         List<AvailabilityResponse> expected = List.of(new AvailabilityResponse(
-                1L, "Deluxe Room", BigDecimal.valueOf(1_200_000), 2, 10, 3, 7));
+                1L, "Deluxe Room", BigDecimal.valueOf(1_200_000), 2, 10, 3, 7,
+                "/public/rooms/images/42"));
         when(reservationService.availability(checkIn, checkOut, 2)).thenReturn(expected);
 
         List<AvailabilityResponse> result = controller.search(checkIn, checkOut, 2);
