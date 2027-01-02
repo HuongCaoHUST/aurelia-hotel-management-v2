@@ -1,5 +1,5 @@
 import React, { useEffect, useState } from 'react';
-import { Pressable, Switch, Text, TextInput, View } from 'react-native';
+import { Image, Pressable, Switch, Text, TextInput, View } from 'react-native';
 import { LinearGradient } from 'expo-linear-gradient';
 import Ionicons from '@expo/vector-icons/Ionicons';
 import { PrimaryButton } from './ui';
@@ -92,9 +92,11 @@ function AdminLogin() {
         end={{ x: 1, y: 1 }}
         style={styles.loginHero}
       >
-        <View style={styles.loginHeroIcon}>
-          <Ionicons name="business" size={26} color={COLORS.white} />
-        </View>
+        <Image
+          source={require('../../assets/aurelia-logo-white.png')}
+          style={styles.loginHeroLogo}
+          resizeMode="contain"
+        />
         <Text style={styles.loginHeroTitle}>Aurelia Hotel</Text>
         <Text style={styles.loginHeroSubtitle}>Staff sign in</Text>
       </LinearGradient>
