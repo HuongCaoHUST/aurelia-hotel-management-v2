@@ -1,0 +1,307 @@
+// Logic phía client: kết nối WebSocket /ws/live, thu/phát audio realtime,
+// cập nhật giao diện (Orb, transcript, công tắc thiết bị).
+// Có auto-reconnect khi phiên bị server (Gemini) đóng bất ngờ.
+
+const DEVICES = [
+  { id: 'den_phong_khach', label: 'Đèn phòng khách' },
+  { id: 'den_ngu', label: 'Đèn phòng ngủ' },
+  { id: 'dieu_hoa', label: 'Điều hòa' },
+  { id: 'quat', label: 'Quạt' },
+];
+
+const orb = document.getElementById('orb');
+const orbLabel = document.getElementById('orbLabel');
+const statusText = document.getElementById('statusText');
+const userText = document.getElementById('userText');
+const assistantText = document.getElementById('assistantText');
+const interruptBtn = document.getElementById('interruptBtn');
+const deviceList = document.getElementById('deviceList');
+
+let ws = null;
+let audioCtx = null;
+let micStream = null;
+let captureNode = null;
+let playbackNode = null;
+let running = false;      // người dùng đang trong phiên
+let manualStop = false;   // người dùng chủ động dừng (không reconnect)
+let retryCount = 0;
+let endTimer = null;
+
+// ---- Trạng thái Orb ----
+const ORB_LABELS = {
+  idle: 'Bấm để bắt đầu',
+  listening: 'Đang nghe...',
+  thinking: 'Đang nghĩ...',
+  speaking: 'Đang nói...',
+};
+
+function setState(state) {
+  orb.className = 'orb ' + (state || '');
+  orbLabel.textContent = ORB_LABELS[state] || ORB_LABELS.idle;
+  orb.setAttribute('aria-label', orbLabel.textContent);
+}
+
+// ---- Công tắc thiết bị ----
+function renderDevices() {
+  deviceList.innerHTML = '';
+  for (const d of DEVICES) {
+    const row = document.createElement('div');
+    row.className = 'device-row';
+
+    const name = document.createElement('span');
+    name.className = 'device-name';
+    name.textContent = d.label;
+
+    const toggle = document.createElement('label');
+    toggle.className = 'switch';
+    const input = document.createElement('input');
+    input.type = 'checkbox';
+    input.dataset.device = d.id;
+    const slider = document.createElement('span');
+    slider.className = 'slider';
+    toggle.appendChild(input);
+    toggle.appendChild(slider);
+
+    row.appendChild(name);
+    row.appendChild(toggle);
+    deviceList.appendChild(row);
+  }
+}
+
+function setDeviceState(deviceId, state) {
+  const input = document.querySelector(`input[data-device="${deviceId}"]`);
+  if (input) input.checked = state === 'on';
+}
+
+async function loadDeviceStates() {
+  try {
+    const res = await fetch('/assistant/api/devices');
+    const states = await res.json();
+    for (const [id, state] of Object.entries(states)) setDeviceState(id, state);
+  } catch (e) {
+    console.warn('Không lấy được trạng thái thiết bị:', e);
+  }
+}
+
+// ---- Xử lý sự kiện JSON từ backend ----
+function handleEvent(evt) {
+  console.log('[event]', evt.type, evt);
+  switch (evt.type) {
+    case 'ready':
+      statusText.textContent = 'Đã kết nối: ' + (evt.model || 'gemini-live-1');
+      retryCount = 0;
+      setState('listening');
+      break;
+    case 'state':
+      if (evt.state === 'listening') setState('listening');
+      break;
+    case 'user_transcript':
+      if (evt.text) userText.textContent = evt.text;
+      setState('thinking');
+      break;
+    case 'assistant_transcript':
+      if (evt.text) assistantText.textContent = evt.text;
+      setState('speaking');
+      break;
+    case 'assistant_text':
+      if (evt.text) assistantText.textContent = evt.text;
+      break;
+    case 'action':
+      // Cập nhật công tắc UI khi backend thực thi function calling.
+      setDeviceState(evt.device, evt.state);
+      break;
+    case 'interrupted':
+      // Dọn hàng đợi phát khi bị ngắt lời.
+      if (playbackNode) playbackNode.port.postMessage({ type: 'clear' });
+      setState('listening');
+      break;
+    case 'go_away':
+      // Gemini chủ động kết thúc phiên (rate limit / hết thời lượng).
+      statusText.textContent =
+        'Gemini kết thúc phiên (time_left: ' + (evt.time_left || '?') + '). Đang nối lại...';
+      console.warn('Gemini go_away, time_left=', evt.time_left);
+      break;
+    case 'session_ended':
+      // Đóng mic/kết nối sau khi câu chào kết thúc có thời gian phát ra loa.
+      manualStop = true;
+      if (ws) {
+        const endingSocket = ws;
+        ws = null;
+        endingSocket.onclose = null;
+        endingSocket.close();
+      }
+      setState('thinking');
+      statusText.textContent = 'Đang kết thúc...';
+      endTimer = setTimeout(() => {
+        running = false;
+        teardownAudio();
+        setState('idle');
+        interruptBtn.disabled = true;
+        statusText.textContent = 'Đã kết thúc';
+      }, 1800);
+      break;
+    case 'error':
+      statusText.textContent = 'Lỗi: ' + evt.message;
+      console.error('Backend error:', evt.message);
+      break;
+  }
+}
+
+// ---- Audio (thiết lập 1 lần, dùng lại khi reconnect) ----
+async function setupAudio() {
+  if (audioCtx) return; // đã có sẵn
+
+  audioCtx = new AudioContext();
+  await audioCtx.audioWorklet.addModule('/assistant/audio-worklet.js');
+
+  micStream = await navigator.mediaDevices.getUserMedia({
+    audio: {
+      channelCount: 1,
+      echoCancellation: true,
+      noiseSuppression: true,
+      autoGainControl: true,
+    },
+  });
+
+  const source = audioCtx.createMediaStreamSource(micStream);
+  captureNode = new AudioWorkletNode(audioCtx, 'pcm-capture-processor');
+  captureNode.port.onmessage = (e) => {
+    if (ws && ws.readyState === WebSocket.OPEN) {
+      ws.send(e.data); // ArrayBuffer PCM 16 kHz
+    }
+  };
+
+  // Giữ capture node "sống" trong graph mà không phát lại ra loa.
+  const mute = audioCtx.createGain();
+  mute.gain.value = 0;
+  source.connect(captureNode);
+  captureNode.connect(mute).connect(audioCtx.destination);
+
+  playbackNode = new AudioWorkletNode(audioCtx, 'pcm-playback-processor', {
+    outputChannelCount: [1],
+  });
+  playbackNode.connect(audioCtx.destination);
+
+  console.log('Audio đã sẵn sàng (mic 16kHz, loa 24kHz)');
+}
+
+function teardownAudio() {
+  if (micStream) micStream.getTracks().forEach((t) => t.stop());
+  if (audioCtx) audioCtx.close();
+  micStream = null;
+  audioCtx = null;
+  captureNode = null;
+  playbackNode = null;
+}
+
+// ---- Kết nối WebSocket ----
+function connect() {
+  const proto = location.protocol === 'https:' ? 'wss' : 'ws';
+  ws = new WebSocket(`${proto}://${location.host}/assistant/ws/live`);
+  ws.binaryType = 'arraybuffer';
+
+  ws.onopen = () => {
+    console.log('WebSocket đã mở');
+    setState('listening');
+  };
+
+  ws.onmessage = (evt) => {
+    if (typeof evt.data === 'string') {
+      handleEvent(JSON.parse(evt.data));
+    } else if (evt.data instanceof ArrayBuffer) {
+      playbackNode.port.postMessage(evt.data, [evt.data]);
+      setState('speaking');
+    }
+  };
+
+  ws.onerror = (e) => {
+    console.error('WebSocket error', e);
+  };
+
+  ws.onclose = (evt) => {
+    console.log('WebSocket đóng, code=', evt.code, 'manualStop=', manualStop);
+    ws = null;
+    if (manualStop) {
+      setState('idle');
+      statusText.textContent = 'Đã dừng';
+      return;
+    }
+    // Bị server đóng bất ngờ -> thử nối lại.
+    retryCount++;
+    if (retryCount > 5) {
+      statusText.textContent = 'Không nối lại được. Bấm Orb để thử lại.';
+      setState('idle');
+      return;
+    }
+    statusText.textContent = `Phiên bị đóng, đang nối lại (lần ${retryCount})...`;
+    setState('thinking');
+    setTimeout(() => {
+      if (!manualStop) connect();
+    }, 800);
+  };
+}
+
+// ---- Vòng đời phiên ----
+async function startSession() {
+  if (running) return;
+  if (endTimer) clearTimeout(endTimer);
+  endTimer = null;
+  running = true;
+  manualStop = false;
+  retryCount = 0;
+
+  try {
+    await setupAudio();
+    await audioCtx.resume();
+  } catch (err) {
+    statusText.textContent = 'Không truy cập được micro: ' + err.message;
+    console.error(err);
+    running = false;
+    return;
+  }
+
+  connect();
+  setState('listening');
+  interruptBtn.disabled = false;
+}
+
+function stopSession() {
+  if (endTimer) clearTimeout(endTimer);
+  endTimer = null;
+  manualStop = true;
+  running = false;
+
+  if (ws) {
+    ws.onclose = null; // tránh trigger reconnect
+    try { ws.close(); } catch (e) {}
+    ws = null;
+  }
+  teardownAudio();
+  setState('idle');
+  interruptBtn.disabled = true;
+  statusText.textContent = 'Chưa kết nối';
+}
+
+// ---- Gắn sự kiện ----
+orb.addEventListener('click', () => {
+  if (!running) startSession();
+  else stopSession();
+});
+orb.addEventListener('keydown', (event) => {
+  if (event.key === 'Enter' || event.key === ' ') {
+    event.preventDefault();
+    orb.click();
+  }
+});
+
+interruptBtn.addEventListener('click', () => {
+  if (ws && ws.readyState === WebSocket.OPEN) {
+    ws.send(JSON.stringify({ type: 'interrupt' }));
+  }
+  if (playbackNode) playbackNode.port.postMessage({ type: 'clear' });
+  setState('listening');
+});
+
+renderDevices();
+loadDeviceStates();
+setState('idle');

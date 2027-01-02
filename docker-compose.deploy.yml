@@ -51,6 +51,16 @@ services:
       ADMIN_LAST_NAME: ${ADMIN_LAST_NAME:-Administrator}
       MOBILE_DEV_SERVER_URL: http://mobile:8081
 
+  assistant:
+    image: ${ASSISTANT_IMAGE:?ASSISTANT_IMAGE is required}
+    restart: unless-stopped
+    environment:
+      GEMINI_API_KEY: ${GEMINI_API_KEY:?GEMINI_API_KEY is required}
+      GEMINI_MODEL: ${GEMINI_MODEL:-gemini-live-1}
+      GEMINI_API_VERSION: ${GEMINI_API_VERSION:-v1beta}
+      VOICE_NAME: ${VOICE_NAME:-Zephyr}
+      LANGUAGE_CODE: ${LANGUAGE_CODE:-vi-VN}
+
   customer:
     image: ${CUSTOMER_IMAGE:?CUSTOMER_IMAGE is required}
     restart: unless-stopped
@@ -80,6 +90,8 @@ services:
     restart: unless-stopped
     depends_on:
       backend:
+        condition: service_started
+      assistant:
         condition: service_started
       customer:
         condition: service_started

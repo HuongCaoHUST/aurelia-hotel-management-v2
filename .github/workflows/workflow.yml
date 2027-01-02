@@ -126,6 +126,13 @@ jobs:
           push: true
           tags: ${{ secrets.DOCKER_USERNAME }}/aurelia-mobile:latest
 
+      - name: Build & Push Gemini assistant
+        uses: docker/build-push-action@v5
+        with:
+          context: ./assistant
+          push: true
+          tags: ${{ secrets.DOCKER_USERNAME }}/aurelia-assistant:latest
+
   deploy:
     name: Deploy
     if: github.event_name == 'workflow_dispatch' || (github.event_name == 'push' && (github.ref == 'refs/heads/master' || github.ref == 'refs/heads/main'))
@@ -151,6 +158,7 @@ jobs:
             export STAFF_IMAGE="${{ secrets.DOCKER_USERNAME }}/aurelia-staff:latest"
             export CUSTOMER_IMAGE="${{ secrets.DOCKER_USERNAME }}/aurelia-customer:latest"
             export MOBILE_IMAGE="${{ secrets.DOCKER_USERNAME }}/aurelia-mobile:latest"
+            export ASSISTANT_IMAGE="${{ secrets.DOCKER_USERNAME }}/aurelia-assistant:latest"
 
             if [ "$STAFF_IMAGE" = "$CUSTOMER_IMAGE" ]; then
               echo "ERROR: STAFF_IMAGE and CUSTOMER_IMAGE point to the same image"
