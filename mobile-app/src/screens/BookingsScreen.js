@@ -1,7 +1,8 @@
 import React, { useCallback, useEffect, useState } from 'react';
-import { AppState, Linking, Pressable, ScrollView, Text, View } from 'react-native';
+import { AppState, Modal, Pressable, ScrollView, Text, View } from 'react-native';
 import Ionicons from '@expo/vector-icons/Ionicons';
 import * as LocalAuthentication from 'expo-local-authentication';
+import { WebView } from 'react-native-webview';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import BookingQr from '../components/BookingQr';
 import { OutlineButton, PrimaryButton } from '../components/ui';
@@ -23,6 +24,8 @@ export default function BookingsScreen({ isActive = true }) {
   const [authError, setAuthError] = useState('');
   const [smartRoomBooking, setSmartRoomBooking] = useState(null);
   const [assistantOpenError, setAssistantOpenError] = useState('');
+  const [assistantUrl, setAssistantUrl] = useState('');
+  const [assistantVisible, setAssistantVisible] = useState(false);
 
   const refreshStatuses = useCallback(async () => {
     const current = await loadBookings();
@@ -44,12 +47,9 @@ export default function BookingsScreen({ isActive = true }) {
     const baseUrl = API_BASE_URL.replace(/\/api\/?$/, '');
     const baseAssistantUrl = configuredUrl || `${baseUrl}/assistant/`;
     const assistantUrl = `${baseAssistantUrl}${baseAssistantUrl.includes('?') ? '&' : '?'}start=1`;
-    try {
-      await Linking.openURL(assistantUrl);
-      setAssistantOpenError('');
-    } catch {
-      setAssistantOpenError('Không mở được trợ lý. Vui lòng thử lại.');
-    }
+    setAssistantOpenError('');
+    setAssistantUrl(assistantUrl);
+    setAssistantVisible(true);
   }
 
   useEffect(() => {
@@ -198,6 +198,38 @@ export default function BookingsScreen({ isActive = true }) {
             <SmartDeviceButton label="Curtains" icon="albums-outline" wide />
           </View>
         </ScrollView>
+        <Modal
+          animationType="slide"
+          presentationStyle="fullScreen"
+          visible={assistantVisible}
+          onRequestClose={() => setAssistantVisible(false)}
+        >
+          <View style={{ flex: 1, backgroundColor: COLORS.bg, paddingTop: insets.top }}>
+            <View style={styles.assistantModalHeader}>
+              <Text style={styles.assistantModalTitle}>Gemini Live</Text>
+              <Pressable
+                accessibilityRole="button"
+                accessibilityLabel="Close Gemini Live"
+                onPress={() => setAssistantVisible(false)}
+                style={styles.assistantModalClose}
+              >
+                <Ionicons name="close" size={23} color={COLORS.text} />
+              </Pressable>
+            </View>
+            {assistantOpenError ? <Text style={styles.assistantModalError}>{assistantOpenError}</Text> : null}
+            {assistantUrl ? (
+              <WebView
+                source={{ uri: assistantUrl }}
+                style={{ flex: 1, backgroundColor: COLORS.bg }}
+                javaScriptEnabled
+                domStorageEnabled
+                allowsInlineMediaPlayback
+                mediaPlaybackRequiresUserAction={false}
+                onError={() => setAssistantOpenError('Không tải được Gemini Live. Vui lòng thử lại.')}
+              />
+            ) : null}
+          </View>
+        </Modal>
       </View>
     );
   }
