@@ -1715,9 +1715,19 @@ export const styles = StyleSheet.create({
     backgroundColor: '#D6D0C8',
   },
   smartDeviceStateDotOn: { backgroundColor: '#35A576' },
-  smartDeviceLabel: { color: COLORS.text, fontSize: 13, fontWeight: '600', flex: 1 },
+  smartDeviceWideCopy: { flex: 1, justifyContent: 'center' },
+  smartDeviceLabel: { color: COLORS.text, fontSize: 13, fontWeight: '600' },
   smartDeviceStatus: { color: COLORS.muted, fontSize: 10.5, fontWeight: '600', marginTop: 4 },
   smartDeviceStatusOn: { color: '#34856C' },
+  smartControlHighlighted: {
+    borderColor: '#35A576',
+    borderWidth: 2,
+    shadowColor: '#35A576',
+    shadowOpacity: 0.24,
+    shadowRadius: 12,
+    shadowOffset: { width: 0, height: 4 },
+    elevation: 4,
+  },
 
   acControlCard: {
     padding: 17,

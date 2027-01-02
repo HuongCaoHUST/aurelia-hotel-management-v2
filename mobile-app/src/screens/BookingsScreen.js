@@ -1,4 +1,4 @@
-import React, { useCallback, useEffect, useState } from 'react';
+import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { AppState, Pressable, ScrollView, Text, View } from 'react-native';
 import Ionicons from '@expo/vector-icons/Ionicons';
 import * as LocalAuthentication from 'expo-local-authentication';
@@ -225,6 +225,14 @@ export default function BookingsScreen({ isActive = true }) {
   );
 }
 
+const DEVICE_KEY_MAP = {
+  main_light: 'mainLight',
+  bedside_left: 'bedsideLeft',
+  bedside_right: 'bedsideRight',
+  ambient_light: 'ambientLight',
+  curtains: 'curtains',
+};
+
 function SmartRoomControlView({ booking, headerHeight, onBack }) {
   const [acControl, setAcControl] = useState({ power: true, temperature: 21, operationMode: 'cool', fanSpeed: 'medium' });
   const [devices, setDevices] = useState({
@@ -232,37 +240,75 @@ function SmartRoomControlView({ booking, headerHeight, onBack }) {
     bedsideLeft: false,
     bedsideRight: false,
     ambientLight: false,
-    fan: false,
     curtains: false,
   });
+  const [highlightedKeys, setHighlightedKeys] = useState([]);
+  const highlightTimerRef = useRef(null);
 
-  const applyAssistantDevice = useCallback((deviceId, state) => {
-    const isOn = state === 'on';
-    if (deviceId === 'dieu_hoa') {
-      setAcControl((current) => ({ ...current, power: isOn }));
-    } else if (deviceId === 'den_phong_khach') {
-      setDevices((current) => ({ ...current, mainLight: isOn }));
-    } else if (deviceId === 'den_ngu') {
-      setDevices((current) => ({ ...current, bedsideLeft: isOn, bedsideRight: isOn }));
-    } else if (deviceId === 'quat') {
-      setDevices((current) => ({ ...current, fan: isOn }));
-    }
+  useEffect(() => () => {
+    if (highlightTimerRef.current) clearTimeout(highlightTimerRef.current);
   }, []);
 
-  const syncAssistantDevices = useCallback((states) => {
-    if (!states || typeof states !== 'object') return;
-    if (typeof states.dieu_hoa === 'string') {
-      setAcControl((current) => ({ ...current, power: states.dieu_hoa === 'on' }));
-    }
-    setDevices((current) => ({
-      ...current,
-      ...(typeof states.den_phong_khach === 'string' ? { mainLight: states.den_phong_khach === 'on' } : {}),
-      ...(typeof states.den_ngu === 'string'
-        ? { bedsideLeft: states.den_ngu === 'on', bedsideRight: states.den_ngu === 'on' }
-        : {}),
-      ...(typeof states.quat === 'string' ? { fan: states.quat === 'on' } : {}),
-    }));
+  const flashHighlight = useCallback((keys) => {
+    if (highlightTimerRef.current) clearTimeout(highlightTimerRef.current);
+    setHighlightedKeys(keys);
+    highlightTimerRef.current = setTimeout(() => setHighlightedKeys([]), 2200);
   }, []);
+
+  const roomState = useMemo(
+    () => ({
+      devices: {
+        main_light: devices.mainLight ? 'on' : 'off',
+        bedside_left: devices.bedsideLeft ? 'on' : 'off',
+        bedside_right: devices.bedsideRight ? 'on' : 'off',
+        ambient_light: devices.ambientLight ? 'on' : 'off',
+        curtains: devices.curtains ? 'on' : 'off',
+      },
+      ac: acControl,
+    }),
+    [devices, acControl],
+  );
+
+  const handleAssistantAction = useCallback(
+    (payload) => {
+      if (!payload || typeof payload !== 'object') return;
+
+      if (payload.kind === 'ac' && payload.ac) {
+        setAcControl((current) => ({
+          power: typeof payload.ac.power === 'boolean' ? payload.ac.power : current.power,
+          temperature: typeof payload.ac.temperature === 'number' ? payload.ac.temperature : current.temperature,
+          operationMode: payload.ac.operationMode || current.operationMode,
+          fanSpeed: payload.ac.fanSpeed || current.fanSpeed,
+        }));
+        flashHighlight(['ac']);
+        return;
+      }
+
+      if (payload.kind === 'devices' && payload.devices) {
+        const updatedKeys = [];
+        setDevices((current) => {
+          const next = { ...current };
+          Object.entries(payload.devices).forEach(([deviceId, state]) => {
+            const uiKey = DEVICE_KEY_MAP[deviceId];
+            if (uiKey) {
+              next[uiKey] = state === 'on';
+              updatedKeys.push(uiKey);
+            }
+          });
+          return next;
+        });
+        if (updatedKeys.length) flashHighlight(updatedKeys);
+        return;
+      }
+
+      const uiKey = DEVICE_KEY_MAP[payload.device];
+      if (uiKey) {
+        setDevices((current) => ({ ...current, [uiKey]: payload.state === 'on' }));
+        flashHighlight([uiKey]);
+      }
+    },
+    [flashHighlight],
+  );
 
   function toggleDevice(key) {
     setDevices((current) => ({ ...current, [key]: !current[key] }));
@@ -292,20 +338,21 @@ function SmartRoomControlView({ booking, headerHeight, onBack }) {
           </Text>
         </View>
 
-        <SmartRoomAssistantCard
-          onDeviceAction={applyAssistantDevice}
-          onDevicesSynced={syncAssistantDevices}
-        />
+        <SmartRoomAssistantCard roomState={roomState} onAction={handleAssistantAction} />
 
         <View style={styles.smartRoomNotice}>
           <Ionicons name="information-circle-outline" size={19} color={COLORS.primaryDark} />
           <Text style={styles.smartRoomNoticeText}>
-            Preview controls · voice commands sync directly with this screen.
+            Preview controls · Gemini Live controls all 4 lights, curtains, and air conditioner directly.
           </Text>
         </View>
 
         <Text style={styles.smartRoomSectionTitle}>Air conditioner</Text>
-        <AirConditionerControl control={acControl} onChange={setAcControl} />
+        <AirConditionerControl
+          control={acControl}
+          onChange={setAcControl}
+          highlighted={highlightedKeys.includes('ac')}
+        />
 
         <Text style={[styles.smartRoomSectionTitle, styles.smartRoomFollowingSection]}>Lights</Text>
         <View style={styles.smartRoomLightGrid}>
@@ -320,26 +367,23 @@ function SmartRoomControlView({ booking, headerHeight, onBack }) {
               label={device.label}
               icon={device.icon}
               active={devices[device.key]}
+              highlighted={highlightedKeys.includes(device.key)}
               onPress={() => toggleDevice(device.key)}
             />
           ))}
         </View>
 
-        <Text style={[styles.smartRoomSectionTitle, styles.smartRoomCurtainHeading]}>Fan & Curtains</Text>
-        <View style={styles.smartRoomLightGrid}>
-          <SmartDeviceButton
-            label="Room fan"
-            icon="leaf-outline"
-            active={devices.fan}
-            onPress={() => toggleDevice('fan')}
-          />
+        <Text style={[styles.smartRoomSectionTitle, styles.smartRoomCurtainHeading]}>Curtains</Text>
+        <View style={styles.smartRoomFeatureList}>
           <SmartDeviceButton
             label="Curtains"
             icon="albums-outline"
             active={devices.curtains}
+            highlighted={highlightedKeys.includes('curtains')}
             activeLabel="Open"
             inactiveLabel="Closed"
             onPress={() => toggleDevice('curtains')}
+            wide
           />
         </View>
       </ScrollView>
@@ -347,7 +391,7 @@ function SmartRoomControlView({ booking, headerHeight, onBack }) {
   );
 }
 
-function AirConditionerControl({ control, onChange }) {
+function AirConditionerControl({ control, onChange, highlighted = false }) {
   function updateControl(patch) {
     onChange((current) => ({ ...current, ...patch }));
   }
@@ -367,7 +411,7 @@ function AirConditionerControl({ control, onChange }) {
   const modeStyles = { cool: styles.acModeCool, heat: styles.acModeHeat, fan: styles.acModeFan };
 
   return (
-    <View style={styles.acControlCard}>
+    <View style={[styles.acControlCard, highlighted && styles.smartControlHighlighted]}>
       <View style={styles.acControlHeader}>
         <View style={styles.acControlTitleGroup}>
           <Text style={styles.acUnitName}>AC Unit 01</Text>
@@ -474,6 +518,7 @@ function SmartDeviceButton({
   label,
   icon,
   active = false,
+  highlighted = false,
   activeLabel = 'On',
   inactiveLabel = 'Off',
   onPress,
@@ -488,19 +533,37 @@ function SmartDeviceButton({
         styles.smartDeviceButton,
         wide && styles.smartDeviceButtonWide,
         active && styles.smartDeviceButtonOn,
+        highlighted && styles.smartControlHighlighted,
         pressed && styles.smartRoomBackPressed,
       ]}
     >
-      <View style={styles.smartDeviceTopRow}>
-        <View style={[styles.smartDeviceIcon, wide && styles.smartDeviceIconWide, active && styles.smartDeviceIconOn]}>
-          <Ionicons name={icon} size={21} color={active ? COLORS.white : COLORS.primaryDark} />
-        </View>
-        <View style={[styles.smartDeviceStateDot, active && styles.smartDeviceStateDotOn]} />
-      </View>
-      <Text style={styles.smartDeviceLabel}>{label}</Text>
-      <Text style={[styles.smartDeviceStatus, active && styles.smartDeviceStatusOn]}>
-        {active ? activeLabel : inactiveLabel}
-      </Text>
+      {wide ? (
+        <>
+          <View style={[styles.smartDeviceIcon, styles.smartDeviceIconWide, active && styles.smartDeviceIconOn]}>
+            <Ionicons name={icon} size={21} color={active ? COLORS.white : COLORS.primaryDark} />
+          </View>
+          <View style={styles.smartDeviceWideCopy}>
+            <Text style={styles.smartDeviceLabel}>{label}</Text>
+            <Text style={[styles.smartDeviceStatus, active && styles.smartDeviceStatusOn]}>
+              {active ? activeLabel : inactiveLabel}
+            </Text>
+          </View>
+          <View style={[styles.smartDeviceStateDot, active && styles.smartDeviceStateDotOn]} />
+        </>
+      ) : (
+        <>
+          <View style={styles.smartDeviceTopRow}>
+            <View style={[styles.smartDeviceIcon, active && styles.smartDeviceIconOn]}>
+              <Ionicons name={icon} size={21} color={active ? COLORS.white : COLORS.primaryDark} />
+            </View>
+            <View style={[styles.smartDeviceStateDot, active && styles.smartDeviceStateDotOn]} />
+          </View>
+          <Text style={styles.smartDeviceLabel}>{label}</Text>
+          <Text style={[styles.smartDeviceStatus, active && styles.smartDeviceStatusOn]}>
+            {active ? activeLabel : inactiveLabel}
+          </Text>
+        </>
+      )}
     </Pressable>
   );
 }

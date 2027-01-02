@@ -35,7 +35,7 @@ from google.genai import types
 
 from backend.config import load_settings
 from backend.gemini_live import GeminiSession, build_config
-from backend.tools import FUNCTION_DECLARATIONS, execute_tool, get_states
+from backend.tools import FUNCTION_DECLARATIONS, execute_tool, get_room_state, get_states, sync_room_state
 
 logging.basicConfig(
     level=logging.INFO,
@@ -58,8 +58,14 @@ app.add_middleware(
 
 @app.get("/api/devices")
 async def list_devices():
-    """Trả trạng thái hiện tại của các thiết bị (để App khởi tạo công tắc)."""
+    """Trả trạng thái hiện tại của 4 đèn và rèm cửa."""
     return await get_states()
+
+
+@app.get("/api/room")
+async def get_room():
+    """Trả toàn bộ trạng thái phòng (4 đèn, rèm cửa, điều hòa)."""
+    return await get_room_state()
 
 
 @app.websocket("/ws/live")
@@ -160,6 +166,9 @@ async def _handle_control(ws: WebSocket, session: GeminiSession, text: str) -> N
     if ctype == "text":
         # Cho phép gửi text (gỡ lỗi hoặc fallback khi không có micro).
         await session.send_text(cmd.get("text", ""))
+    elif ctype == "sync_state":
+        # Đồng bộ khi người dùng thao tác tay trên Smart room control.
+        await sync_room_state(devices=cmd.get("devices"), ac=cmd.get("ac"))
     elif ctype == "interrupt":
         # Ngắt lời "thật" xảy ra tự động khi người dùng nói đè lên Gemini (barge-in).
         # Ở đây chỉ phản hồi để client dọn bộ đệm phát (flush playback).

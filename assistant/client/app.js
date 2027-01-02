@@ -3,10 +3,11 @@
 // Có auto-reconnect khi phiên bị server (Gemini) đóng bất ngờ.
 
 const DEVICES = [
-  { id: 'den_phong_khach', label: 'Đèn phòng khách' },
-  { id: 'den_ngu', label: 'Đèn phòng ngủ' },
-  { id: 'dieu_hoa', label: 'Điều hòa' },
-  { id: 'quat', label: 'Quạt' },
+  { id: 'main_light', label: 'Đèn chính' },
+  { id: 'bedside_left', label: 'Đèn đầu giường trái' },
+  { id: 'bedside_right', label: 'Đèn đầu giường phải' },
+  { id: 'ambient_light', label: 'Đèn nền' },
+  { id: 'curtains', label: 'Rèm cửa' },
 ];
 
 const orb = document.getElementById('orb');
@@ -26,6 +27,7 @@ let running = false;      // người dùng đang trong phiên
 let manualStop = false;   // người dùng chủ động dừng (không reconnect)
 let retryCount = 0;
 let endTimer = null;
+let pendingSyncState = null;
 
 // ---- Trạng thái Orb ----
 const ORB_LABELS = {
@@ -98,12 +100,20 @@ function setDeviceState(deviceId, state) {
 
 async function loadDeviceStates() {
   try {
-    const res = await fetch('/assistant/api/devices');
-    const states = await res.json();
+    const res = await fetch('/assistant/api/room');
+    if (res.ok) {
+      const room = await res.json();
+      const states = room.devices || {};
+      for (const [id, state] of Object.entries(states)) setDeviceState(id, state);
+      emitToNative({ type: 'room_state', devices: states, ac: room.ac || null });
+      return;
+    }
+    const fallback = await fetch('/assistant/api/devices');
+    const states = await fallback.json();
     for (const [id, state] of Object.entries(states)) setDeviceState(id, state);
     emitToNative({ type: 'devices', states });
   } catch (e) {
-    console.warn('Không lấy được trạng thái thiết bị:', e);
+    console.warn('Không lấy được trạng thái phòng:', e);
   }
 }
 
@@ -142,8 +152,27 @@ function handleEvent(evt) {
       break;
     case 'action':
       // Cập nhật công tắc UI khi backend thực thi function calling.
-      setDeviceState(evt.device, evt.state);
-      emitToNative({ type: 'action', device: evt.device, label: evt.label, state: evt.state });
+      if (evt.kind === 'ac' && evt.ac) {
+        emitToNative({ type: 'action', kind: 'ac', ac: evt.ac, summary: evt.summary });
+      } else if (evt.kind === 'devices' && evt.devices) {
+        for (const [id, state] of Object.entries(evt.devices)) setDeviceState(id, state);
+        emitToNative({
+          type: 'action',
+          kind: 'devices',
+          devices: evt.devices,
+          label: evt.label,
+          state: evt.state,
+        });
+      } else {
+        setDeviceState(evt.device, evt.state);
+        emitToNative({
+          type: 'action',
+          kind: 'device',
+          device: evt.device,
+          label: evt.label,
+          state: evt.state,
+        });
+      }
       break;
     case 'interrupted':
       // Dọn hàng đợi phát khi bị ngắt lời.
@@ -243,6 +272,10 @@ function connect() {
 
   ws.onopen = () => {
     console.log('WebSocket đã mở');
+    if (pendingSyncState) {
+      ws.send(JSON.stringify({ type: 'sync_state', ...pendingSyncState }));
+      pendingSyncState = null;
+    }
     setState('listening');
   };
 
@@ -342,11 +375,25 @@ function sendText(text) {
   ws.send(JSON.stringify({ type: 'text', text: String(text) }));
 }
 
+function syncState(state) {
+  if (!state || typeof state !== 'object') return;
+  if (state.devices && typeof state.devices === 'object') {
+    for (const [id, val] of Object.entries(state.devices)) setDeviceState(id, val);
+  }
+  const payload = { devices: state.devices, ac: state.ac };
+  if (ws && ws.readyState === WebSocket.OPEN) {
+    ws.send(JSON.stringify({ type: 'sync_state', ...payload }));
+  } else {
+    pendingSyncState = payload;
+  }
+}
+
 window.AureliaAssistant = {
   start: startSession,
   stop: stopSession,
   interrupt: triggerInterrupt,
   sendText,
+  syncState,
   isRunning: () => running,
 };
 

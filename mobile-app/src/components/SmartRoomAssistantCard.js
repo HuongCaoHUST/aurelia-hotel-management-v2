@@ -69,10 +69,13 @@ const BRIDGE_CHECK_JS = `
   true;
 `;
 
-export default function SmartRoomAssistantCard({ onDeviceAction, onDevicesSynced }) {
+export default function SmartRoomAssistantCard({ roomState, onAction }) {
   const webViewRef = useRef(null);
   const retryTimerRef = useRef(null);
+  const roomStateRef = useRef(roomState);
   const pulseAnim = useRef(new Animated.Value(1)).current;
+
+  roomStateRef.current = roomState;
 
   const [mounted, setMounted] = useState(false);
   const [bridgeMode, setBridgeMode] = useState('native'); // 'native' | 'fallback'
@@ -118,6 +121,23 @@ export default function SmartRoomAssistantCard({ onDeviceAction, onDevicesSynced
       // Ignore cleanup errors when unmounting.
     }
   }, []);
+
+  useEffect(() => {
+    if (!mounted || bridgeMode !== 'native' || !roomState) return;
+    pushRoomState(roomState);
+  }, [roomState, mounted, bridgeMode]);
+
+  function pushRoomState(state) {
+    if (!state) return;
+    try {
+      const payload = JSON.stringify(state);
+      webViewRef.current?.injectJavaScript(
+        `window.AureliaAssistant && window.AureliaAssistant.syncState(${payload}); true;`,
+      );
+    } catch {
+      // Ignore sync errors if WebView is not ready yet.
+    }
+  }
 
   function startAssistant() {
     setErrorText('');
@@ -177,6 +197,7 @@ export default function SmartRoomAssistantCard({ onDeviceAction, onDevicesSynced
     switch (payload.type) {
       case 'bridge_ready':
         setBridgeMode('native');
+        pushRoomState(roomStateRef.current);
         break;
       case 'bridge_unavailable':
         setBridgeMode('fallback');
@@ -185,6 +206,7 @@ export default function SmartRoomAssistantCard({ onDeviceAction, onDevicesSynced
         setErrorText('');
         setAssistantState('listening');
         setStatusText(payload.model ? `Đã kết nối · ${payload.model}` : 'Đã kết nối Gemini Live');
+        pushRoomState(roomStateRef.current);
         break;
       case 'status':
         if (payload.text) setStatusText(payload.text);
@@ -204,16 +226,25 @@ export default function SmartRoomAssistantCard({ onDeviceAction, onDevicesSynced
         if (payload.text) setAssistantTranscript(payload.text);
         break;
       case 'devices':
-        if (payload.states && onDevicesSynced) {
-          onDevicesSynced(payload.states);
+      case 'room_state':
+        // Mobile UI is the source of truth for the current room screen; keep backend aligned.
+        if (bridgeMode === 'native') {
+          pushRoomState(roomStateRef.current);
         }
         break;
       case 'action': {
-        const isOn = payload.state === 'on';
-        const deviceLabel = payload.label || payload.device;
-        setLastActionText(`Đã ${isOn ? 'bật' : 'tắt'} ${deviceLabel}`);
-        if (onDeviceAction && payload.device) {
-          onDeviceAction(payload.device, payload.state, deviceLabel);
+        if (payload.kind === 'ac' && payload.ac) {
+          setLastActionText(payload.summary || 'Đã cập nhật điều hòa');
+        } else if (payload.kind === 'devices' && payload.devices) {
+          const isOn = payload.state === 'on';
+          setLastActionText(`Đã ${isOn ? 'bật' : 'tắt'} ${payload.label || 'tất cả đèn'}`);
+        } else {
+          const isOn = payload.state === 'on';
+          const verb = payload.device === 'curtains' ? (isOn ? 'mở' : 'đóng') : (isOn ? 'bật' : 'tắt');
+          setLastActionText(`Đã ${verb} ${payload.label || payload.device}`);
+        }
+        if (onAction) {
+          onAction(payload);
         }
         break;
       }
@@ -343,7 +374,7 @@ export default function SmartRoomAssistantCard({ onDeviceAction, onDevicesSynced
 
       {!mounted ? (
         <Text style={styles.assistantExamples}>
-          Thử nói: &ldquo;Bật điều hòa&rdquo;, &ldquo;Bật đèn ngủ&rdquo;, &ldquo;Tắt đèn phòng khách&rdquo;, &ldquo;Bật quạt&rdquo;
+          Thử nói: &ldquo;Bật đèn đầu giường trái&rdquo;, &ldquo;Mở rèm cửa&rdquo;, &ldquo;Chỉnh điều hòa 24 độ quạt nhẹ&rdquo;, &ldquo;Tắt hết đèn&rdquo;
         </Text>
       ) : null}
 
