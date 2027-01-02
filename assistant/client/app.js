@@ -35,10 +35,33 @@ const ORB_LABELS = {
   speaking: 'Đang nói...',
 };
 
+const params = new URLSearchParams(location.search);
+const isEmbedded = params.get('embed') === '1';
+if (isEmbedded) {
+  document.body.classList.add('embedded');
+}
+
+function emitToNative(payload) {
+  if (!window.ReactNativeWebView || typeof window.ReactNativeWebView.postMessage !== 'function') {
+    return;
+  }
+  try {
+    window.ReactNativeWebView.postMessage(JSON.stringify(payload));
+  } catch (e) {
+    console.warn('Không gửi được sự kiện về app:', e);
+  }
+}
+
+function setStatus(text) {
+  statusText.textContent = text;
+  emitToNative({ type: 'status', text });
+}
+
 function setState(state) {
   orb.className = 'orb ' + (state || '');
   orbLabel.textContent = ORB_LABELS[state] || ORB_LABELS.idle;
   orb.setAttribute('aria-label', orbLabel.textContent);
+  emitToNative({ type: 'state', state: state || 'idle' });
 }
 
 // ---- Công tắc thiết bị ----
@@ -78,6 +101,7 @@ async function loadDeviceStates() {
     const res = await fetch('/assistant/api/devices');
     const states = await res.json();
     for (const [id, state] of Object.entries(states)) setDeviceState(id, state);
+    emitToNative({ type: 'devices', states });
   } catch (e) {
     console.warn('Không lấy được trạng thái thiết bị:', e);
   }
@@ -88,38 +112,52 @@ function handleEvent(evt) {
   console.log('[event]', evt.type, evt);
   switch (evt.type) {
     case 'ready':
-      statusText.textContent = 'Đã kết nối: ' + (evt.model || 'gemini-live-1');
+      setStatus('Đã kết nối: ' + (evt.model || 'gemini-live-1'));
       retryCount = 0;
       setState('listening');
+      emitToNative({ type: 'ready', model: evt.model || 'gemini-live-1' });
       break;
     case 'state':
       if (evt.state === 'listening') setState('listening');
       break;
     case 'user_transcript':
-      if (evt.text) userText.textContent = evt.text;
+      if (evt.text) {
+        userText.textContent = evt.text;
+        emitToNative({ type: 'user_transcript', text: evt.text });
+      }
       setState('thinking');
       break;
     case 'assistant_transcript':
-      if (evt.text) assistantText.textContent = evt.text;
+      if (evt.text) {
+        assistantText.textContent = evt.text;
+        emitToNative({ type: 'assistant_transcript', text: evt.text });
+      }
       setState('speaking');
       break;
     case 'assistant_text':
-      if (evt.text) assistantText.textContent = evt.text;
+      if (evt.text) {
+        assistantText.textContent = evt.text;
+        emitToNative({ type: 'assistant_text', text: evt.text });
+      }
       break;
     case 'action':
       // Cập nhật công tắc UI khi backend thực thi function calling.
       setDeviceState(evt.device, evt.state);
+      emitToNative({ type: 'action', device: evt.device, label: evt.label, state: evt.state });
       break;
     case 'interrupted':
       // Dọn hàng đợi phát khi bị ngắt lời.
       if (playbackNode) playbackNode.port.postMessage({ type: 'clear' });
       setState('listening');
+      emitToNative({ type: 'interrupted' });
       break;
     case 'go_away':
       // Gemini chủ động kết thúc phiên (rate limit / hết thời lượng).
-      statusText.textContent =
-        'Gemini kết thúc phiên (time_left: ' + (evt.time_left || '?') + '). Đang nối lại...';
+      setStatus(
+        'Gemini kết thúc phiên (time_left: ' + (evt.time_left || '?') + '). Đang nối lại...'
+      );
       console.warn('Gemini go_away, time_left=', evt.time_left);
+      emitToNative({ type: 'go_away', time_left: evt.time_left });
       break;
     case 'session_ended':
       // Đóng mic/kết nối sau khi câu chào kết thúc có thời gian phát ra loa.
@@ -131,18 +169,21 @@ function handleEvent(evt) {
         endingSocket.close();
       }
       setState('thinking');
-      statusText.textContent = 'Đang kết thúc...';
+      setStatus('Đang kết thúc...');
+      emitToNative({ type: 'session_ended' });
       endTimer = setTimeout(() => {
         running = false;
         teardownAudio();
         setState('idle');
         interruptBtn.disabled = true;
-        statusText.textContent = 'Đã kết thúc';
+        setStatus('Đã kết thúc');
+        emitToNative({ type: 'session_stopped', reason: 'ended' });
       }, 1800);
       break;
     case 'error':
-      statusText.textContent = 'Lỗi: ' + evt.message;
+      setStatus('Lỗi: ' + evt.message);
       console.error('Backend error:', evt.message);
+      emitToNative({ type: 'error', message: evt.message });
       break;
   }
 }
@@ -223,17 +264,18 @@ function connect() {
     ws = null;
     if (manualStop) {
       setState('idle');
-      statusText.textContent = 'Đã dừng';
+      setStatus('Đã dừng');
       return;
     }
     // Bị server đóng bất ngờ -> thử nối lại.
     retryCount++;
     if (retryCount > 5) {
-      statusText.textContent = 'Không nối lại được. Bấm Orb để thử lại.';
+      setStatus('Không nối lại được. Bấm Orb để thử lại.');
       setState('idle');
+      emitToNative({ type: 'error', message: 'Không nối lại được. Vui lòng thử lại.' });
       return;
     }
-    statusText.textContent = `Phiên bị đóng, đang nối lại (lần ${retryCount})...`;
+    setStatus(`Phiên bị đóng, đang nối lại (lần ${retryCount})...`);
     setState('thinking');
     setTimeout(() => {
       if (!manualStop) connect();
@@ -254,7 +296,9 @@ async function startSession() {
     await setupAudio();
     await audioCtx.resume();
   } catch (err) {
-    statusText.textContent = 'Không truy cập được micro: ' + err.message;
+    const message = 'Không truy cập được micro: ' + err.message;
+    setStatus(message);
+    emitToNative({ type: 'error', message });
     console.error(err);
     running = false;
     return;
@@ -263,6 +307,7 @@ async function startSession() {
   connect();
   setState('listening');
   interruptBtn.disabled = false;
+  emitToNative({ type: 'session_started' });
 }
 
 function stopSession() {
@@ -279,8 +324,31 @@ function stopSession() {
   teardownAudio();
   setState('idle');
   interruptBtn.disabled = true;
-  statusText.textContent = 'Chưa kết nối';
+  setStatus('Chưa kết nối');
+  emitToNative({ type: 'session_stopped', reason: 'manual' });
 }
+
+function triggerInterrupt() {
+  if (ws && ws.readyState === WebSocket.OPEN) {
+    ws.send(JSON.stringify({ type: 'interrupt' }));
+  }
+  if (playbackNode) playbackNode.port.postMessage({ type: 'clear' });
+  setState('listening');
+  emitToNative({ type: 'interrupted' });
+}
+
+function sendText(text) {
+  if (!text || !ws || ws.readyState !== WebSocket.OPEN) return;
+  ws.send(JSON.stringify({ type: 'text', text: String(text) }));
+}
+
+window.AureliaAssistant = {
+  start: startSession,
+  stop: stopSession,
+  interrupt: triggerInterrupt,
+  sendText,
+  isRunning: () => running,
+};
 
 // ---- Gắn sự kiện ----
 orb.addEventListener('click', () => {
@@ -294,21 +362,16 @@ orb.addEventListener('keydown', (event) => {
   }
 });
 
-interruptBtn.addEventListener('click', () => {
-  if (ws && ws.readyState === WebSocket.OPEN) {
-    ws.send(JSON.stringify({ type: 'interrupt' }));
-  }
-  if (playbackNode) playbackNode.port.postMessage({ type: 'clear' });
-  setState('listening');
-});
+interruptBtn.addEventListener('click', triggerInterrupt);
 
 renderDevices();
 loadDeviceStates();
 setState('idle');
+emitToNative({ type: 'bridge_ready', embedded: isEmbedded });
 
 // The hotel app opens this page with ?start=1. Reuse the normal session helper
 // so the same microphone, audio graph, and Gemini WebSocket setup are used.
-if (new URLSearchParams(location.search).get('start') === '1') {
-  statusText.textContent = 'Đang khởi động Gemini Live...';
+if (params.get('start') === '1') {
+  setStatus('Đang khởi động Gemini Live...');
   startSession();
 }

@@ -1,10 +1,10 @@
 import React, { useCallback, useEffect, useState } from 'react';
-import { AppState, Modal, Pressable, ScrollView, Text, View } from 'react-native';
+import { AppState, Pressable, ScrollView, Text, View } from 'react-native';
 import Ionicons from '@expo/vector-icons/Ionicons';
 import * as LocalAuthentication from 'expo-local-authentication';
-import { WebView } from 'react-native-webview';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import BookingQr from '../components/BookingQr';
+import SmartRoomAssistantCard from '../components/SmartRoomAssistantCard';
 import { OutlineButton, PrimaryButton } from '../components/ui';
 import { loadBookings, subscribeBookings, updateBookingStatus } from '../storage/bookings';
 import { connectRealtime, subscribeRealtime } from '../api/realtime';
@@ -12,7 +12,7 @@ import { reservationStatusMeta } from '../utils/reservationStatus';
 import { formatDisplayDate, formatMoney } from '../utils/date';
 import { COLORS } from '../theme';
 import { styles } from '../styles';
-import { API_BASE_URL, getReservationStatus } from '../api/booking';
+import { getReservationStatus } from '../api/booking';
 
 export default function BookingsScreen({ isActive = true }) {
   const insets = useSafeAreaInsets();
@@ -23,9 +23,6 @@ export default function BookingsScreen({ isActive = true }) {
   const [checking, setChecking] = useState(false);
   const [authError, setAuthError] = useState('');
   const [smartRoomBooking, setSmartRoomBooking] = useState(null);
-  const [assistantOpenError, setAssistantOpenError] = useState('');
-  const [assistantUrl, setAssistantUrl] = useState('');
-  const [assistantVisible, setAssistantVisible] = useState(false);
 
   const refreshStatuses = useCallback(async () => {
     const current = await loadBookings();
@@ -41,16 +38,6 @@ export default function BookingsScreen({ isActive = true }) {
       }
     }
   }, []);
-
-  async function openAssistant() {
-    const configuredUrl = process.env.EXPO_PUBLIC_ASSISTANT_URL;
-    const baseUrl = API_BASE_URL.replace(/\/api\/?$/, '');
-    const baseAssistantUrl = configuredUrl || `${baseUrl}/assistant/`;
-    const assistantUrl = `${baseAssistantUrl}${baseAssistantUrl.includes('?') ? '&' : '?'}start=1`;
-    setAssistantOpenError('');
-    setAssistantUrl(assistantUrl);
-    setAssistantVisible(true);
-  }
 
   useEffect(() => {
     let active = true;
@@ -134,103 +121,11 @@ export default function BookingsScreen({ isActive = true }) {
 
   if (smartRoomBooking) {
     return (
-      <View style={styles.root}>
-        <ScrollView contentContainerStyle={[styles.bookingsPage, styles.smartRoomPage, { paddingTop: headerHeight + 20 }]}>
-          <Pressable
-            accessibilityRole="button"
-            accessibilityLabel="Back to bookings"
-            onPress={() => setSmartRoomBooking(null)}
-            style={({ pressed }) => [styles.smartRoomBack, pressed && styles.smartRoomBackPressed]}
-          >
-            <Ionicons name="arrow-back" size={19} color={COLORS.text} />
-            <Text style={styles.smartRoomBackText}>Back to bookings</Text>
-          </Pressable>
-
-          <View style={styles.smartRoomHeading}>
-            <View style={styles.smartRoomHeadingIcon}>
-              <Ionicons name="home" size={22} color={COLORS.primaryDark} />
-            </View>
-            <Text style={styles.smartRoomEyebrow}>IN-ROOM EXPERIENCE</Text>
-            <Text style={styles.smartRoomTitle}>Smart room control</Text>
-            <Text style={styles.smartRoomSubtitle}>
-              {smartRoomBooking.roomNumbers
-                ? `Room ${smartRoomBooking.roomNumbers}`
-                : `Booking ${smartRoomBooking.code}`}
-            </Text>
-          </View>
-
-          <Pressable
-            accessibilityRole="button"
-            onPress={openAssistant}
-            style={({ pressed }) => [styles.assistantLaunchButton, pressed && styles.assistantLaunchButtonPressed]}
-          >
-            <View style={styles.assistantLaunchIcon}>
-              <Ionicons name="mic-outline" size={19} color={COLORS.white} />
-            </View>
-            <View style={styles.assistantLaunchCopy}>
-              <Text style={styles.assistantLaunchTitle}>Gọi trợ lý</Text>
-              <Text style={styles.assistantLaunchSubtitle}>Mở Gemini Live voice assistant</Text>
-            </View>
-            <Ionicons name="open-outline" size={17} color={COLORS.white} />
-          </Pressable>
-          {assistantOpenError ? <Text style={styles.assistantOpenError}>{assistantOpenError}</Text> : null}
-
-          <View style={styles.smartRoomNotice}>
-            <Ionicons name="information-circle-outline" size={19} color={COLORS.primaryDark} />
-            <Text style={styles.smartRoomNoticeText}>Lighting and curtain controls are not connected yet.</Text>
-          </View>
-
-          <Text style={styles.smartRoomSectionTitle}>Air conditioner</Text>
-          <AirConditionerControl />
-
-          <Text style={[styles.smartRoomSectionTitle, styles.smartRoomFollowingSection]}>Lights</Text>
-          <View style={styles.smartRoomLightGrid}>
-            {[
-              { label: 'Main light', icon: 'bulb-outline' },
-              { label: 'Bedside left', icon: 'bulb-outline' },
-              { label: 'Bedside right', icon: 'bulb-outline' },
-              { label: 'Ambient light', icon: 'sunny-outline' },
-            ].map((device) => <SmartDeviceButton key={device.label} {...device} />)}
-          </View>
-
-          <Text style={[styles.smartRoomSectionTitle, styles.smartRoomCurtainHeading]}>Curtains</Text>
-          <View style={styles.smartRoomFeatureList}>
-            <SmartDeviceButton label="Curtains" icon="albums-outline" wide />
-          </View>
-        </ScrollView>
-        <Modal
-          animationType="slide"
-          presentationStyle="fullScreen"
-          visible={assistantVisible}
-          onRequestClose={() => setAssistantVisible(false)}
-        >
-          <View style={{ flex: 1, backgroundColor: COLORS.bg, paddingTop: insets.top }}>
-            <View style={styles.assistantModalHeader}>
-              <Text style={styles.assistantModalTitle}>Gemini Live</Text>
-              <Pressable
-                accessibilityRole="button"
-                accessibilityLabel="Close Gemini Live"
-                onPress={() => setAssistantVisible(false)}
-                style={styles.assistantModalClose}
-              >
-                <Ionicons name="close" size={23} color={COLORS.text} />
-              </Pressable>
-            </View>
-            {assistantOpenError ? <Text style={styles.assistantModalError}>{assistantOpenError}</Text> : null}
-            {assistantUrl ? (
-              <WebView
-                source={{ uri: assistantUrl }}
-                style={{ flex: 1, backgroundColor: COLORS.bg }}
-                javaScriptEnabled
-                domStorageEnabled
-                allowsInlineMediaPlayback
-                mediaPlaybackRequiresUserAction={false}
-                onError={() => setAssistantOpenError('Không tải được Gemini Live. Vui lòng thử lại.')}
-              />
-            ) : null}
-          </View>
-        </Modal>
-      </View>
+      <SmartRoomControlView
+        booking={smartRoomBooking}
+        headerHeight={headerHeight}
+        onBack={() => setSmartRoomBooking(null)}
+      />
     );
   }
 
@@ -330,11 +225,131 @@ export default function BookingsScreen({ isActive = true }) {
   );
 }
 
-function AirConditionerControl() {
-  const [control, setControl] = useState({ power: true, temperature: 21, operationMode: 'cool', fanSpeed: 'medium' });
+function SmartRoomControlView({ booking, headerHeight, onBack }) {
+  const [acControl, setAcControl] = useState({ power: true, temperature: 21, operationMode: 'cool', fanSpeed: 'medium' });
+  const [devices, setDevices] = useState({
+    mainLight: false,
+    bedsideLeft: false,
+    bedsideRight: false,
+    ambientLight: false,
+    fan: false,
+    curtains: false,
+  });
 
+  const applyAssistantDevice = useCallback((deviceId, state) => {
+    const isOn = state === 'on';
+    if (deviceId === 'dieu_hoa') {
+      setAcControl((current) => ({ ...current, power: isOn }));
+    } else if (deviceId === 'den_phong_khach') {
+      setDevices((current) => ({ ...current, mainLight: isOn }));
+    } else if (deviceId === 'den_ngu') {
+      setDevices((current) => ({ ...current, bedsideLeft: isOn, bedsideRight: isOn }));
+    } else if (deviceId === 'quat') {
+      setDevices((current) => ({ ...current, fan: isOn }));
+    }
+  }, []);
+
+  const syncAssistantDevices = useCallback((states) => {
+    if (!states || typeof states !== 'object') return;
+    if (typeof states.dieu_hoa === 'string') {
+      setAcControl((current) => ({ ...current, power: states.dieu_hoa === 'on' }));
+    }
+    setDevices((current) => ({
+      ...current,
+      ...(typeof states.den_phong_khach === 'string' ? { mainLight: states.den_phong_khach === 'on' } : {}),
+      ...(typeof states.den_ngu === 'string'
+        ? { bedsideLeft: states.den_ngu === 'on', bedsideRight: states.den_ngu === 'on' }
+        : {}),
+      ...(typeof states.quat === 'string' ? { fan: states.quat === 'on' } : {}),
+    }));
+  }, []);
+
+  function toggleDevice(key) {
+    setDevices((current) => ({ ...current, [key]: !current[key] }));
+  }
+
+  return (
+    <View style={styles.root}>
+      <ScrollView contentContainerStyle={[styles.bookingsPage, styles.smartRoomPage, { paddingTop: headerHeight + 20 }]}>
+        <Pressable
+          accessibilityRole="button"
+          accessibilityLabel="Back to bookings"
+          onPress={onBack}
+          style={({ pressed }) => [styles.smartRoomBack, pressed && styles.smartRoomBackPressed]}
+        >
+          <Ionicons name="arrow-back" size={19} color={COLORS.text} />
+          <Text style={styles.smartRoomBackText}>Back to bookings</Text>
+        </Pressable>
+
+        <View style={styles.smartRoomHeading}>
+          <View style={styles.smartRoomHeadingIcon}>
+            <Ionicons name="home" size={22} color={COLORS.primaryDark} />
+          </View>
+          <Text style={styles.smartRoomEyebrow}>IN-ROOM EXPERIENCE</Text>
+          <Text style={styles.smartRoomTitle}>Smart room control</Text>
+          <Text style={styles.smartRoomSubtitle}>
+            {booking.roomNumbers ? `Room ${booking.roomNumbers}` : `Booking ${booking.code}`}
+          </Text>
+        </View>
+
+        <SmartRoomAssistantCard
+          onDeviceAction={applyAssistantDevice}
+          onDevicesSynced={syncAssistantDevices}
+        />
+
+        <View style={styles.smartRoomNotice}>
+          <Ionicons name="information-circle-outline" size={19} color={COLORS.primaryDark} />
+          <Text style={styles.smartRoomNoticeText}>
+            Preview controls · voice commands sync directly with this screen.
+          </Text>
+        </View>
+
+        <Text style={styles.smartRoomSectionTitle}>Air conditioner</Text>
+        <AirConditionerControl control={acControl} onChange={setAcControl} />
+
+        <Text style={[styles.smartRoomSectionTitle, styles.smartRoomFollowingSection]}>Lights</Text>
+        <View style={styles.smartRoomLightGrid}>
+          {[
+            { key: 'mainLight', label: 'Main light', icon: 'bulb-outline' },
+            { key: 'bedsideLeft', label: 'Bedside left', icon: 'bulb-outline' },
+            { key: 'bedsideRight', label: 'Bedside right', icon: 'bulb-outline' },
+            { key: 'ambientLight', label: 'Ambient light', icon: 'sunny-outline' },
+          ].map((device) => (
+            <SmartDeviceButton
+              key={device.key}
+              label={device.label}
+              icon={device.icon}
+              active={devices[device.key]}
+              onPress={() => toggleDevice(device.key)}
+            />
+          ))}
+        </View>
+
+        <Text style={[styles.smartRoomSectionTitle, styles.smartRoomCurtainHeading]}>Fan & Curtains</Text>
+        <View style={styles.smartRoomLightGrid}>
+          <SmartDeviceButton
+            label="Room fan"
+            icon="leaf-outline"
+            active={devices.fan}
+            onPress={() => toggleDevice('fan')}
+          />
+          <SmartDeviceButton
+            label="Curtains"
+            icon="albums-outline"
+            active={devices.curtains}
+            activeLabel="Open"
+            inactiveLabel="Closed"
+            onPress={() => toggleDevice('curtains')}
+          />
+        </View>
+      </ScrollView>
+    </View>
+  );
+}
+
+function AirConditionerControl({ control, onChange }) {
   function updateControl(patch) {
-    setControl((current) => ({ ...current, ...patch }));
+    onChange((current) => ({ ...current, ...patch }));
   }
 
   function adjustTemperature(delta) {
@@ -455,19 +470,37 @@ function AirConditionerControl() {
   );
 }
 
-function SmartDeviceButton({ label, icon, wide = false }) {
+function SmartDeviceButton({
+  label,
+  icon,
+  active = false,
+  activeLabel = 'On',
+  inactiveLabel = 'Off',
+  onPress,
+  wide = false,
+}) {
   return (
     <Pressable
       accessibilityRole="button"
-      accessibilityState={{ disabled: true }}
-      disabled
-      style={[styles.smartDeviceButton, wide && styles.smartDeviceButtonWide]}
+      accessibilityState={{ selected: active }}
+      onPress={onPress}
+      style={({ pressed }) => [
+        styles.smartDeviceButton,
+        wide && styles.smartDeviceButtonWide,
+        active && styles.smartDeviceButtonOn,
+        pressed && styles.smartRoomBackPressed,
+      ]}
     >
-      <View style={[styles.smartDeviceIcon, wide && styles.smartDeviceIconWide]}>
-        <Ionicons name={icon} size={21} color={COLORS.primaryDark} />
+      <View style={styles.smartDeviceTopRow}>
+        <View style={[styles.smartDeviceIcon, wide && styles.smartDeviceIconWide, active && styles.smartDeviceIconOn]}>
+          <Ionicons name={icon} size={21} color={active ? COLORS.white : COLORS.primaryDark} />
+        </View>
+        <View style={[styles.smartDeviceStateDot, active && styles.smartDeviceStateDotOn]} />
       </View>
       <Text style={styles.smartDeviceLabel}>{label}</Text>
-      <Text style={styles.smartDeviceComingSoon}>Soon</Text>
+      <Text style={[styles.smartDeviceStatus, active && styles.smartDeviceStatusOn]}>
+        {active ? activeLabel : inactiveLabel}
+      </Text>
     </Pressable>
   );
 }

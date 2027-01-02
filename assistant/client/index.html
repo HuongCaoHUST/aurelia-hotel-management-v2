@@ -102,6 +102,46 @@
       cursor: pointer;
     }
     button.secondary:disabled { opacity: 0.4; cursor: not-allowed; }
+
+    /* Compact embedded mode when rendered inside the mobile Smart Room Control screen */
+    body.embedded {
+      min-height: 0;
+      padding: 12px;
+      gap: 10px;
+      background: #FFFDF9;
+      color: #252321;
+    }
+    body.embedded .orb {
+      width: 112px;
+    }
+    body.embedded .orb-label {
+      font-size: 11px;
+      padding: 4px 10px;
+      bottom: 4%;
+      background: rgba(37, 35, 33, 0.82);
+    }
+    body.embedded .status {
+      color: #5D554E;
+      font-size: 12px;
+    }
+    body.embedded .box {
+      background: #F7F4EF;
+      border-color: #E4DED6;
+      color: #252321;
+      padding: 10px 12px;
+      font-size: 13px;
+    }
+    body.embedded .label {
+      color: #876847;
+    }
+    body.embedded #deviceListBox {
+      display: none;
+    }
+    body.embedded button.secondary {
+      background: #FFFFFF;
+      color: #5D554E;
+      border-color: #E4DED6;
+    }
   </style>
 </head>
 <body>
@@ -118,7 +158,7 @@
     <div id="assistantText" class="transcript">...</div>
   </div>
 
-  <div class="box">
+  <div id="deviceListBox" class="box">
     <div class="label">Thiết bị trong nhà</div>
     <div id="deviceList"></div>
   </div>
