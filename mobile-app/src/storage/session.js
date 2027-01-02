@@ -2,6 +2,7 @@ import * as SecureStore from 'expo-secure-store';
 
 const TOKEN_KEY = 'aurelia.auth.token';
 const USER_KEY = 'aurelia.auth.user';
+const BIOMETRIC_KEY = 'aurelia.auth.biometric';
 
 let listeners = new Set();
 
@@ -51,4 +52,21 @@ export async function clearSession() {
 export function subscribeSession(listener) {
   listeners.add(listener);
   return () => listeners.delete(listener);
+}
+
+export async function isBiometricEnabled() {
+  try {
+    return (await SecureStore.getItemAsync(BIOMETRIC_KEY)) === '1';
+  } catch {
+    return false;
+  }
+}
+
+export async function setBiometricEnabled(enabled) {
+  try {
+    if (enabled) await SecureStore.setItemAsync(BIOMETRIC_KEY, '1');
+    else await SecureStore.deleteItemAsync(BIOMETRIC_KEY);
+  } catch {
+    // ignore
+  }
 }

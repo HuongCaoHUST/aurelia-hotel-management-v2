@@ -3,6 +3,7 @@ import { View } from 'react-native';
 import { StatusBar } from 'expo-status-bar';
 import { SafeAreaProvider, useSafeAreaInsets } from 'react-native-safe-area-context';
 import AppHeader from './src/components/AppHeader';
+import WelcomeBack from './src/components/WelcomeBack';
 import BookingScreen from './src/screens/BookingScreen';
 import BookingsScreen from './src/screens/BookingsScreen';
 import AccountScreen from './src/screens/AccountScreen';
@@ -27,14 +28,22 @@ const ADMIN_TABS = [
 function AppContent() {
   const insets = useSafeAreaInsets();
   const [session, setSession] = useState(undefined);
+  const [cachedSession, setCachedSession] = useState(null);
+  const [welcomeBack, setWelcomeBack] = useState(false);
   const [tab, setTab] = useState('search');
 
   useEffect(() => {
     let active = true;
     loadSession().then((value) => {
       if (!active) return;
-      setSession(value);
-      setTab(value ? 'dashboard' : 'search');
+      if (value) {
+        // Returning user: greet them instead of asking for the email again.
+        setCachedSession(value);
+        setWelcomeBack(true);
+      } else {
+        setSession(null);
+        setTab('search');
+      }
     });
     const unsubscribe = subscribeSession((value) => {
       setSession(value);
@@ -46,6 +55,33 @@ function AppContent() {
     };
   }, []);
 
+  function handleWelcomeContinue() {
+    setSession(cachedSession);
+    setCachedSession(null);
+    setWelcomeBack(false);
+    setTab('dashboard');
+  }
+
+  async function handleSwitchAccount() {
+    await clearSession();
+    setCachedSession(null);
+    setWelcomeBack(false);
+    setTab('search');
+  }
+
+  if (welcomeBack) {
+    return (
+      <View style={styles.appShell}>
+        <StatusBar style="light" />
+        <WelcomeBack
+          session={cachedSession}
+          onContinue={handleWelcomeContinue}
+          onSwitchAccount={handleSwitchAccount}
+        />
+      </View>
+    );
+  }
+
   const isAdmin = Boolean(session);
   const tabs = isAdmin ? ADMIN_TABS : CUSTOMER_TABS;
 
@@ -54,24 +90,17 @@ function AppContent() {
   }
 
   function renderScreens() {
-    if (isAdmin) {
-      const screens = {
-        dashboard: AdminDashboardScreen,
-        reservations: AdminReservationsScreen,
-        account: AccountScreen,
-      };
-      return Object.entries(screens).map(([key, Screen]) => (
-        <View key={key} style={[styles.appScreen, tab !== key && styles.appScreenHidden]}>
-          <Screen session={session} onLogout={handleLogout} />
-        </View>
-      ));
-    }
-
-    const screens = {
-      search: BookingScreen,
-      bookings: BookingsScreen,
-      account: AccountScreen,
-    };
+    const screens = isAdmin
+      ? {
+          dashboard: AdminDashboardScreen,
+          reservations: AdminReservationsScreen,
+          account: AccountScreen,
+        }
+      : {
+          search: BookingScreen,
+          bookings: BookingsScreen,
+          account: AccountScreen,
+        };
     return Object.entries(screens).map(([key, Screen]) => (
       <View key={key} style={[styles.appScreen, tab !== key && styles.appScreenHidden]}>
         <Screen session={session} onLogout={handleLogout} />
