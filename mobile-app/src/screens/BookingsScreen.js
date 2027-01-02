@@ -1,5 +1,5 @@
 import React, { useCallback, useEffect, useState } from 'react';
-import { AppState, Pressable, ScrollView, Text, View } from 'react-native';
+import { AppState, Linking, Pressable, ScrollView, Text, View } from 'react-native';
 import Ionicons from '@expo/vector-icons/Ionicons';
 import * as LocalAuthentication from 'expo-local-authentication';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
@@ -11,7 +11,7 @@ import { reservationStatusMeta } from '../utils/reservationStatus';
 import { formatDisplayDate, formatMoney } from '../utils/date';
 import { COLORS } from '../theme';
 import { styles } from '../styles';
-import { getReservationStatus } from '../api/booking';
+import { API_BASE_URL, getReservationStatus } from '../api/booking';
 
 export default function BookingsScreen({ isActive = true }) {
   const insets = useSafeAreaInsets();
@@ -22,6 +22,7 @@ export default function BookingsScreen({ isActive = true }) {
   const [checking, setChecking] = useState(false);
   const [authError, setAuthError] = useState('');
   const [smartRoomBooking, setSmartRoomBooking] = useState(null);
+  const [assistantOpenError, setAssistantOpenError] = useState('');
 
   const refreshStatuses = useCallback(async () => {
     const current = await loadBookings();
@@ -37,6 +38,18 @@ export default function BookingsScreen({ isActive = true }) {
       }
     }
   }, []);
+
+  async function openAssistant() {
+    const configuredUrl = process.env.EXPO_PUBLIC_ASSISTANT_URL;
+    const baseUrl = API_BASE_URL.replace(/\/api\/?$/, '');
+    const assistantUrl = configuredUrl || `${baseUrl}/assistant/`;
+    try {
+      await Linking.openURL(assistantUrl);
+      setAssistantOpenError('');
+    } catch {
+      setAssistantOpenError('Không mở được trợ lý. Vui lòng thử lại.');
+    }
+  }
 
   useEffect(() => {
     let active = true;
@@ -144,6 +157,22 @@ export default function BookingsScreen({ isActive = true }) {
                 : `Booking ${smartRoomBooking.code}`}
             </Text>
           </View>
+
+          <Pressable
+            accessibilityRole="button"
+            onPress={openAssistant}
+            style={({ pressed }) => [styles.assistantLaunchButton, pressed && styles.assistantLaunchButtonPressed]}
+          >
+            <View style={styles.assistantLaunchIcon}>
+              <Ionicons name="mic-outline" size={19} color={COLORS.white} />
+            </View>
+            <View style={styles.assistantLaunchCopy}>
+              <Text style={styles.assistantLaunchTitle}>Gọi trợ lý</Text>
+              <Text style={styles.assistantLaunchSubtitle}>Mở Gemini Live voice assistant</Text>
+            </View>
+            <Ionicons name="open-outline" size={17} color={COLORS.white} />
+          </Pressable>
+          {assistantOpenError ? <Text style={styles.assistantOpenError}>{assistantOpenError}</Text> : null}
 
           <View style={styles.smartRoomNotice}>
             <Ionicons name="information-circle-outline" size={19} color={COLORS.primaryDark} />
