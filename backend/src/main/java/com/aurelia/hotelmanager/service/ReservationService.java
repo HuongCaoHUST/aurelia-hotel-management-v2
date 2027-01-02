@@ -154,10 +154,17 @@ public class ReservationService {
     }
 
     private void publishStatus(Reservation reservation) {
+        String roomNumbers = reservation.getRooms().stream()
+                .map(ReservationRoom::getRoom)
+                .filter(room -> room != null && room.getRoomNumber() != null)
+                .map(Room::getRoomNumber)
+                .distinct()
+                .collect(Collectors.joining(", "));
         reservationRealtimeHandler.broadcast(
                 "{\"type\":\"RESERVATION_STATUS\","
                         + "\"reservationCode\":\"" + reservation.getReservationCode() + "\","
-                        + "\"status\":\"" + reservation.getStatus().name() + "\"}");
+                        + "\"status\":\"" + reservation.getStatus().name() + "\","
+                        + "\"roomNumbers\":\"" + roomNumbers + "\"}");
     }
 
     @Transactional

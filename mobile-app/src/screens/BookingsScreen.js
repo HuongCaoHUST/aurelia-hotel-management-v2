@@ -32,7 +32,7 @@ export default function BookingsScreen() {
     connectRealtime();
     const unsubscribeRealtime = subscribeRealtime((event) => {
       if (event && event.type === 'RESERVATION_STATUS' && event.reservationCode) {
-        updateBookingStatus(event.reservationCode, event.status);
+        updateBookingStatus(event.reservationCode, event.status, event.roomNumbers);
       }
     });
 
@@ -112,8 +112,21 @@ export default function BookingsScreen() {
         ) : (
           bookings.map((booking) => {
             const meta = reservationStatusMeta(booking.status || 'PENDING');
+            const checkedIn = booking.status === 'CHECKED_IN';
             return (
             <View key={booking.createdAt || booking.code} style={styles.bookingCard}>
+              <View style={[styles.bookingStateBanner, checkedIn && styles.bookingStateBannerActive]}>
+                <Ionicons
+                  name={checkedIn ? 'bed' : 'calendar'}
+                  size={16}
+                  color={checkedIn ? '#4F7D72' : COLORS.primaryDark}
+                />
+                <Text style={[styles.bookingStateText, checkedIn && styles.bookingStateTextActive]}>
+                  {checkedIn
+                    ? `My room${booking.roomNumbers ? ` · ${booking.roomNumbers}` : ''}`
+                    : 'My booking'}
+                </Text>
+              </View>
               <View style={styles.bookingCardHeader}>
                 <View style={styles.bookingCardCode}>
                   <Text style={styles.bookingCardLabel}>Booking code</Text>

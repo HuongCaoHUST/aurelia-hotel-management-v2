@@ -28,10 +28,16 @@ export async function saveBooking(booking) {
   return next;
 }
 
-export async function updateBookingStatus(code, status) {
+export async function updateBookingStatus(code, status, roomNumbers) {
   const current = await loadBookings();
   const next = current.map((booking) =>
-    booking.code === code ? { ...booking, status } : booking
+    booking.code === code
+      ? {
+          ...booking,
+          status,
+          ...(roomNumbers ? { roomNumbers } : {}),
+        }
+      : booking
   );
   try {
     await AsyncStorage.setItem(STORAGE_KEY, JSON.stringify(next));

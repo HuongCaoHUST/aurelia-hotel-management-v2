@@ -1434,6 +1434,24 @@ export const styles = StyleSheet.create({
     marginTop: 4,
     paddingTop: 12,
   },
+  bookingStateBanner: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 8,
+    paddingHorizontal: 12,
+    paddingVertical: 10,
+    borderRadius: 8,
+    backgroundColor: '#F6F1EA',
+    borderWidth: 1,
+    borderColor: COLORS.border,
+    marginBottom: 12,
+  },
+  bookingStateBannerActive: {
+    backgroundColor: '#E3F1ED',
+    borderColor: '#CFE6DF',
+  },
+  bookingStateText: { color: COLORS.primaryDark, fontSize: 13, fontWeight: '700' },
+  bookingStateTextActive: { color: '#4F7D72' },
 
   // Admin (staff) section
   adminPage: { flexGrow: 1, paddingHorizontal: 18, paddingBottom: 32 },
