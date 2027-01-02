@@ -16,12 +16,11 @@
       "supportsTablet": true
     },
     "android": {
-      "package": "com.aurelia.mobile",
+      "package": "com.anonymous.aureliamobile",
       "adaptiveIcon": {
         "backgroundColor": "#1C1A18",
         "foregroundImage": "./assets/android-icon-foreground.png"
-      },
-      "package": "com.anonymous.aureliamobile"
+      }
     },
     "web": {
       "favicon": "./assets/favicon.png"
@@ -40,7 +39,8 @@
         {
           "faceIDPermission": "Allow Aurelia Mobile to use Face ID to unlock your bookings."
         }
-      ]
+      ],
+      "expo-secure-store"
     ]
   }
 }

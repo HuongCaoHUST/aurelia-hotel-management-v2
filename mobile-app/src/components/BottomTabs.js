@@ -5,20 +5,14 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { COLORS } from '../theme';
 import { styles } from '../styles';
 
-const TABS = [
-  { key: 'search', label: 'Search', icon: 'search' },
-  { key: 'bookings', label: 'Bookings', icon: 'calendar' },
-  { key: 'account', label: 'Account', icon: 'person' },
-];
-
 const PILL_HEIGHT = 48;
 const PILL_INSET = 10;
 
-function BottomTabs({ active, onChange }) {
+function BottomTabs({ tabs, active, onChange }) {
   const insets = useSafeAreaInsets();
   const [barWidth, setBarWidth] = useState(0);
 
-  const index = Math.max(0, TABS.findIndex((tab) => tab.key === active));
+  const index = Math.max(0, tabs.findIndex((tab) => tab.key === active));
   const position = useRef(new Animated.Value(index)).current;
   const stretch = useRef(new Animated.Value(1)).current;
   const mounted = useRef(false);
@@ -43,12 +37,12 @@ function BottomTabs({ active, onChange }) {
     ]).start();
   }, [index, position, stretch]);
 
-  const tabWidth = barWidth / TABS.length;
+  const tabWidth = barWidth / tabs.length;
   const translateX =
     tabWidth > 0
       ? position.interpolate({
-          inputRange: TABS.map((_, i) => i),
-          outputRange: TABS.map((_, i) => i * tabWidth),
+          inputRange: tabs.map((_, i) => i),
+          outputRange: tabs.map((_, i) => i * tabWidth),
         })
       : 0;
 
@@ -72,7 +66,7 @@ function BottomTabs({ active, onChange }) {
         />
       ) : null}
 
-      {TABS.map((tab) => {
+      {tabs.map((tab) => {
         const selected = tab.key === active;
         return (
           <Pressable
