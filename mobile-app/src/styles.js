@@ -1627,7 +1627,6 @@ export const styles = StyleSheet.create({
   acFanSpeedLabel: { color: '#8B95A2', fontSize: 8.5, fontWeight: '800', textTransform: 'uppercase' },
   acFanSpeedLabelSelected: { color: '#293647' },
   acPreviewFootnote: { color: '#8A929D', fontSize: 10, textAlign: 'center', marginTop: 17 },
-  acControlError: { color: COLORS.error, fontSize: 11, lineHeight: 16, marginTop: 13 },
 
   // Admin (staff) section
   adminPage: { flexGrow: 1, paddingHorizontal: 18, paddingBottom: 32 },

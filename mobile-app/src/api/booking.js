@@ -73,18 +73,6 @@ export function getReservationStatus(code, email) {
   return request(`/public/booking/reservations/${encodeURIComponent(code)}/status?${params.toString()}`);
 }
 
-export function getSmartHvacControl(code, email) {
-  const params = new URLSearchParams({ email });
-  return request(`/public/booking/reservations/${encodeURIComponent(code)}/smart-control?${params.toString()}`);
-}
-
-export function updateSmartHvacControl(code, email, control) {
-  return request(`/public/booking/reservations/${encodeURIComponent(code)}/smart-control`, {
-    method: 'POST',
-    body: JSON.stringify({ email, ...control }),
-  });
-}
-
 export function mapAvailability(items) {
   return items
     .filter((item) => item.availableRooms > 0)

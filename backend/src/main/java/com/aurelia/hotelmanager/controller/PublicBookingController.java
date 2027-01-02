@@ -1,12 +1,9 @@
 package com.aurelia.hotelmanager.controller;
 
 import com.aurelia.hotelmanager.dto.request.PublicBookingRequest;
-import com.aurelia.hotelmanager.dto.request.SmartHvacControlRequest;
 import com.aurelia.hotelmanager.dto.response.PublicReservationStatusResponse;
 import com.aurelia.hotelmanager.dto.response.ReservationResponse;
-import com.aurelia.hotelmanager.dto.response.SmartHvacControlResponse;
 import com.aurelia.hotelmanager.service.PublicBookingService;
-import com.aurelia.hotelmanager.service.SmartHvacService;
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.HttpStatus;
@@ -25,7 +22,6 @@ import org.springframework.web.bind.annotation.RestController;
 public class PublicBookingController {
 
     private final PublicBookingService publicBookingService;
-    private final SmartHvacService smartHvacService;
 
     @PostMapping("/reservations")
     @ResponseStatus(HttpStatus.CREATED)
@@ -39,16 +35,4 @@ public class PublicBookingController {
         return publicBookingService.status(reservationCode, email);
     }
 
-    @GetMapping("/reservations/{reservationCode}/smart-control")
-    public SmartHvacControlResponse smartControl(@PathVariable String reservationCode,
-                                                 @RequestParam String email) {
-        return smartHvacService.getControl(reservationCode, email);
-    }
-
-    @PostMapping("/reservations/{reservationCode}/smart-control")
-    public SmartHvacControlResponse updateSmartControl(
-            @PathVariable String reservationCode,
-            @Valid @RequestBody SmartHvacControlRequest request) {
-        return smartHvacService.updateControl(reservationCode, request);
-    }
 }

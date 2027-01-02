@@ -11,7 +11,7 @@ import { reservationStatusMeta } from '../utils/reservationStatus';
 import { formatDisplayDate, formatMoney } from '../utils/date';
 import { COLORS } from '../theme';
 import { styles } from '../styles';
-import { getReservationStatus, getSmartHvacControl, updateSmartHvacControl } from '../api/booking';
+import { getReservationStatus } from '../api/booking';
 
 export default function BookingsScreen({ isActive = true }) {
   const insets = useSafeAreaInsets();
@@ -151,7 +151,7 @@ export default function BookingsScreen({ isActive = true }) {
           </View>
 
           <Text style={styles.smartRoomSectionTitle}>Air conditioner</Text>
-          <AirConditionerControl booking={smartRoomBooking} isActive={isActive} />
+          <AirConditionerControl />
 
           <Text style={[styles.smartRoomSectionTitle, styles.smartRoomFollowingSection]}>Lights</Text>
           <View style={styles.smartRoomLightGrid}>
@@ -268,79 +268,15 @@ export default function BookingsScreen({ isActive = true }) {
   );
 }
 
-function AirConditionerControl({ booking, isActive }) {
+function AirConditionerControl() {
   const [control, setControl] = useState({ power: true, temperature: 21, operationMode: 'cool', fanSpeed: 'medium' });
-  const [syncStatus, setSyncStatus] = useState('syncing');
-  const [controlError, setControlError] = useState('');
-  const controlRef = React.useRef(control);
-  const sendingRef = React.useRef(0);
-  const pollingRef = React.useRef(false);
 
-  const applyControl = useCallback((nextControl) => {
-    controlRef.current = nextControl;
-    setControl(nextControl);
-  }, []);
-
-  const refreshControl = useCallback(async () => {
-    if (!isActive || sendingRef.current > 0 || pollingRef.current) return;
-    pollingRef.current = true;
-    try {
-      const result = await getSmartHvacControl(booking.code, booking.email);
-      if (result) {
-        applyControl({
-          power: Boolean(result.power),
-          temperature: Number(result.temperature),
-          operationMode: result.operationMode || 'cool',
-          fanSpeed: result.fanSpeed || 'auto',
-        });
-        setSyncStatus('live');
-      } else {
-        setSyncStatus('ready');
-      }
-      setControlError('');
-    } catch (error) {
-      setSyncStatus('offline');
-      setControlError(error.message || 'Could not reach the room controller.');
-    } finally {
-      pollingRef.current = false;
-    }
-  }, [applyControl, booking.code, booking.email, isActive]);
-
-  useEffect(() => {
-    if (!isActive) return undefined;
-    refreshControl();
-    const interval = setInterval(refreshControl, 2000);
-    return () => clearInterval(interval);
-  }, [isActive, refreshControl]);
-
-  async function updateControl(patch) {
-    const nextControl = { ...controlRef.current, ...patch };
-    applyControl(nextControl);
-    sendingRef.current += 1;
-    setSyncStatus('syncing');
-    setControlError('');
-    try {
-      const result = await updateSmartHvacControl(booking.code, booking.email, nextControl);
-      if (result) {
-        applyControl({
-          power: Boolean(result.power),
-          temperature: Number(result.temperature),
-          operationMode: result.operationMode || nextControl.operationMode,
-          fanSpeed: result.fanSpeed || nextControl.fanSpeed,
-        });
-      }
-      setSyncStatus('live');
-    } catch (error) {
-      setSyncStatus('offline');
-      setControlError(error.message || 'Could not send the room control command.');
-      refreshControl();
-    } finally {
-      sendingRef.current = Math.max(0, sendingRef.current - 1);
-    }
+  function updateControl(patch) {
+    setControl((current) => ({ ...current, ...patch }));
   }
 
   function adjustTemperature(delta) {
-    const temperature = Math.min(30, Math.max(16, Math.round((controlRef.current.temperature + delta) * 2) / 2));
+    const temperature = Math.min(30, Math.max(16, Math.round((control.temperature + delta) * 2) / 2));
     updateControl({ temperature });
   }
 
@@ -359,16 +295,8 @@ function AirConditionerControl({ booking, isActive }) {
         <View style={styles.acControlTitleGroup}>
           <Text style={styles.acUnitName}>AC Unit 01</Text>
           <View style={styles.acUnitStatusRow}>
-            <View style={[styles.acUnitStatusDot, syncStatus === 'live' && styles.acUnitStatusDotOn]} />
-            <Text style={styles.acUnitStatus}>
-              {syncStatus === 'syncing'
-                ? 'Syncing command'
-                : syncStatus === 'offline'
-                  ? 'Connection issue'
-                  : syncStatus === 'ready'
-                    ? 'Ready · no saved state'
-                    : control.power ? 'Live · On' : 'Standby'}
-            </Text>
+            <View style={[styles.acUnitStatusDot, control.power && styles.acUnitStatusDotOn]} />
+            <Text style={styles.acUnitStatus}>{control.power ? 'Preview · On' : 'Standby'}</Text>
           </View>
         </View>
         <Pressable
@@ -460,8 +388,7 @@ function AirConditionerControl({ booking, isActive }) {
           </View>
         </View>
       </View>
-      {controlError ? <Text style={styles.acControlError}>{controlError}</Text> : null}
-      <Text style={styles.acPreviewFootnote}>Room state syncs every 2 seconds</Text>
+      <Text style={styles.acPreviewFootnote}>Preview controls · not connected to room devices</Text>
     </View>
   );
 }
