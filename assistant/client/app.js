@@ -305,3 +305,10 @@ interruptBtn.addEventListener('click', () => {
 renderDevices();
 loadDeviceStates();
 setState('idle');
+
+// The hotel app opens this page with ?start=1. Reuse the normal session helper
+// so the same microphone, audio graph, and Gemini WebSocket setup are used.
+if (new URLSearchParams(location.search).get('start') === '1') {
+  statusText.textContent = 'Đang khởi động Gemini Live...';
+  startSession();
+}

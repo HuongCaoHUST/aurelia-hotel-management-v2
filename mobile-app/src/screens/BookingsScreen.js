@@ -42,7 +42,8 @@ export default function BookingsScreen({ isActive = true }) {
   async function openAssistant() {
     const configuredUrl = process.env.EXPO_PUBLIC_ASSISTANT_URL;
     const baseUrl = API_BASE_URL.replace(/\/api\/?$/, '');
-    const assistantUrl = configuredUrl || `${baseUrl}/assistant/`;
+    const baseAssistantUrl = configuredUrl || `${baseUrl}/assistant/`;
+    const assistantUrl = `${baseAssistantUrl}${baseAssistantUrl.includes('?') ? '&' : '?'}start=1`;
     try {
       await Linking.openURL(assistantUrl);
       setAssistantOpenError('');
