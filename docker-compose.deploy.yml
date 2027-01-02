@@ -50,6 +50,8 @@ services:
       ADMIN_FIRST_NAME: ${ADMIN_FIRST_NAME:-System}
       ADMIN_LAST_NAME: ${ADMIN_LAST_NAME:-Administrator}
       MOBILE_DEV_SERVER_URL: http://mobile:8081
+      SMART_HVAC_API_URL: ${SMART_HVAC_API_URL:-http://smart-hvac:3000}
+      SMART_HVAC_API_KEY: ${SMART_HVAC_API_KEY:-}
 
   customer:
     image: ${CUSTOMER_IMAGE:?CUSTOMER_IMAGE is required}

@@ -103,7 +103,7 @@ function AppContent() {
         };
     return Object.entries(screens).map(([key, Screen]) => (
       <View key={key} style={[styles.appScreen, tab !== key && styles.appScreenHidden]}>
-        <Screen session={session} onLogout={handleLogout} />
+        <Screen session={session} onLogout={handleLogout} isActive={tab === key} />
       </View>
     ));
   }

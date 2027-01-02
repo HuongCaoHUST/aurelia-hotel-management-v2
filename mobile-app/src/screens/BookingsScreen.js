@@ -11,9 +11,9 @@ import { reservationStatusMeta } from '../utils/reservationStatus';
 import { formatDisplayDate, formatMoney } from '../utils/date';
 import { COLORS } from '../theme';
 import { styles } from '../styles';
-import { getReservationStatus } from '../api/booking';
+import { getReservationStatus, getSmartHvacControl, updateSmartHvacControl } from '../api/booking';
 
-export default function BookingsScreen() {
+export default function BookingsScreen({ isActive = true }) {
   const insets = useSafeAreaInsets();
   const headerHeight = 56 + insets.top;
 
@@ -147,10 +147,13 @@ export default function BookingsScreen() {
 
           <View style={styles.smartRoomNotice}>
             <Ionicons name="information-circle-outline" size={19} color={COLORS.primaryDark} />
-            <Text style={styles.smartRoomNoticeText}>Device controls will be available soon.</Text>
+            <Text style={styles.smartRoomNoticeText}>Lighting and curtain controls are not connected yet.</Text>
           </View>
 
-          <Text style={styles.smartRoomSectionTitle}>Lights</Text>
+          <Text style={styles.smartRoomSectionTitle}>Air conditioner</Text>
+          <AirConditionerControl booking={smartRoomBooking} isActive={isActive} />
+
+          <Text style={[styles.smartRoomSectionTitle, styles.smartRoomFollowingSection]}>Lights</Text>
           <View style={styles.smartRoomLightGrid}>
             {[
               { label: 'Main light', icon: 'bulb-outline' },
@@ -159,9 +162,6 @@ export default function BookingsScreen() {
               { label: 'Ambient light', icon: 'sunny-outline' },
             ].map((device) => <SmartDeviceButton key={device.label} {...device} />)}
           </View>
-
-          <Text style={styles.smartRoomSectionTitle}>Air conditioner</Text>
-          <AirConditionerControl />
 
           <Text style={[styles.smartRoomSectionTitle, styles.smartRoomCurtainHeading]}>Curtains</Text>
           <View style={styles.smartRoomFeatureList}>
@@ -268,14 +268,80 @@ export default function BookingsScreen() {
   );
 }
 
-function AirConditionerControl() {
-  const [powered, setPowered] = useState(true);
-  const [temperature, setTemperature] = useState(21);
-  const [mode, setMode] = useState('cool');
-  const [fanSpeed, setFanSpeed] = useState('medium');
+function AirConditionerControl({ booking, isActive }) {
+  const [control, setControl] = useState({ power: true, temperature: 21, operationMode: 'cool', fanSpeed: 'medium' });
+  const [syncStatus, setSyncStatus] = useState('syncing');
+  const [controlError, setControlError] = useState('');
+  const controlRef = React.useRef(control);
+  const sendingRef = React.useRef(0);
+  const pollingRef = React.useRef(false);
+
+  const applyControl = useCallback((nextControl) => {
+    controlRef.current = nextControl;
+    setControl(nextControl);
+  }, []);
+
+  const refreshControl = useCallback(async () => {
+    if (!isActive || sendingRef.current > 0 || pollingRef.current) return;
+    pollingRef.current = true;
+    try {
+      const result = await getSmartHvacControl(booking.code, booking.email);
+      if (result) {
+        applyControl({
+          power: Boolean(result.power),
+          temperature: Number(result.temperature),
+          operationMode: result.operationMode || 'cool',
+          fanSpeed: result.fanSpeed || 'auto',
+        });
+        setSyncStatus('live');
+      } else {
+        setSyncStatus('ready');
+      }
+      setControlError('');
+    } catch (error) {
+      setSyncStatus('offline');
+      setControlError(error.message || 'Could not reach the room controller.');
+    } finally {
+      pollingRef.current = false;
+    }
+  }, [applyControl, booking.code, booking.email, isActive]);
+
+  useEffect(() => {
+    if (!isActive) return undefined;
+    refreshControl();
+    const interval = setInterval(refreshControl, 2000);
+    return () => clearInterval(interval);
+  }, [isActive, refreshControl]);
+
+  async function updateControl(patch) {
+    const nextControl = { ...controlRef.current, ...patch };
+    applyControl(nextControl);
+    sendingRef.current += 1;
+    setSyncStatus('syncing');
+    setControlError('');
+    try {
+      const result = await updateSmartHvacControl(booking.code, booking.email, nextControl);
+      if (result) {
+        applyControl({
+          power: Boolean(result.power),
+          temperature: Number(result.temperature),
+          operationMode: result.operationMode || nextControl.operationMode,
+          fanSpeed: result.fanSpeed || nextControl.fanSpeed,
+        });
+      }
+      setSyncStatus('live');
+    } catch (error) {
+      setSyncStatus('offline');
+      setControlError(error.message || 'Could not send the room control command.');
+      refreshControl();
+    } finally {
+      sendingRef.current = Math.max(0, sendingRef.current - 1);
+    }
+  }
 
   function adjustTemperature(delta) {
-    setTemperature((current) => Math.min(30, Math.max(16, Math.round((current + delta) * 2) / 2)));
+    const temperature = Math.min(30, Math.max(16, Math.round((controlRef.current.temperature + delta) * 2) / 2));
+    updateControl({ temperature });
   }
 
   const modes = [
@@ -293,48 +359,56 @@ function AirConditionerControl() {
         <View style={styles.acControlTitleGroup}>
           <Text style={styles.acUnitName}>AC Unit 01</Text>
           <View style={styles.acUnitStatusRow}>
-            <View style={[styles.acUnitStatusDot, powered && styles.acUnitStatusDotOn]} />
-            <Text style={styles.acUnitStatus}>{powered ? 'Preview · On' : 'Standby'}</Text>
+            <View style={[styles.acUnitStatusDot, syncStatus === 'live' && styles.acUnitStatusDotOn]} />
+            <Text style={styles.acUnitStatus}>
+              {syncStatus === 'syncing'
+                ? 'Syncing command'
+                : syncStatus === 'offline'
+                  ? 'Connection issue'
+                  : syncStatus === 'ready'
+                    ? 'Ready · no saved state'
+                    : control.power ? 'Live · On' : 'Standby'}
+            </Text>
           </View>
         </View>
         <Pressable
           accessibilityRole="button"
-          accessibilityLabel={powered ? 'Turn air conditioner off' : 'Turn air conditioner on'}
-          accessibilityState={{ selected: powered }}
-          onPress={() => setPowered((current) => !current)}
-          style={[styles.acPowerButton, powered && styles.acPowerButtonOn]}
+          accessibilityLabel={control.power ? 'Turn air conditioner off' : 'Turn air conditioner on'}
+          accessibilityState={{ selected: control.power }}
+          onPress={() => updateControl({ power: !control.power })}
+          style={[styles.acPowerButton, control.power && styles.acPowerButtonOn]}
         >
-          <Ionicons name="power-outline" size={21} color={powered ? COLORS.white : '#8A929D'} />
+          <Ionicons name="power-outline" size={21} color={control.power ? COLORS.white : '#8A929D'} />
         </Pressable>
       </View>
 
-      <View style={[styles.acControlBody, !powered && styles.acControlBodyOff]}>
+      <View style={[styles.acControlBody, !control.power && styles.acControlBodyOff]}>
         <View style={styles.acTemperatureArea}>
           <View style={styles.acTemperatureDial}>
             <View style={styles.acTemperatureCaption}>
               <Ionicons name="thermometer-outline" size={13} color="#8792A1" />
               <Text style={styles.acTemperatureCaptionText}>TARGET</Text>
             </View>
-            <Text style={styles.acTemperatureValue}>{temperature.toFixed(1)}</Text>
+            <Text style={styles.acTemperatureValue}>{control.temperature.toFixed(1)}</Text>
             <Text style={styles.acTemperatureUnit}>°C</Text>
           </View>
           <Pressable
             accessibilityRole="button"
             accessibilityLabel="Decrease target temperature"
-            disabled={!powered || temperature <= 16}
+            disabled={!control.power || control.temperature <= 16}
             onPress={() => adjustTemperature(-0.5)}
             style={[styles.acTemperatureButton, styles.acTemperatureButtonLeft]}
           >
-            <Ionicons name="remove" size={22} color={powered ? '#596574' : '#AEB6C0'} />
+            <Ionicons name="remove" size={22} color={control.power ? '#596574' : '#AEB6C0'} />
           </Pressable>
           <Pressable
             accessibilityRole="button"
             accessibilityLabel="Increase target temperature"
-            disabled={!powered || temperature >= 30}
+            disabled={!control.power || control.temperature >= 30}
             onPress={() => adjustTemperature(0.5)}
             style={[styles.acTemperatureButton, styles.acTemperatureButtonRight]}
           >
-            <Ionicons name="add" size={22} color={powered ? '#596574' : '#AEB6C0'} />
+            <Ionicons name="add" size={22} color={control.power ? '#596574' : '#AEB6C0'} />
           </Pressable>
         </View>
 
@@ -342,14 +416,14 @@ function AirConditionerControl() {
           <Text style={styles.acControlLabel}>Operation mode</Text>
           <View style={styles.acModeRow}>
             {modes.map((item) => {
-              const selected = mode === item.key;
+              const selected = control.operationMode === item.key;
               return (
                 <Pressable
                   key={item.key}
                   accessibilityRole="button"
-                  accessibilityState={{ selected, disabled: !powered }}
-                  disabled={!powered}
-                  onPress={() => setMode(item.key)}
+                  accessibilityState={{ selected, disabled: !control.power }}
+                  disabled={!control.power}
+                  onPress={() => updateControl({ operationMode: item.key })}
                   style={[styles.acModeButton, selected && styles.acModeButtonSelected, selected && modeStyles[item.key]]}
                 >
                   <Ionicons name={item.icon} size={19} color={selected ? modeColors[item.key] : '#8792A1'} />
@@ -363,18 +437,18 @@ function AirConditionerControl() {
         <View style={styles.acControlSection}>
           <View style={styles.acFanLabelRow}>
             <Text style={styles.acControlLabel}>Fan power</Text>
-            <Ionicons name="sync-outline" size={15} color={powered ? '#9AA4B1' : '#C1C7CE'} />
+            <Ionicons name="sync-outline" size={15} color={control.power ? '#9AA4B1' : '#C1C7CE'} />
           </View>
           <View style={styles.acFanSpeedRow}>
             {fanSpeeds.map((speed) => {
-              const selected = fanSpeed === speed;
+              const selected = control.fanSpeed === speed;
               return (
                 <Pressable
                   key={speed}
                   accessibilityRole="button"
-                  accessibilityState={{ selected, disabled: !powered }}
-                  disabled={!powered}
-                  onPress={() => setFanSpeed(speed)}
+                  accessibilityState={{ selected, disabled: !control.power }}
+                  disabled={!control.power}
+                  onPress={() => updateControl({ fanSpeed: speed })}
                   style={[styles.acFanSpeedButton, selected && styles.acFanSpeedButtonSelected]}
                 >
                   <Text style={[styles.acFanSpeedLabel, selected && styles.acFanSpeedLabelSelected]}>
@@ -386,7 +460,8 @@ function AirConditionerControl() {
           </View>
         </View>
       </View>
-      <Text style={styles.acPreviewFootnote}>Preview controls · not connected to room devices</Text>
+      {controlError ? <Text style={styles.acControlError}>{controlError}</Text> : null}
+      <Text style={styles.acPreviewFootnote}>Room state syncs every 2 seconds</Text>
     </View>
   );
 }
