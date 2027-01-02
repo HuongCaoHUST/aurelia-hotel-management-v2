@@ -56,6 +56,8 @@ class ReservationServiceTest {
     private PaymentRepository paymentRepository;
     @Mock
     private HousekeepingService housekeepingService;
+    @Mock
+    private ReservationRealtimeHandler reservationRealtimeHandler;
 
     @InjectMocks
     private ReservationService service;

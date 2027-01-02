@@ -1425,6 +1425,15 @@ export const styles = StyleSheet.create({
     flex: 1,
   },
   lockAgainButton: { alignSelf: 'center', marginTop: 4 },
+  bookingStatusRow: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'space-between',
+    borderTopWidth: 1,
+    borderTopColor: '#F0EBE5',
+    marginTop: 4,
+    paddingTop: 12,
+  },
 
   // Admin (staff) section
   adminPage: { flexGrow: 1, paddingHorizontal: 18, paddingBottom: 32 },

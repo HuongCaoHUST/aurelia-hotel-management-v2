@@ -75,6 +75,7 @@ public class ReservationService {
     private final RoomPhotoRepository roomPhotoRepository;
     private final PaymentRepository paymentRepository;
     private final HousekeepingService housekeepingService;
+    private final ReservationRealtimeHandler reservationRealtimeHandler;
 
     public List<ReservationResponse> list(ReservationStatus status,
                                           LocalDate from,
@@ -152,6 +153,13 @@ public class ReservationService {
         return photos.isEmpty() ? null : "/public/rooms/images/" + photos.get(0).getId();
     }
 
+    private void publishStatus(Reservation reservation) {
+        reservationRealtimeHandler.broadcast(
+                "{\"type\":\"RESERVATION_STATUS\","
+                        + "\"reservationCode\":\"" + reservation.getReservationCode() + "\","
+                        + "\"status\":\"" + reservation.getStatus().name() + "\"}");
+    }
+
     @Transactional
     public ReservationResponse create(ReservationRequest request) {
         validateStay(request.getCheckInDate(), request.getCheckOutDate());
@@ -212,7 +220,9 @@ public class ReservationService {
                     "Only pending reservations can be confirmed");
         }
         reservation.setStatus(ReservationStatus.CONFIRMED);
-        return toResponse(reservationRepository.save(reservation));
+        ReservationResponse response = toResponse(reservationRepository.save(reservation));
+        publishStatus(reservation);
+        return response;
     }
 
     public List<CheckInOptionResponse> checkInOptions(Long id) {
@@ -308,7 +318,9 @@ public class ReservationService {
         }
 
         reservation.setStatus(ReservationStatus.CHECKED_IN);
-        return toResponse(reservationRepository.save(reservation));
+        ReservationResponse response = toResponse(reservationRepository.save(reservation));
+        publishStatus(reservation);
+        return response;
     }
 
     private boolean isSelectableForCheckIn(Room room, Reservation reservation) {
@@ -356,6 +368,7 @@ public class ReservationService {
                 .map(ReservationRoom::getRoom)
                 .filter(room -> room != null)
                 .forEach(room -> housekeepingService.createCheckoutCleaningTask(saved, room));
+        publishStatus(saved);
         return response;
     }
 
@@ -374,7 +387,9 @@ public class ReservationService {
                         || room.getStatus() == RoomStatus.RESERVED)
                 .forEach(room -> room.setStatus(RoomStatus.AVAILABLE));
         reservation.setStatus(ReservationStatus.CANCELLED);
-        return toResponse(reservationRepository.save(reservation));
+        ReservationResponse response = toResponse(reservationRepository.save(reservation));
+        publishStatus(reservation);
+        return response;
     }
 
     private List<ReservationRoom> buildRooms(Reservation reservation,

@@ -5,7 +5,9 @@ import * as LocalAuthentication from 'expo-local-authentication';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import BookingQr from '../components/BookingQr';
 import { OutlineButton, PrimaryButton } from '../components/ui';
-import { loadBookings, subscribeBookings } from '../storage/bookings';
+import { loadBookings, subscribeBookings, updateBookingStatus } from '../storage/bookings';
+import { connectRealtime, subscribeRealtime } from '../api/realtime';
+import { reservationStatusMeta } from '../utils/reservationStatus';
 import { formatDisplayDate, formatMoney } from '../utils/date';
 import { COLORS } from '../theme';
 import { styles } from '../styles';
@@ -25,9 +27,19 @@ export default function BookingsScreen() {
       if (active) setBookings(items);
     });
     const unsubscribe = subscribeBookings((items) => setBookings(items));
+
+    // Real-time reservation status updates (server pushes, no API key on device).
+    connectRealtime();
+    const unsubscribeRealtime = subscribeRealtime((event) => {
+      if (event && event.type === 'RESERVATION_STATUS' && event.reservationCode) {
+        updateBookingStatus(event.reservationCode, event.status);
+      }
+    });
+
     return () => {
       active = false;
       unsubscribe();
+      unsubscribeRealtime();
     };
   }, []);
 
@@ -98,7 +110,9 @@ export default function BookingsScreen() {
             </Text>
           </View>
         ) : (
-          bookings.map((booking) => (
+          bookings.map((booking) => {
+            const meta = reservationStatusMeta(booking.status || 'PENDING');
+            return (
             <View key={booking.createdAt || booking.code} style={styles.bookingCard}>
               <View style={styles.bookingCardHeader}>
                 <View style={styles.bookingCardCode}>
@@ -133,8 +147,16 @@ export default function BookingsScreen() {
               <BookingQr
                 booking={{ code: booking.code, name: booking.name, checkIn: booking.checkIn, checkOut: booking.checkOut }}
               />
+
+              <View style={styles.bookingStatusRow}>
+                <Text style={styles.bookingCardRowLabel}>Status</Text>
+                <View style={[styles.statusBadge, { backgroundColor: meta.bg }]}>
+                  <Text style={[styles.statusBadgeText, { color: meta.fg }]}>{meta.label}</Text>
+                </View>
+              </View>
             </View>
-          ))
+            );
+          })
         )}
 
         <OutlineButton label="Lock again" onPress={() => setUnlocked(false)} style={styles.lockAgainButton} />

@@ -322,6 +322,7 @@ export default function BookingScreen() {
         arrival: guest.arrival,
         rooms: selectedRooms.map((room) => ({ name: room.name, qty: room.qty })),
         total: reservation.totalAmount != null ? Number(reservation.totalAmount) : total,
+        status: reservation.status || 'PENDING',
         createdAt: new Date().toISOString(),
       });
 

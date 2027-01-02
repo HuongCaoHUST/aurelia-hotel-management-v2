@@ -28,6 +28,20 @@ export async function saveBooking(booking) {
   return next;
 }
 
+export async function updateBookingStatus(code, status) {
+  const current = await loadBookings();
+  const next = current.map((booking) =>
+    booking.code === code ? { ...booking, status } : booking
+  );
+  try {
+    await AsyncStorage.setItem(STORAGE_KEY, JSON.stringify(next));
+  } catch {
+    // ignore
+  }
+  listeners.forEach((listener) => listener(next));
+  return next;
+}
+
 export function subscribeBookings(listener) {
   listeners.add(listener);
   return () => listeners.delete(listener);
