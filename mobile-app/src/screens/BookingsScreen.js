@@ -1,5 +1,5 @@
 import React, { useCallback, useEffect, useState } from 'react';
-import { AppState, ScrollView, Text, View } from 'react-native';
+import { AppState, Pressable, ScrollView, Text, View } from 'react-native';
 import Ionicons from '@expo/vector-icons/Ionicons';
 import * as LocalAuthentication from 'expo-local-authentication';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
@@ -21,6 +21,7 @@ export default function BookingsScreen() {
   const [unlocked, setUnlocked] = useState(false);
   const [checking, setChecking] = useState(false);
   const [authError, setAuthError] = useState('');
+  const [smartRoomBooking, setSmartRoomBooking] = useState(null);
 
   const refreshStatuses = useCallback(async () => {
     const current = await loadBookings();
@@ -117,6 +118,60 @@ export default function BookingsScreen() {
     );
   }
 
+  if (smartRoomBooking) {
+    return (
+      <View style={styles.root}>
+        <ScrollView contentContainerStyle={[styles.bookingsPage, styles.smartRoomPage, { paddingTop: headerHeight + 20 }]}>
+          <Pressable
+            accessibilityRole="button"
+            accessibilityLabel="Back to bookings"
+            onPress={() => setSmartRoomBooking(null)}
+            style={({ pressed }) => [styles.smartRoomBack, pressed && styles.smartRoomBackPressed]}
+          >
+            <Ionicons name="arrow-back" size={19} color={COLORS.text} />
+            <Text style={styles.smartRoomBackText}>Back to bookings</Text>
+          </Pressable>
+
+          <View style={styles.smartRoomHeading}>
+            <View style={styles.smartRoomHeadingIcon}>
+              <Ionicons name="home" size={22} color={COLORS.primaryDark} />
+            </View>
+            <Text style={styles.smartRoomEyebrow}>IN-ROOM EXPERIENCE</Text>
+            <Text style={styles.smartRoomTitle}>Smart room control</Text>
+            <Text style={styles.smartRoomSubtitle}>
+              {smartRoomBooking.roomNumbers
+                ? `Room ${smartRoomBooking.roomNumbers}`
+                : `Booking ${smartRoomBooking.code}`}
+            </Text>
+          </View>
+
+          <View style={styles.smartRoomNotice}>
+            <Ionicons name="information-circle-outline" size={19} color={COLORS.primaryDark} />
+            <Text style={styles.smartRoomNoticeText}>Device controls will be available soon.</Text>
+          </View>
+
+          <Text style={styles.smartRoomSectionTitle}>Lights</Text>
+          <View style={styles.smartRoomLightGrid}>
+            {[
+              { label: 'Main light', icon: 'bulb-outline' },
+              { label: 'Bedside left', icon: 'bulb-outline' },
+              { label: 'Bedside right', icon: 'bulb-outline' },
+              { label: 'Ambient light', icon: 'sunny-outline' },
+            ].map((device) => <SmartDeviceButton key={device.label} {...device} />)}
+          </View>
+
+          <Text style={styles.smartRoomSectionTitle}>Air conditioner</Text>
+          <AirConditionerControl />
+
+          <Text style={[styles.smartRoomSectionTitle, styles.smartRoomCurtainHeading]}>Curtains</Text>
+          <View style={styles.smartRoomFeatureList}>
+            <SmartDeviceButton label="Curtains" icon="albums-outline" wide />
+          </View>
+        </ScrollView>
+      </View>
+    );
+  }
+
   return (
     <View style={styles.root}>
       <ScrollView contentContainerStyle={[styles.bookingsPage, { paddingTop: headerHeight + 28 }]}>
@@ -191,6 +246,17 @@ export default function BookingsScreen() {
                   <Text style={[styles.statusBadgeText, { color: meta.fg }]}>{meta.label}</Text>
                 </View>
               </View>
+              {checkedIn ? (
+                <Pressable
+                  accessibilityRole="button"
+                  onPress={() => setSmartRoomBooking(booking)}
+                  style={({ pressed }) => [styles.smartRoomOpenButton, pressed && styles.smartRoomOpenButtonPressed]}
+                >
+                  <Ionicons name="home-outline" size={18} color={COLORS.white} />
+                  <Text style={styles.smartRoomOpenButtonText}>Điều khiển phòng thông minh</Text>
+                  <Ionicons name="chevron-forward" size={17} color={COLORS.white} />
+                </Pressable>
+              ) : null}
             </View>
             );
           })
@@ -199,5 +265,145 @@ export default function BookingsScreen() {
         <OutlineButton label="Lock again" onPress={() => setUnlocked(false)} style={styles.lockAgainButton} />
       </ScrollView>
     </View>
+  );
+}
+
+function AirConditionerControl() {
+  const [powered, setPowered] = useState(true);
+  const [temperature, setTemperature] = useState(21);
+  const [mode, setMode] = useState('cool');
+  const [fanSpeed, setFanSpeed] = useState('medium');
+
+  function adjustTemperature(delta) {
+    setTemperature((current) => Math.min(30, Math.max(16, Math.round((current + delta) * 2) / 2)));
+  }
+
+  const modes = [
+    { key: 'cool', label: 'Cooling', icon: 'snow-outline' },
+    { key: 'heat', label: 'Heating', icon: 'sunny-outline' },
+    { key: 'fan', label: 'Breeze', icon: 'leaf-outline' },
+  ];
+  const fanSpeeds = ['low', 'medium', 'high', 'auto'];
+  const modeColors = { cool: '#3578C8', heat: '#D17B35', fan: '#34856C' };
+  const modeStyles = { cool: styles.acModeCool, heat: styles.acModeHeat, fan: styles.acModeFan };
+
+  return (
+    <View style={styles.acControlCard}>
+      <View style={styles.acControlHeader}>
+        <View style={styles.acControlTitleGroup}>
+          <Text style={styles.acUnitName}>AC Unit 01</Text>
+          <View style={styles.acUnitStatusRow}>
+            <View style={[styles.acUnitStatusDot, powered && styles.acUnitStatusDotOn]} />
+            <Text style={styles.acUnitStatus}>{powered ? 'Preview · On' : 'Standby'}</Text>
+          </View>
+        </View>
+        <Pressable
+          accessibilityRole="button"
+          accessibilityLabel={powered ? 'Turn air conditioner off' : 'Turn air conditioner on'}
+          accessibilityState={{ selected: powered }}
+          onPress={() => setPowered((current) => !current)}
+          style={[styles.acPowerButton, powered && styles.acPowerButtonOn]}
+        >
+          <Ionicons name="power-outline" size={21} color={powered ? COLORS.white : '#8A929D'} />
+        </Pressable>
+      </View>
+
+      <View style={[styles.acControlBody, !powered && styles.acControlBodyOff]}>
+        <View style={styles.acTemperatureArea}>
+          <View style={styles.acTemperatureDial}>
+            <View style={styles.acTemperatureCaption}>
+              <Ionicons name="thermometer-outline" size={13} color="#8792A1" />
+              <Text style={styles.acTemperatureCaptionText}>TARGET</Text>
+            </View>
+            <Text style={styles.acTemperatureValue}>{temperature.toFixed(1)}</Text>
+            <Text style={styles.acTemperatureUnit}>°C</Text>
+          </View>
+          <Pressable
+            accessibilityRole="button"
+            accessibilityLabel="Decrease target temperature"
+            disabled={!powered || temperature <= 16}
+            onPress={() => adjustTemperature(-0.5)}
+            style={[styles.acTemperatureButton, styles.acTemperatureButtonLeft]}
+          >
+            <Ionicons name="remove" size={22} color={powered ? '#596574' : '#AEB6C0'} />
+          </Pressable>
+          <Pressable
+            accessibilityRole="button"
+            accessibilityLabel="Increase target temperature"
+            disabled={!powered || temperature >= 30}
+            onPress={() => adjustTemperature(0.5)}
+            style={[styles.acTemperatureButton, styles.acTemperatureButtonRight]}
+          >
+            <Ionicons name="add" size={22} color={powered ? '#596574' : '#AEB6C0'} />
+          </Pressable>
+        </View>
+
+        <View style={styles.acControlSection}>
+          <Text style={styles.acControlLabel}>Operation mode</Text>
+          <View style={styles.acModeRow}>
+            {modes.map((item) => {
+              const selected = mode === item.key;
+              return (
+                <Pressable
+                  key={item.key}
+                  accessibilityRole="button"
+                  accessibilityState={{ selected, disabled: !powered }}
+                  disabled={!powered}
+                  onPress={() => setMode(item.key)}
+                  style={[styles.acModeButton, selected && styles.acModeButtonSelected, selected && modeStyles[item.key]]}
+                >
+                  <Ionicons name={item.icon} size={19} color={selected ? modeColors[item.key] : '#8792A1'} />
+                  <Text style={[styles.acModeLabel, selected && styles.acModeSelectedLabel]}>{item.label}</Text>
+                </Pressable>
+              );
+            })}
+          </View>
+        </View>
+
+        <View style={styles.acControlSection}>
+          <View style={styles.acFanLabelRow}>
+            <Text style={styles.acControlLabel}>Fan power</Text>
+            <Ionicons name="sync-outline" size={15} color={powered ? '#9AA4B1' : '#C1C7CE'} />
+          </View>
+          <View style={styles.acFanSpeedRow}>
+            {fanSpeeds.map((speed) => {
+              const selected = fanSpeed === speed;
+              return (
+                <Pressable
+                  key={speed}
+                  accessibilityRole="button"
+                  accessibilityState={{ selected, disabled: !powered }}
+                  disabled={!powered}
+                  onPress={() => setFanSpeed(speed)}
+                  style={[styles.acFanSpeedButton, selected && styles.acFanSpeedButtonSelected]}
+                >
+                  <Text style={[styles.acFanSpeedLabel, selected && styles.acFanSpeedLabelSelected]}>
+                    {speed}
+                  </Text>
+                </Pressable>
+              );
+            })}
+          </View>
+        </View>
+      </View>
+      <Text style={styles.acPreviewFootnote}>Preview controls · not connected to room devices</Text>
+    </View>
+  );
+}
+
+function SmartDeviceButton({ label, icon, wide = false }) {
+  return (
+    <Pressable
+      accessibilityRole="button"
+      accessibilityState={{ disabled: true }}
+      disabled
+      style={[styles.smartDeviceButton, wide && styles.smartDeviceButtonWide]}
+    >
+      <View style={[styles.smartDeviceIcon, wide && styles.smartDeviceIconWide]}>
+        <Ionicons name={icon} size={21} color={COLORS.primaryDark} />
+      </View>
+      <Text style={styles.smartDeviceLabel}>{label}</Text>
+      <Text style={styles.smartDeviceComingSoon}>Soon</Text>
+    </Pressable>
   );
 }
