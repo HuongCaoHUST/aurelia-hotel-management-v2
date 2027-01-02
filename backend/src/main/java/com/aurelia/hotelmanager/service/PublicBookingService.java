@@ -3,10 +3,14 @@ package com.aurelia.hotelmanager.service;
 import com.aurelia.hotelmanager.dto.request.PublicBookingRequest;
 import com.aurelia.hotelmanager.dto.request.ReservationRequest;
 import com.aurelia.hotelmanager.dto.request.ReservationRoomRequest;
+import com.aurelia.hotelmanager.dto.response.PublicReservationStatusResponse;
 import com.aurelia.hotelmanager.dto.response.ReservationResponse;
 import com.aurelia.hotelmanager.dto.response.ReservationRoomResponse;
 import com.aurelia.hotelmanager.model.Guest;
+import com.aurelia.hotelmanager.model.Reservation;
+import com.aurelia.hotelmanager.model.ReservationRoom;
 import com.aurelia.hotelmanager.repository.GuestRepository;
+import com.aurelia.hotelmanager.repository.ReservationRepository;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.http.HttpStatus;
@@ -32,6 +36,7 @@ public class PublicBookingService {
     private static final DateTimeFormatter EMAIL_DATE = DateTimeFormatter.ofPattern("dd MMM yyyy", Locale.ENGLISH);
 
     private final GuestRepository guestRepository;
+    private final ReservationRepository reservationRepository;
     private final ReservationService reservationService;
     private final EmailService emailService;
 
@@ -66,6 +71,21 @@ public class PublicBookingService {
         ReservationResponse response = reservationService.create(reservationRequest);
         sendConfirmationEmail(savedGuest, response);
         return response;
+    }
+
+    @Transactional(readOnly = true)
+    public PublicReservationStatusResponse status(String reservationCode, String email) {
+        Reservation reservation = reservationRepository.findByReservationCodeAndGuest_EmailIgnoreCase(
+                        reservationCode, email)
+                .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Reservation not found"));
+        String roomNumbers = reservation.getRooms().stream()
+                .map(ReservationRoom::getRoom)
+                .filter(room -> room != null && room.getRoomNumber() != null)
+                .map(room -> room.getRoomNumber())
+                .distinct()
+                .collect(Collectors.joining(", "));
+        return new PublicReservationStatusResponse(
+                reservation.getReservationCode(), reservation.getStatus(), roomNumbers);
     }
 
     private void applyGuestDetails(Guest guest, String fullName, String email, String phone) {

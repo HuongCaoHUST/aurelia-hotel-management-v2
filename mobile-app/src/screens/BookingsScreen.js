@@ -1,5 +1,5 @@
-import React, { useEffect, useState } from 'react';
-import { ScrollView, Text, View } from 'react-native';
+import React, { useCallback, useEffect, useState } from 'react';
+import { AppState, ScrollView, Text, View } from 'react-native';
 import Ionicons from '@expo/vector-icons/Ionicons';
 import * as LocalAuthentication from 'expo-local-authentication';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
@@ -11,6 +11,7 @@ import { reservationStatusMeta } from '../utils/reservationStatus';
 import { formatDisplayDate, formatMoney } from '../utils/date';
 import { COLORS } from '../theme';
 import { styles } from '../styles';
+import { getReservationStatus } from '../api/booking';
 
 export default function BookingsScreen() {
   const insets = useSafeAreaInsets();
@@ -21,12 +22,33 @@ export default function BookingsScreen() {
   const [checking, setChecking] = useState(false);
   const [authError, setAuthError] = useState('');
 
+  const refreshStatuses = useCallback(async () => {
+    const current = await loadBookings();
+    for (const booking of current) {
+      if (!booking.code) continue;
+      try {
+        const result = await getReservationStatus(booking.code, booking.email);
+        if (result?.status && (result.status !== booking.status || result.roomNumbers !== booking.roomNumbers)) {
+          await updateBookingStatus(booking.code, result.status, result.roomNumbers);
+        }
+      } catch {
+        // Keep the locally cached booking when offline or when an older booking is unavailable.
+      }
+    }
+  }, []);
+
   useEffect(() => {
     let active = true;
     loadBookings().then((items) => {
-      if (active) setBookings(items);
+      if (!active) return;
+      setBookings(items);
+      refreshStatuses();
     });
     const unsubscribe = subscribeBookings((items) => setBookings(items));
+    const refreshTimer = setInterval(refreshStatuses, 30000);
+    const appStateSubscription = AppState.addEventListener('change', (state) => {
+      if (state === 'active') refreshStatuses();
+    });
 
     // Real-time reservation status updates (server pushes, no API key on device).
     connectRealtime();
@@ -40,8 +62,10 @@ export default function BookingsScreen() {
       active = false;
       unsubscribe();
       unsubscribeRealtime();
+      clearInterval(refreshTimer);
+      appStateSubscription.remove();
     };
-  }, []);
+  }, [refreshStatuses]);
 
   async function unlock() {
     setChecking(true);

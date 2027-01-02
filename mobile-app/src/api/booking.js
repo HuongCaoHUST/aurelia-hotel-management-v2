@@ -68,6 +68,11 @@ export function createReservation(payload) {
   });
 }
 
+export function getReservationStatus(code, email) {
+  const params = new URLSearchParams({ email });
+  return request(`/public/booking/reservations/${encodeURIComponent(code)}/status?${params.toString()}`);
+}
+
 export function mapAvailability(items) {
   return items
     .filter((item) => item.availableRooms > 0)

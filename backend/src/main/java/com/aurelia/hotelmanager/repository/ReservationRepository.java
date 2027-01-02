@@ -15,6 +15,8 @@ public interface ReservationRepository extends JpaRepository<Reservation, Long>,
 
     Optional<Reservation> findByReservationCode(String reservationCode);
 
+    Optional<Reservation> findByReservationCodeAndGuest_EmailIgnoreCase(String reservationCode, String email);
+
     List<Reservation> findAllByStatus(ReservationStatus status);
 
     List<Reservation> findAllByGuestId(Long guestId);
